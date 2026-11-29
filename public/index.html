@@ -881,7 +881,7 @@ document.addEventListener("click",ev=>{
   if(!el||el.closest("#sheet"))return;const d=el.dataset;
   if(d.fav){ev.stopPropagation();ev.preventDefault();const i=S.fav.indexOf(d.fav);if(i<0){S.fav.push(d.fav);toast(t("added"))}else{S.fav.splice(i,1);toast(t("removed"))}save();const y=scrollY;render();scrollTo(0,y);return}
   if(d.go!=null){if(d.go=="explore"&&el.classList.contains("search"))V._focus=1;if(d.go=="explore"){V._cat=""}V._ct="about";return go(d.go)}
-  if(el.hasAttribute("data-back")){V._cur=null;return history.length>1?history.back():go("home")}
+  if(el.hasAttribute("data-back")){V._cur=null;return goBack()}
   if(d.cat!=null){V._cat=d.cat;if(location.hash.startsWith("#cat-"))return go("explore");return render()}
   if(d.pf){V._pf=d.pf;return render()}
   if(d.lt){V._lt=d.lt;return render()}
@@ -910,7 +910,12 @@ document.addEventListener("click",ev=>{
   if(el.hasAttribute("data-logout")){if(FB)auth.signOut();S.user=null;S.en={};S.fav=[];PAID={};ORD=[];BLOCKED=false;return render()}
   if(el.hasAttribute("data-reset")){try{localStorage.removeItem("saray")}catch(e){}location.hash="home";location.reload()}
 });
-addEventListener("hashchange",()=>{close();render()});
+const HST=[location.hash.slice(1)||"home"];
+addEventListener("hashchange",()=>{const h=location.hash.slice(1)||"home";if(HST[HST.length-1]!=h){if(HST.length>1&&HST[HST.length-2]==h)HST.pop();else{HST.push(h);if(HST.length>50)HST.shift()}}close();render()});
+function backOf(h){const [v,...r]=h.split("-"),id=r.join("-");return v=="play"?"course-"+id:v=="cert"?"certs":["certs","favs","portal"].includes(v)?"me":v=="post"?"news":["course","cat","teacher"].includes(v)?"explore":"home"}
+function goBack(){const cur=location.hash.slice(1)||"home",v=cur.split("-")[0];let t=HST.length>1?HST[HST.length-2]:"";
+  if(!t||t==cur||(v=="play"&&t.startsWith("play-")))t=backOf(cur);if(t==cur)t="home";
+  HST.pop();if(HST[HST.length-1]!=t)HST.push(t);location.replace("#"+t);window.scrollTo(0,0)}
 if(FB){db.collection("courses").where("published","==",true).get().then(q=>{
   if(!q.empty){REAL=true;C=q.docs.map(d=>{const x=d.data();return {id:d.id,cat:x.cat||"tech",km:x.km||"",en:x.en||"",tk:x.tk||"",te:x.te||"",teacherId:x.teacherId||"",r:x.rating||5,s:x.students||0,h:x.hours||0,f:!!x.featured,tr:!!x.trending,free:!!x.free,prices:x.prices||{},dk:x.dk||"",de:x.de||"",lessons:(x.lessons||[]).map(l=>({km:l.km||"",en:l.en||"",min:+l.min||0,video:l.video||""})),order:x.order||0,img:x.img||"",pv:x.pv!=null?+x.pv:0}}).sort((a,b)=>a.order-b.order);applyRatings();render()}
 }).catch(e=>console.warn(e));
