@@ -1,0 +1,973 @@
+<!doctype html>
+<html lang="km">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0f172a">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+
+<title>Master Digital Admin</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Kantumruy+Pro:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#ffffff;--field:#f8fafc;--card:#f1f5f9;--line:#e2e8f0;--ink:#0f172a;--mute:#64748b;--pri:#2563eb;--pri2:#dbeafe;--sky:#06b6d4;--mint:#16b981;--red:#e5484d}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){color-scheme:dark;--bg:#0b1220;--field:#020617;--card:#131c2e;--line:#1e293b;--ink:#f1f5f9;--mute:#94a3b8;--pri2:#172554}}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{min-height:100%}
+body{margin:0;background:var(--field);color:var(--ink);font:16px/1.5 "Kantumruy Pro","Noto Sans Khmer",system-ui,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;padding:0}
+#app{max-width:760px;margin:0 auto;min-height:100vh;background:var(--bg);padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
+.pad{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.top{position:sticky;top:0;z-index:20;background:#0f172a;color:#fff;padding-top:calc(env(safe-area-inset-top,0px) + 10px);padding-bottom:10px;display:flex;align-items:center;gap:12px;min-height:60px}
+.top h1{font-size:19px;margin:0;flex:1;line-height:1.25}
+.top small{display:block;font-size:12px;opacity:.7;font-weight:400}
+.logo{width:40px;height:40px;border-radius:12px;background:#fff;padding:4px;flex:none}
+.ib{width:40px;height:40px;border-radius:12px;display:grid;place-items:center;background:rgba(255,255,255,.12);flex:none}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;flex:none}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:var(--card);border-radius:14px;padding:4px;margin:16px 0}
+.tabs button{flex:1;min-height:40px;padding:4px 2px;line-height:1.3;border-radius:11px;font-size:14px;font-weight:500;color:var(--mute)}
+.tabs button.on{background:var(--bg);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.08)}
+.kpis{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:16px}
+.kpi{background:var(--card);border-radius:16px;padding:12px}
+.kpi b{display:block;font-size:24px;line-height:1.2}
+.kpi span{font-size:13px;color:var(--mute)}
+.kpi:first-child{background:var(--pri);color:#fff}.kpi:first-child span{color:#dbeafe}
+.item{display:flex;gap:12px;align-items:center;padding:12px 0;width:100%;text-align:left}
+.item+.item{border-top:1px solid var(--line)}
+.sw{width:56px;height:56px;border-radius:14px;flex:none;display:grid;place-items:center;color:#fff;font-weight:700}
+.item b{display:block;font-size:15px;line-height:1.35}
+.meta{color:var(--mute);font-size:13px;display:flex;gap:8px;flex-wrap:wrap}
+.st{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap}
+.st.on{background:#d9f6ea;color:#0b7a55}.st.off{background:var(--card);color:var(--mute)}
+.btn{height:48px;border-radius:14px;background:var(--pri);color:#fff;font-weight:600;padding:0 18px;display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:nowrap}
+.btn.alt{background:var(--card);color:var(--ink)}
+.btn.red{background:transparent;color:var(--red);border:1.5px solid var(--red)}
+.btn.w{width:100%}
+.btn:disabled{opacity:.5}
+.fab{position:fixed;right:max(16px,calc(50% - 364px));bottom:calc(20px + env(safe-area-inset-bottom,0px));z-index:30;height:56px;border-radius:18px;box-shadow:0 6px 20px rgba(37,99,235,.35)}
+.fld{display:block;margin:12px 0}
+.fld>span{display:block;font-size:14px;margin-bottom:6px;color:var(--mute)}
+.fld input,.fld select,.fld textarea{width:100%;min-height:48px;border-radius:12px;border:1.5px solid var(--line);background:var(--bg);padding:10px 12px;font-size:16px;outline:0}
+.fld textarea{min-height:96px;resize:vertical}
+.fld input:focus,.fld select:focus,.fld textarea:focus{border-color:var(--pri)}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+.g5{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.g5 .fld{margin:4px 0}.g5 input{padding:8px 6px;text-align:center}
+@media(max-width:520px){.g5{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.box{border:1px solid var(--line);border-radius:18px;padding:14px;margin:14px 0}
+.box h3{margin:0 0 4px;font-size:16px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;font-size:15px}
+.chk input{width:22px;height:22px;accent-color:var(--pri)}
+.les{background:var(--card);border-radius:14px;padding:10px 12px;margin-top:10px}
+.les .hd{display:flex;align-items:center;gap:6px}
+.les .hd b{flex:1;font-size:14px}
+.les .fld{margin:6px 0}
+.sm{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;background:var(--bg)}
+.sm svg.i{width:16px;height:16px}
+.vid{aspect-ratio:16/9;border-radius:12px;overflow:hidden;background:#000;margin-top:6px}
+.vid iframe{width:100%;height:100%;border:0}
+.ok{color:var(--mint);font-size:13px}
+.err{color:var(--red);font-size:14px}
+.help{font-size:14px;color:var(--mute);background:var(--card);border-radius:14px;padding:12px;margin:10px 0}
+.help ol{margin:6px 0 0;padding-left:20px}
+.code{font-family:ui-monospace,monospace;font-size:13px;background:var(--card);padding:8px 10px;border-radius:10px;overflow-wrap:anywhere;display:block;margin:6px 0}
+.center{max-width:420px;margin:0 auto;padding-top:40px}
+.toast{position:fixed;left:50%;bottom:calc(90px + env(safe-area-inset-bottom,0px));transform:translate(-50%,20px);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:999px;font-size:14px;z-index:60;opacity:0;transition:.25s;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.search{width:100%;height:46px;border-radius:14px;border:0;background:var(--card);padding:0 14px;font-size:16px;outline:0}
+.stack{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.stack .btn{flex:1}
+.kpis.k4{grid-template-columns:repeat(4,minmax(0,1fr))}.k4 .kpi b{font-size:20px}
+@media(max-width:520px){.kpis.k4{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.bdg{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:10px;background:var(--red);color:#fff;font-size:12px;font-style:normal;padding:0 5px;margin-left:2px}
+.seg3{display:flex;gap:6px;margin:4px 0 6px;overflow-x:auto}
+.seg3 button{flex:none;height:36px;padding:0 14px;border-radius:999px;background:var(--card);font-size:14px;white-space:nowrap}
+.seg3 button.on{background:var(--ink);color:var(--bg)}
+details.set{padding:0}
+details.set summary{list-style:none;display:flex;align-items:center;gap:10px;padding:14px;cursor:pointer}
+details.set summary::-webkit-details-marker{display:none}
+details.set summary>span{flex:1}
+details.set summary .meta{display:block}
+details.set[open] summary svg{transform:rotate(180deg)}
+details.set>:not(summary){margin-left:14px;margin-right:14px}
+details.set>:last-child{margin-bottom:14px}
+.swatch{width:46px;height:20px;border-radius:6px;flex:none}
+.fld input[type=color]{padding:4px;height:48px}
+:root[data-theme=dark]{color-scheme:dark;--bg:#0b1220;--field:#020617;--card:#131c2e;--line:#1e293b;--ink:#f1f5f9;--mute:#94a3b8;--pri2:#172554}
+:root[data-theme=light]{color-scheme:light;--bg:#ffffff;--field:#f8fafc;--card:#f1f5f9;--line:#e2e8f0;--ink:#0f172a;--mute:#64748b;--pri2:#dbeafe}
+.spc{display:flex;gap:14px;align-items:center;padding:18px;border-radius:22px;background:linear-gradient(135deg,#0f172a,var(--pri) 70%,#06b6d4);color:#fff;margin-bottom:12px}
+.spc .ava{width:56px;height:56px;border-radius:50%;background:rgba(255,255,255,.2);display:grid;place-items:center;font-size:22px;font-weight:700;flex:none}
+.spc b{display:block;font-size:18px}.spc small{display:block;opacity:.85}.spc .sid{display:inline-block;margin:6px 6px 0 0;font-size:12px;padding:3px 10px;border-radius:99px;background:rgba(255,255,255,.18)}
+.spk{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:12px}.spk>div{background:var(--card);border-radius:16px;padding:12px}.spk b{display:block;font-size:18px}.spk span{font-size:12px;color:var(--mute)}
+.kv{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 16px}.kv span{display:block;font-size:12px;color:var(--mute)}.kv b{font-size:14px;word-break:break-word}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:8px;height:110px;align-items:end}.wk>div{height:100%;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:4px}
+.wk i{display:block;width:100%;max-width:26px;min-height:4px;border-radius:7px;background:var(--pri)}.wk span,.wk small{font-size:11px;color:var(--mute)}
+.pbar{display:block;height:6px;border-radius:9px;background:var(--line);margin:6px 0 4px;overflow:hidden}.pbar i{display:block;height:100%;background:var(--pri);border-radius:9px}
+.ost{font-size:12px;font-weight:700;padding:5px 10px;border-radius:99px;flex:none}.ost.pending{background:#fef3c7;color:#92400e}.ost.approved{background:#dcfce7;color:#166534}.ost.rejected{background:var(--card);color:var(--mute)}
+@media(min-width:700px){.spk{grid-template-columns:repeat(6,minmax(0,1fr))}.kv{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tph{width:40px;height:40px;border-radius:50%;object-fit:cover;flex:none}
+.tbig{display:block;width:140px;height:140px;border-radius:50%;object-fit:cover;margin:4px 0 12px;border:1px solid var(--line)}
+.dk{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:12px}
+.dk>*{background:var(--card);border-radius:18px;padding:14px;text-align:left;display:flex;flex-direction:column;gap:2px;color:var(--ink)}
+.dk>:first-child{background:var(--pri);color:#fff}.dk>:first-child span,.dk>:first-child small{color:#dbeafe}
+.dk span{font-size:13px;color:var(--mute)}.dk b{font-size:26px;line-height:1.2}.dk small{font-size:12px;color:var(--mute)}
+.dk .warn{background:#fef3c7;color:#92400e}.dk .warn span,.dk .warn small{color:#92400e}
+.dch{display:grid;grid-template-columns:repeat(14,1fr);gap:3px;height:120px;align-items:end;border-bottom:1px solid var(--line)}
+.dch>div{height:100%;display:flex;align-items:flex-end;cursor:default}.dch>div:hover i{opacity:.75}
+.dch i{display:block;width:100%;border-radius:4px 4px 0 0;background:var(--pri)}
+.dax{display:flex;justify-content:space-between;font-size:11px;color:var(--mute);margin-top:6px}
+.tbar{display:block;width:100%;text-align:left;padding:8px 0;color:var(--ink)}.tbar .tl{display:flex;justify-content:space-between;gap:8px;font-size:14px}.tbar small{color:var(--mute);flex:none}
+.tbar .tt{display:block;height:8px;border-radius:9px;background:var(--line);margin-top:6px;overflow:hidden}.tbar .tt i{display:block;height:100%;background:var(--pri);border-radius:9px}
+@media(min-width:700px){.dk{grid-template-columns:repeat(4,minmax(0,1fr))}.dgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}.tabs{grid-template-columns:repeat(7,minmax(0,1fr))}}
+.ld{margin-top:6px;font-size:13px}.ld summary{color:var(--pri);cursor:pointer;font-weight:600}.ld table{width:100%;border-collapse:collapse;margin-top:6px}.ld th,.ld td{text-align:left;padding:5px 4px;border-bottom:1px solid var(--line)}.ld th{color:var(--mute);font-weight:500}.ld td:nth-child(n+2),.ld th:nth-child(n+2){text-align:right;white-space:nowrap}
+.rhead{display:flex;flex-direction:column;gap:2px;margin:4px 0 12px}.rhead b{font-size:18px}.rhead span{font-size:14px}.rhead small{color:var(--mute);font-size:12px}
+.rtw{overflow-x:auto;margin:0 -4px}.rt{width:100%;border-collapse:collapse;font-size:13px;min-width:420px}.rt th,.rt td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}.rt .l{text-align:left}.rt1 td:first-child{white-space:normal;min-width:130px}.rt th{color:var(--mute);font-weight:500;font-size:12px}
+.rbars{display:flex;flex-direction:column;gap:6px}.rb{display:grid;grid-template-columns:84px 1fr 72px;gap:8px;align-items:center;font-size:13px}.rb span:first-child{color:var(--mute)}.rb b{text-align:right}.rb .tt{display:block;height:10px;border-radius:9px;background:var(--line);overflow:hidden}.rb .tt i{display:block;height:100%;background:var(--pri);border-radius:9px}
+@media print{body{background:#fff!important;color:#000}header.top,.tabs,.noprint,.toast,.kpis{display:none!important}.box{break-inside:avoid;border:1px solid #ddd;box-shadow:none}.dk>*{border:1px solid #ddd}.dk>:first-child{background:#fff;color:#000}.dk>:first-child span,.dk>:first-child small{color:#555}.rtw{overflow:visible}.rt{min-width:0}#app{max-width:none;padding:0}.pad{padding:0}}
+@media(min-width:1000px){
+#app{max-width:none;padding-bottom:48px}
+.top{padding-left:32px;padding-right:32px}.pad{padding-left:32px;padding-right:32px}
+.kpis.k4{grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.tabs{max-width:980px}
+.search{max-width:560px}
+.ilist{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:28px}
+.dgrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}.dk{gap:12px}
+.dlow{display:grid;grid-template-columns:2fr 1fr;gap:16px;align-items:start}.dlow .stack{flex-direction:column;align-items:stretch}.dlow .stack .btn{flex:none;height:46px}
+.det,.setw{max-width:1100px;margin-left:auto;margin-right:auto}
+.dch{height:160px}
+}
+@media(min-width:1400px){.dgrid{grid-template-columns:repeat(4,minmax(0,1fr))}.ilist{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.tabbar{padding:12px 16px 0}.tabbar .tabs{margin:0}
+@media(min-width:1000px){.tabbar{position:sticky;top:0;z-index:20;background:var(--bg);padding:10px 32px;border-bottom:1px solid var(--line)}.tabbar .tabs{max-width:none;display:flex;background:none;padding:0;gap:6px}.tabbar .tabs button{flex:none;padding:0 18px;height:40px;border-radius:12px}.tabbar .tabs button:hover{background:var(--card)}.tabbar .tabs button.on{background:var(--pri);color:#fff;box-shadow:none}.tabbar .bdg{background:#ef4444;color:#fff}.tabbar+.pad{padding-top:20px}.tabbar+.pad>.kpis:first-child{margin-top:0}}
+#app.sh{max-width:none;padding-bottom:0;background:var(--field)}
+.shell{min-height:100vh}
+.side{position:fixed;left:0;top:0;bottom:0;width:256px;background:#0f172a;color:#cbd5e1;display:flex;flex-direction:column;z-index:50;transform:translateX(-105%);transition:transform .2s;padding:0 12px calc(12px + env(safe-area-inset-bottom,0px));overflow-y:auto}
+.shell.nav .side{transform:none;box-shadow:0 0 40px rgba(0,0,0,.35)}
+.scrim{display:none}.shell.nav .scrim{display:block;position:fixed;inset:0;background:rgba(15,23,42,.5);z-index:45}
+.sbrand{display:flex;align-items:center;gap:10px;height:68px;padding:calc(env(safe-area-inset-top,0px)) 6px 0;border-bottom:1px solid rgba(255,255,255,.08);margin:0 -12px 0;padding-left:18px}
+.sbrand img{width:36px;height:36px;border-radius:10px;background:#fff;padding:3px}
+.sbrand b{color:#fff;font-size:16px;line-height:1.2}.sbrand small{font-size:11px;background:var(--sky);color:#fff;border-radius:6px;padding:0 6px;margin-left:auto}
+.slab{font-size:11px;letter-spacing:.1em;color:#64748b;margin:18px 10px 6px;font-weight:600}
+.snav{display:flex;flex-direction:column;gap:2px}
+.nv{display:flex;align-items:center;gap:12px;height:44px;padding:0 12px;border-radius:10px;width:100%;color:#cbd5e1;font-size:15px;text-decoration:none;text-align:left}
+.nv:hover{background:rgba(255,255,255,.07);color:#fff}
+.nv.on{background:var(--pri);color:#fff;font-weight:600}.nv.in{background:rgba(37,99,235,.18);color:#fff}
+.nv span{flex:1}.nv .bdg{background:#ef4444;color:#fff;font-style:normal;font-size:12px;border-radius:99px;padding:0 7px;line-height:20px}
+.sfoot{margin-top:auto;padding-top:12px;border-top:1px solid rgba(255,255,255,.08)}
+.main{min-width:0;min-height:100vh;padding-bottom:calc(90px + env(safe-area-inset-bottom,0px))}
+.hbar{position:sticky;top:0;z-index:30;height:calc(60px + env(safe-area-inset-top,0px));padding:env(safe-area-inset-top,0px) 12px 0;background:var(--bg);border-bottom:1px solid var(--line);display:flex;align-items:center;gap:8px}
+.hb{position:relative;width:40px;height:40px;border-radius:10px;display:grid;place-items:center;color:var(--mute);flex:none}
+.hb:hover{background:var(--card);color:var(--ink)}
+.hb .dot{position:absolute;top:3px;right:2px;background:#ef4444;color:#fff;font-style:normal;font-size:10px;font-weight:700;min-width:17px;height:17px;border-radius:99px;display:grid;place-items:center;padding:0 4px;border:2px solid var(--bg)}
+.hbrand{font-size:16px}
+.gsearch{display:none;align-items:center;gap:8px;height:40px;background:var(--card);border-radius:10px;padding:0 12px;color:var(--mute);width:min(420px,40vw)}
+.gsearch input{border:0;background:none;outline:0;flex:1;height:100%;font-size:14px;color:var(--ink)}
+.me{display:flex;align-items:center;gap:10px;margin-left:4px}.av{width:36px;height:36px;border-radius:50%;background:var(--pri);color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700}
+.mt{display:none;line-height:1.2}.mt b{font-size:14px;display:block}.mt small{font-size:12px;color:var(--mute)}
+.ph{display:flex;align-items:center;gap:12px;padding-top:18px;padding-bottom:2px}
+.ph h1{font-size:22px;margin:0;line-height:1.3}.phs{margin:2px 0 0;color:var(--mute);font-size:14px}
+.ph .bk{background:var(--bg);border:1px solid var(--line);color:var(--ink)}
+.bc{display:flex;flex-wrap:wrap;gap:6px;font-size:13px;color:var(--mute);margin-bottom:2px}.bc button{color:var(--pri)}.bc button:hover{text-decoration:underline}
+.phact{flex:none;height:42px;padding:0 16px;width:auto}.sh .kpis{margin-bottom:14px}
+.sh .fab{display:none}
+.sh .tabbar{display:none}
+.sh .box,.sh details.set{background:var(--bg)}
+@media(min-width:1000px){
+.side{transform:none}.main{margin-left:256px}.hbar{padding:0 24px}.hbar .menu,.hbrand{display:none}.scrim{display:none!important}
+.gsearch{display:flex}.mt{display:block}
+.ph{padding-top:24px;padding-bottom:4px}.ph h1{font-size:26px}
+}
+.d-only{display:none}
+.pager{display:flex;align-items:center;gap:10px;justify-content:flex-end;font-size:13px;color:var(--mute);margin:12px 0 4px}.pager span{flex:1}
+.pgb{width:34px;height:34px;border-radius:9px;border:1px solid var(--line);background:var(--bg);display:grid;place-items:center;color:var(--ink)}.pgb:disabled{opacity:.35;cursor:default}
+.dtw{background:var(--bg);border:1px solid var(--line);border-radius:14px;overflow:auto;margin-top:12px}
+.dt{width:100%;border-collapse:collapse;font-size:14px}
+.dt th{text-align:left;font-size:12px;font-weight:600;color:var(--mute);background:var(--field);padding:11px 14px;border-bottom:1px solid var(--line);white-space:nowrap}
+.dt td{padding:11px 14px;border-bottom:1px solid var(--line);vertical-align:middle}.dt td{white-space:nowrap}.dt td:first-child{white-space:normal;min-width:220px}.dt td:first-child .payi{white-space:normal}
+.dt tbody tr:last-child td{border-bottom:0}.dt tbody tr:hover{background:var(--field)}.dt tr[data-stu]{cursor:pointer}
+.dt .tr{text-align:right;color:var(--mute)}.dt .mono{font-variant-numeric:tabular-nums;color:var(--mute)}
+.dt .sub{display:block;color:var(--mute);font-size:12px}
+.tu{display:flex;align-items:center;gap:10px}.tav{width:32px;height:32px;border-radius:50%;color:#fff;display:grid;place-items:center;font-size:13px;font-weight:700;flex:none}
+.pill{display:inline-block;font-size:12px;font-weight:600;padding:2px 10px;border-radius:99px;white-space:nowrap}
+.pill.green{background:#d9f6ea;color:#0b7a55}.pill.blue{background:var(--pri2);color:var(--pri)}.pill.red{background:#fde2e2;color:#c0262c}.pill.amber{background:#fef3c7;color:#92400e}.pill.gray{background:var(--card);color:var(--mute)}
+.lnk{color:var(--pri);font-weight:600}.lnk:hover{text-decoration:underline}
+.tact{display:inline-grid;grid-template-columns:auto auto;gap:6px}.tact .btn{flex:none;width:auto}.dt td.tr{white-space:nowrap}
+.sh .det,.sh .setw{max-width:1200px;margin-left:0;margin-right:0}.btn.tsm{height:32px;padding:0 12px;font-size:13px;border-radius:8px}
+@media(min-width:1000px){.sh .d-only{display:block}.sh .m-only{display:none}}
+.slipb{display:inline-flex;align-items:center;gap:4px;font-size:13px;font-weight:600;color:var(--pri);background:var(--pri2);border-radius:8px;padding:3px 10px;margin-top:6px;white-space:nowrap}.dt .slipb{margin:0}
+.lb{position:fixed;inset:0;z-index:90;background:rgba(15,23,42,.7);display:grid;place-items:center;padding:16px}
+.lbc{background:var(--bg);border-radius:16px;max-width:560px;width:100%;max-height:92vh;display:flex;flex-direction:column;overflow:hidden}
+.lbh{display:flex;align-items:center;gap:10px;padding:12px 14px;border-bottom:1px solid var(--line)}.lbh b{flex:1;font-size:14px}.lbx{width:34px;height:34px;border-radius:9px;background:var(--card)}
+.lbb{padding:14px;overflow:auto;text-align:center}.lbb img{max-width:100%;max-height:72vh;border-radius:10px}
+.payi{display:block;font-size:12px;font-weight:600;color:#c2410c;margin-top:2px}.payi.g{color:var(--mute);font-weight:400}
+.pill.orange{background:#ffedd5;color:#c2410c}
+.slipcap{margin:12px 0 6px;font-size:13px;font-weight:600;text-align:left}.slipcap:first-child{margin-top:0}
+.catrow{display:flex;gap:12px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}.catrow:first-child{border-top:0}
+.catsw{width:40px;height:40px;border-radius:12px;flex:none;margin-top:2px}.catf{flex:1;display:flex;flex-direction:column;gap:8px}
+.catf input:not([type=color]),.catf select{height:40px;border:1px solid var(--line);border-radius:10px;padding:0 10px;background:var(--field);width:100%}
+.catf .g2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:0}
+.catm{display:flex;gap:6px;align-items:center;flex-wrap:wrap}.catm select{width:auto!important;flex:none}
+.catm input[type=color]{width:40px;height:36px;border:1px solid var(--line);border-radius:10px;padding:2px;background:var(--bg);cursor:pointer}
+.cover{position:relative;aspect-ratio:16/9;max-width:420px;border-radius:14px;overflow:hidden;background:var(--card);display:grid;place-items:center;color:var(--mute);font-size:14px;margin-bottom:8px}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.rvtop{display:grid;gap:12px;margin-top:16px}.rvtop .box{margin:0;background:var(--bg)}
+.rvsum{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px}.rvsum b{font-size:40px;line-height:1}
+.rvst{color:#f59e0b;letter-spacing:1px;white-space:nowrap}.rvst i{color:var(--line);font-style:normal}
+.rvbars{display:flex;flex-direction:column;gap:4px}.rvbar{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--mute);padding:3px 6px;border-radius:8px}.rvbar.on{background:var(--pri2)}
+.rvbar i{flex:1;height:8px;border-radius:9px;background:var(--card);overflow:hidden}.rvbar em{display:block;height:100%;background:#f59e0b;border-radius:9px}.rvbar span:first-child{width:34px}.rvbar span:last-child{width:28px;text-align:right}
+.rvk{margin:0!important}.rvsel{height:44px;border:1px solid var(--line);border-radius:12px;padding:0 10px;background:var(--bg);max-width:260px}
+.rvtx{display:block;margin-top:4px;font-size:14px}.dt td.rvtd{white-space:normal;min-width:150px;max-width:420px}
+@media(min-width:1000px){.rvtop{grid-template-columns:220px 1fr 1fr}.rvk{grid-template-columns:1fr!important}}
+.pvchk{font-size:14px;margin:4px 0 2px}
+.cw{container-type:inline-size;aspect-ratio:1000/707;position:relative;overflow:hidden;width:100%;background:var(--cg);color:var(--ci);text-align:center;line-height:1.35;box-shadow:0 6px 24px rgba(15,23,42,.12);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.cw *{box-sizing:border-box}
+.cw-bgi{position:absolute;inset:0;background:center/cover no-repeat}
+.cw-fr{position:absolute;inset:2.4cqw;pointer-events:none}
+.cb-single .cw-fr{border:.35cqw solid var(--ca)}
+.cb-double .cw-fr{border:.4cqw solid var(--ca)}.cb-double .cw-fr:after{content:"";position:absolute;inset:.6cqw;border:.15cqw solid var(--ca)}
+.cw-in{position:absolute;inset:0;padding:6.2cqw 9cqw 6.4cqw;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.cw-logo{height:6.6cqw;max-width:30cqw;width:auto;object-fit:contain;margin-bottom:1.4cqw}
+.cw-t{font-size:4.1cqw;font-weight:800;color:var(--ca);line-height:1.3}
+.cw-s{font-size:max(1.5cqw,7px);letter-spacing:.45cqw;font-weight:600;opacity:.7;margin-top:.4cqw}
+.cw-l{font-size:max(1.75cqw,8px);opacity:.85;margin-top:1.8cqw}
+.cw-n{font-size:5cqw;font-weight:700;color:var(--ca);margin-top:.6cqw;padding:0 3cqw .6cqw;border-bottom:.2cqw solid var(--ca);line-height:1.35;max-width:100%}
+.cw-c{font-size:2.7cqw;font-weight:700;margin-top:.6cqw}
+.cw-m{font-size:max(1.5cqw,7px);opacity:.75;margin-top:1.2cqw}
+.cw-sg{display:flex;justify-content:space-around;align-items:flex-end;width:100%;margin-top:auto;padding-top:1.5cqw;gap:3cqw}
+.cw-sg>span{flex:1}
+.cw-sig{flex:1;max-width:26cqw;display:flex;flex-direction:column;align-items:center}
+.cw-sig img{height:6cqw;max-width:100%;object-fit:contain;margin-bottom:-.6cqw}.cw-sgap{height:5cqw}
+.cw-sig i{display:block;width:100%;border-top:.15cqw solid var(--ci);opacity:.6}
+.cw-sig b{font-size:max(1.6cqw,7px);margin-top:.6cqw}.cw-sig span{font-size:max(1.3cqw,6px);opacity:.7}
+.cw-seal{width:9cqw;height:9cqw;flex:none}
+.cw-seal2{position:absolute;right:6.5cqw;bottom:7cqw;width:9cqw;height:9cqw}
+.cw-id{position:absolute;left:0;right:0;bottom:4.1cqw;font-size:max(1.1cqw,6px);opacity:.55;letter-spacing:.1cqw}
+.cw-modern{text-align:left}
+.cw-modern .cw-band{position:absolute;left:0;top:0;bottom:0;width:27cqw;background:linear-gradient(160deg,var(--ca),var(--cd));display:flex;flex-direction:column;align-items:center;padding:5cqw 2cqw;gap:3cqw}
+.cw-lg{background:#fff;border-radius:1.6cqw;padding:1.4cqw 1.6cqw;max-width:21cqw}.cw-lg img{display:block;height:5cqw;max-width:100%;width:auto;object-fit:contain}
+.cw-vs{color:#fff;font-weight:700;letter-spacing:.3cqw;font-size:max(1.5cqw,7px);opacity:.9;margin-top:auto;text-align:center;line-height:1.6}
+.cw-modern .cw-fr{left:29.4cqw}
+.cw-modern .cw-in{left:27cqw;align-items:flex-start;padding:6.5cqw 7cqw 6.4cqw 6cqw}
+.cw-modern .cw-n{padding-left:0}
+.cw-modern .cw-sg{justify-content:flex-start;gap:5cqw}.cw-modern .cw-sg,.cw-minimal .cw-sg{padding-right:13cqw}
+.cw-modern .cw-id{left:33cqw;right:auto}
+.cw-minimal{text-align:left}
+.cw-minimal .cw-in{align-items:flex-start;padding:7cqw 9cqw 6cqw}
+.cw-minimal .cw-in:before{content:"";display:block;width:10cqw;height:.8cqw;background:var(--ca);margin-bottom:2cqw}
+.cw-minimal .cw-logo{order:-2;margin-bottom:2cqw}.cw-minimal .cw-in:before{order:-1}
+.cw-minimal .cw-t{font-size:4.4cqw;color:var(--ci)}.cw-minimal .cw-logo{height:5.4cqw}
+.cw-minimal .cw-n{border:0;padding:0;font-size:5.4cqw}
+.cw-minimal .cw-sg{justify-content:flex-start;gap:6cqw}
+.cw-minimal .cw-id{left:9cqw;right:auto;text-align:left}
+
+.vgrid{display:grid;gap:12px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));margin-top:8px}
+.vcard{border:1px solid var(--line);border-radius:14px;overflow:hidden;background:var(--bg);display:flex;flex-direction:column}
+.vth{display:block;width:100%;aspect-ratio:16/9;object-fit:cover;background:#0f172a}.vph{background:linear-gradient(135deg,#1e293b,#334155)}
+.vbody{padding:10px 12px 12px;display:flex;flex-direction:column;gap:4px;flex:1}.vtt{font-size:14px;line-height:1.4;word-break:break-word}
+.vid-id{font-size:11px;background:var(--card);border-radius:6px;padding:4px 6px;word-break:break-all;color:var(--mute)}
+.vused{font-size:12px;color:var(--mint)}.vused.no{color:var(--mute)}.vcp{margin-top:auto;align-self:flex-start}
+.vpk{height:36px;font-size:13px;margin:-2px 0 8px}
+.vpl{text-align:left;display:flex;flex-direction:column;gap:6px}.vrow{display:flex;gap:10px;align-items:center;padding:6px;border-radius:10px;border:1px solid var(--line);text-align:left;background:var(--bg)}.vrow:hover{border-color:var(--pri);background:var(--pri2)}
+.vrow .vth{width:112px;flex:none;border-radius:6px}.vrt{display:flex;flex-direction:column;gap:2px;min-width:0}.vrt b{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vupb{margin:8px 0;display:flex;flex-direction:column;gap:10px;align-items:stretch}.vupr{display:grid;grid-template-columns:1fr auto;gap:4px 10px;align-items:center}
+.vupn{font-size:14px;font-weight:600;word-break:break-all;display:flex;flex-direction:column}.vupn small{font-weight:400;color:var(--mute);font-size:12px}
+.vupbar{grid-column:1/-1;display:block;height:6px;border-radius:9px;background:var(--card);overflow:hidden}.vupbar em{display:block;height:100%;background:var(--pri);transition:width .3s}.vupbar.done em{background:var(--mint)}.vupbar.err em{background:var(--red);width:100%!important}
+.cedit{display:grid;gap:16px;margin-top:6px}.ceform .box:first-child{margin-top:0}.ceform h4{margin:0 0 10px}
+@media(min-width:1000px){.cedit{grid-template-columns:minmax(0,1fr) minmax(0,1.35fr)}.cesticky{position:sticky;top:84px}}
+.ceprev{order:-1}@media(min-width:1000px){.ceprev{order:0}}
+.celays{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:12px}
+.celay{display:flex;flex-direction:column;align-items:center;gap:6px;padding:8px;border:1.5px solid var(--line);border-radius:12px;font-size:13px;background:var(--bg)}.celay.on{border-color:var(--pri);background:var(--pri2);color:var(--pri);font-weight:600}
+.celi{position:relative;width:100%;aspect-ratio:1.414;border-radius:4px;background:#fff;border:1px solid var(--line);overflow:hidden}
+.celi i,.celi b{position:absolute;display:block}
+.celi-classic i{inset:6px;border:2px double var(--pri)}.celi-classic b{left:30%;right:30%;top:44%;height:4px;background:var(--pri);border-radius:2px}
+.celi-modern i{left:0;top:0;bottom:0;width:28%;background:var(--pri)}.celi-modern b{left:38%;right:18%;top:44%;height:4px;background:var(--pri);border-radius:2px}
+.celi-minimal i{left:12%;top:20%;width:16%;height:3px;background:var(--pri)}.celi-minimal b{left:12%;right:40%;top:46%;height:4px;background:#0f172a;border-radius:2px}
+.ceprs{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px}.cepr{width:34px;height:34px;border-radius:50%;border:3px solid;display:grid;place-items:center;padding:0}.cepr i{width:12px;height:12px;border-radius:50%}
+.g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px}.cecol input{height:44px;padding:4px;width:100%}
+.ceim{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ceim img{height:52px;max-width:140px;object-fit:contain;border:1px solid var(--line);border-radius:8px;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/12px 12px}
+#cepv .cw{border-radius:6px}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div class="toast" id="toast"></div>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+<script>
+{
+const firebaseConfig={apiKey:"AIzaSyA6C_KWh-LtJjZBWP5ub6RLw5F3IGlTHpU",authDomain:"saray-cc979.firebaseapp.com",projectId:"saray-cc979",storageBucket:"saray-cc979.firebasestorage.app",messagingSenderId:"433702864457",appId:"1:433702864457:web:b7ad768609d35d71032198",measurementId:"G-07GJVWE57G"};
+const SAMPLE={C:[
+{id:"c1",cat:"lang",km:"និយាយភាសាអង់គ្លេសសម្រាប់ការងារ",en:"Workplace English Speaking",t:"a",r:4.9,s:3120,h:14,f:1,mul:1},
+{id:"c2",cat:"tech",km:"បង្កើត Mobile App ជាមួយ Flutter",en:"Build Mobile Apps with Flutter",t:"c",r:4.8,s:1840,h:22,f:1,tr:1,mul:1.4},
+{id:"c3",cat:"design",km:"រចនា UI/UX ជាមួយ Figma ពីសូន្យ",en:"UI/UX Design with Figma",t:"d",r:4.9,s:2260,h:16,f:1,tr:1,mul:1.2},
+{id:"c4",cat:"exam",km:"គណិតវិទ្យា ត្រៀមប្រឡងបាក់ឌុប",en:"Grade 12 Math Exam Prep",t:"e",r:4.7,s:5480,h:30,free:1,tr:1},
+{id:"c5",cat:"biz",km:"ផ្សាយពាណិជ្ជកម្មលើបណ្តាញសង្គម",en:"Social Media Advertising",t:"b",r:4.6,s:1390,h:9,tr:1,mul:.8},
+{id:"c6",cat:"logi",km:"មូលដ្ឋានគ្រឹះនាំចេញ-នាំចូល",en:"Import & Export Basics",t:"b",r:4.7,s:960,h:12,mul:1.1},
+{id:"c7",cat:"tech",km:"បង្កើតគេហទំព័រ HTML CSS និង JavaScript",en:"Web Development: HTML, CSS & JS",t:"c",r:4.8,s:2710,h:26,f:1,mul:1.3},
+{id:"c8",cat:"lang",km:"ភាសាជប៉ុន កម្រិត N4",en:"Japanese Level N4",t:"f",r:4.8,s:870,h:20,mul:1},
+{id:"c9",cat:"biz",km:"Excel សម្រាប់ការងារការិយាល័យ",en:"Excel for Office Work",t:"e",r:4.6,s:4020,h:8,free:1},
+{id:"c10",cat:"kids",km:"ភាសាអង់គ្លេសសប្បាយៗសម្រាប់កុមារ",en:"Fun English for Kids",t:"a",r:4.9,s:1150,h:10,mul:.7},
+{id:"c11",cat:"health",km:"យូហ្គាសម្រាប់អ្នកចាប់ផ្តើម",en:"Yoga for Beginners",t:"f",r:4.7,s:690,h:6,free:1},
+{id:"c12",cat:"tech",km:"មូលដ្ឋានសុវត្ថិភាពអ៊ីនធឺណិត",en:"Cyber Security Fundamentals",t:"c",r:4.7,s:1030,h:18,tr:1,mul:1.2},
+{id:"c13",cat:"design",km:"កាត់តវីដេអូ និងបង្កើតមាតិកា",en:"Video Editing for Creators",t:"d",r:4.8,s:1560,h:11,mul:.9},
+{id:"c14",cat:"exam",km:"គីមីវិទ្យា ត្រៀមប្រឡងបាក់ឌុប",en:"Grade 12 Chemistry Prep",t:"e",r:4.6,s:3300,h:24,free:1}],TEA:{a:["កញ្ញា លី ម៉ារីណា","Ms. Ly Marina"],b:["លោក ហេង វិសាល","Mr. Heng Visal"],c:["លោក ស៊ុន ដារ៉ា","Mr. Sun Dara"],d:["កញ្ញា ចាន់ សុភា","Ms. Chan Sophea"],e:["លោក គឹម សុខា","Mr. Kim Sokha"],f:["កញ្ញា ទេព ស្រីនីត","Ms. Tep Sreynith"]},PL:{m1:9,m3:19,m6:29,y1:39,life:59},LES:{km:["ការណែនាំអំពីវគ្គសិក្សា","មូលដ្ឋានគ្រឹះដែលត្រូវដឹង","ឧបករណ៍ និងការរៀបចំ","អនុវត្តជាក់ស្តែង ផ្នែកទី១","អនុវត្តជាក់ស្តែង ផ្នែកទី២","គម្រោងតូចមួយ","កិច្ចការ និងតេស្តចុងក្រោយ"],en:["Course introduction","The essentials","Tools and setup","Hands-on practice, part 1","Hands-on practice, part 2","Mini project","Assignment and final quiz"]},DUR:[6,14,11,18,21,25,15]};
+function applyTheme(){let m="auto";try{m=localStorage.getItem("md-admin-theme")||"auto"}catch(e){}if(m=="auto")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",m)}
+applyTheme();
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(),db=firebase.firestore();
+const $=s=>document.querySelector(s);
+const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const P={dl:"M12 4v11M7 10l5 5 5-5M5 20h14",next:"M9 5l7 7-7 7",back:"M15 5l-7 7 7 7",up:"M6 15l6-6 6 6",down:"M6 9l6 6 6-6",x:"M6 6l12 12M18 6 6 18",plus:"M12 5v14M5 12h14",out:"M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10",play:"M8 5v14l11-7z",app:"M7 3h10v18H7zM11 18h2",grid:"M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",book:"M4 19V5a2 2 0 0 1 2-2h14v16H6a2 2 0 0 0 0 4h14",cart:"M3 4h2l2.4 11h11l2-8H6.2M9 20h.01M18 20h.01",users:"M16 20v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2M9 10a4 4 0 1 0 0-8 4 4 0 0 0 0 8M22 20v-2a4 4 0 0 0-3-3.9M16 2.1a4 4 0 0 1 0 7.8",teach:"M12 3 2 8l10 5 10-5zM6 10.5V16c3 2.5 9 2.5 12 0v-5.5",chart:"M4 20V10M10 20V4M16 20v-8M22 20H2",gear:"M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z",bell:"M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0",menu:"M4 6h16M4 12h16M4 18h16",search:"M11 18a7 7 0 1 0 0-14 7 7 0 0 0 0 14M21 21l-4.3-4.3",video:"M4 6h11a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1zM16 10l5-3v10l-5-3",copy:"M9 9h10v11H9zM5 15V4h10",award:"M12 15a6 6 0 1 0 0-12 6 6 0 0 0 0 12M8.5 13.9 7 22l5-3 5 3-1.5-8.1",star:"M12 3l2.8 5.7 6.2.9-4.5 4.4 1 6.2L12 17.3 6.5 20.2l1-6.2L3 9.6l6.2-.9z"};
+const NAV=[["dash","សង្ខេប","grid","ទិដ្ឋភាពទូទៅនៃប្រព័ន្ធ"],["courses","វគ្គសិក្សា","book","គ្រប់គ្រងវគ្គសិក្សា និងមេរៀន"],["orders","ការបញ្ជាទិញ","cart","ពិនិត្យ និងអនុម័តការបង់ប្រាក់"],["students","សិស្ស","users","គណនីសិស្ស និងការរៀន"],["teachers","គ្រូ","teach","ប្រវត្តិរូបគ្រូបង្រៀន"],["reviews","មតិសិស្ស","star","ការវាយតម្លៃ និងមតិរបស់សិស្សលើវគ្គ"],["videos","វីដេអូ","video","បណ្ណាល័យវីដេអូ Bunny Stream · ចម្លង Video ID"],["cert","វិញ្ញាបនបត្រ","award","រចនាវិញ្ញាបនបត្រសម្រាប់សិស្សដែលបញ្ចប់វគ្គ"],["reports","របាយការណ៍","chart","ចំណូល និងស្ថិតិ"],["settings","ការកំណត់","gear","ការកំណត់ប្រព័ន្ធ"]];
+const navOf=k=>NAV.find(n=>n[0]==k)||NAV[0];
+function shell(inner){const pend=A.orders.filter(o=>o.status=="pending").length,mark=esc((A.cfg&&A.cfg.brand&&A.cfg.brand.mark)||"/mark.png"),me=shownId(A.user.email),detail=A.edit||A.tedit||A.pedit||A.stu||A.roster;
+  return `<div class="shell${A.nav?" nav":""}"><aside class="side"><div class="sbrand"><img src="${mark}" alt=""><b>${esc(BNAME())}</b><small>Admin</small></div><p class="slab">MENU</p><nav class="snav">${NAV.map(([k,l,i])=>`<button class="nv${A.tab==k&&!detail?" on":A.tab==k?" in":""}" data-tab="${k}">${ic(i)}<span>${l}</span>${k=="orders"&&pend?`<i class="bdg">${pend}</i>`:""}</button>`).join("")}</nav><div class="sfoot"><a class="nv" href="/">${ic("app")}<span>បើក App សិស្ស</span></a><button class="nv" data-act="logout">${ic("out")}<span>ចាកចេញ</span></button></div></aside><div class="scrim" data-act="nav"></div>
+  <div class="main"><header class="hbar"><button class="hb menu" data-act="nav" aria-label="menu">${ic("menu")}</button><b class="hbrand">${esc(BNAME())}</b><label class="gsearch">${ic("search")}<input id="gq" type="search" placeholder="ស្វែងរកសិស្ស (ឈ្មោះ ឬលេខទូរស័ព្ទ)..."></label><span style="flex:1"></span><a class="hb" href="/" aria-label="app" title="App សិស្ស">${ic("app")}</a><button class="hb" data-act="gotab" data-id="orders" aria-label="orders" title="ការបញ្ជាទិញរង់ចាំ">${ic("bell")}${pend?`<i class="dot">${pend}</i>`:""}</button><span class="me"><span class="av">${esc((me||"A").replace(/\D/g,"").slice(-2)||"A")}</span><span class="mt"><b>Admin</b><small>${esc(me)}</small></span></span></header>${inner}</div></div>`}
+const ic=n=>`<svg class="i" viewBox="0 0 24 24"><path d="${P[n]}"/></svg>`;
+const CATDEF=[{id:"lang",km:"ភាសា",en:"Language",c1:"#1f9cff",c2:"#5b6cff",icon:"lang"},{id:"biz",km:"អាជីវកម្ម",en:"Business",c1:"#ff5a1f",c2:"#ffb020",icon:"biz"},{id:"tech",km:"បច្ចេកវិទ្យា",en:"Tech",c1:"#141a3a",c2:"#3b4bdc",icon:"tech"},{id:"design",km:"រចនា",en:"Design",c1:"#ff3d7f",c2:"#ff8a3d",icon:"design"},{id:"exam",km:"ត្រៀមប្រឡង",en:"Exam prep",c1:"#0f9d75",c2:"#16c99a",icon:"exam"},{id:"logi",km:"ភស្តុភារ",en:"Logistics",c1:"#2b3440",c2:"#5b6b80",icon:"logi"},{id:"kids",km:"កុមារ",en:"Kids",c1:"#ffb020",c2:"#ff7a1f",icon:"kids"},{id:"health",km:"សុខភាព",en:"Health",c1:"#14b8a6",c2:"#7ad46b",icon:"health"}];
+const CICONS=[["book", "សៀវភៅ"], ["lang", "ភាសា"], ["biz", "អាជីវកម្ម"], ["tech", "កុំព្យូទ័រ"], ["design", "រចនា"], ["exam", "ប្រឡង"], ["logi", "ដឹកជញ្ជូន"], ["kids", "កុមារ"], ["health", "សុខភាព"], ["globe", "ពិភពលោក"], ["award", "រង្វាន់"], ["star", "ផ្កាយ"], ["users", "មនុស្ស"], ["teach", "គ្រូ"], ["play", "វីដេអូ"], ["heart", "បេះដូង"]];
+const catList=()=>{const L=((A.cfg||{}).cats||[]).filter(x=>x&&x.id);return L.length?L:CATDEF};
+function applyCats(){CAT={};catList().forEach(x=>CAT[x.id]=[x.km||x.en||x.id,x.c2||x.c1||"#64748b"])}
+let CAT={lang:["ភាសា","#1f9cff"],biz:["អាជីវកម្ម","#ff5a1f"],tech:["បច្ចេកវិទ្យា","#3b4bdc"],design:["រចនា","#ff3d7f"],exam:["ត្រៀមប្រឡង","#0f9d75"],logi:["ភស្តុភារ","#5b6b80"],kids:["កុមារ","#ff9a1f"],health:["សុខភាព","#14b8a6"]};
+const PLAN_DAYS={m1:30,m3:90,m6:180,y1:365};const expFor=pl=>PLAN_DAYS[pl]?Date.now()+PLAN_DAYS[pl]*864e5:0;
+const expOfP=p=>p?(p.exp!=null?+p.exp:PLAN_DAYS[p.plan]&&p.at?+p.at+PLAN_DAYS[p.plan]*864e5:0):0;
+const PLN={m1:"១ ខែ",m3:"៣ ខែ",m6:"៦ ខែ",y1:"១ ឆ្នាំ",life:"មួយជីវិត"};
+const A={user:null,admin:false,tab:"dash",oq:"",rp:"m",rfrom:"",rto:"",courses:[],users:null,bunny:"",edit:null,q:"",busy:false,cfg:{},orders:[],admins:[],of:"pending",stu:null,uq:"",roster:null,rf:"ip"};
+const money=v=>"$"+(Math.round((+v||0)*100)/100).toLocaleString("en-US");
+const fdate=t=>{const d=t&&t.toDate?t.toDate():t&&t.seconds?new Date(t.seconds*1000):t?new Date(t):null;if(d&&isNaN(d))return "-";return d?d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"}):"-"};
+const cname=id=>(A.courses.find(c=>c.id==id)||{}).km||id;
+const uById=id=>(A.users||[]).find(u=>u.id==id)||{};
+const uLabel=u=>(u.name||"-")+" · "+(u.phone||shownId(u.email)||"");
+const V2=(o,k,d="")=>esc(((A.cfg||{})[o]||{})[k]!=null?A.cfg[o][k]:d);
+function toast(m){const el=$("#toast");el.textContent=m;el.classList.add("on");clearTimeout(toast.t);toast.t=setTimeout(()=>el.classList.remove("on"),2200)}
+const PDOM="@phone.saray.app";
+const normPhone=v=>{let d=String(v||"").replace(/\D/g,"");if(d.startsWith("855"))d=d.slice(3);if(d.startsWith("0"))d=d.slice(1);return d.length>=8&&d.length<=9?"855"+d:""};
+const idToEmail=v=>{v=String(v||"").trim();if(v.includes("@"))return v;const ph=normPhone(v);return ph?ph+PDOM:""};
+const shownId=em=>em&&em.endsWith(PDOM)?"0"+em.slice(3,-PDOM.length).replace(/^(\d{2})(\d{3})(\d+)$/,"$1 $2 $3"):em||"";
+const guid=v=>{const m=String(v||"").match(/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}/i);return m?m[0].toLowerCase():String(v||"").trim()};
+
+function top(title,sub,back,act){if(A.user&&A.admin){const t=navOf(A.tab);return `<div class="ph pad">${back?`<button class="hb bk" data-act="back" aria-label="back">${ic("back")}</button>`:""}<div style="flex:1"><nav class="bc"><button data-tab="dash">ផ្ទាំងគ្រប់គ្រង</button><span>/</span>${back?`<button data-act="back">${t[1]}</button><span>/</span><span>${esc(title)}</span>`:`<span>${t[1]}</span>`}</nav><h1>${esc(title)}</h1>${sub?`<p class="phs">${esc(sub)}</p>`:""}</div>${act||""}</div>`}
+  if(title=="Master Digital Admin")title=BNAME()+" Admin";return `<header class="top pad">${back?`<button class="ib" data-act="back" aria-label="back">${ic("back")}</button>`:`<img class="logo" src="${esc((A.cfg&&A.cfg.brand&&A.cfg.brand.mark)||"/mark.png")}" alt="Master Digital">`}<h1>${esc(title)}<small>${esc(sub||"")}</small></h1>${A.user&&!back?`<a class="ib" href="/" aria-label="app" style="color:#fff">${ic("app")}</a><button class="ib" data-act="logout" aria-label="logout">${ic("out")}</button>`:""}</header>`}
+
+function viewLogin(){return `${top("Master Digital Admin","ផ្ទាំងគ្រប់គ្រង")}<div class="pad center"><h2 style="margin:0 0 4px">ចូលផ្ទាំងគ្រប់គ្រង</h2><p class="meta" style="margin:0 0 8px">ប្រើលេខទូរស័ព្ទ និងពាក្យសម្ងាត់ដូចក្នុង App</p><form id="lf"><label class="fld"><span>លេខទូរស័ព្ទ</span><input id="em" type="tel" inputmode="tel" autocomplete="tel" placeholder="012 345 678"></label><label class="fld"><span>ពាក្យសម្ងាត់</span><input id="pw" type="password" autocomplete="current-password"></label><p class="err" id="le" hidden></p><button class="btn w" type="submit">ចូល</button></form><p class="meta" style="margin-top:14px">មិនទាន់មានគណនី? បង្កើតវានៅក្នុង <a href="/#me" style="color:var(--pri)">App</a> សិន។</p></div>`}
+
+function viewNoAccess(){return `${top("Master Digital Admin","ផ្ទាំងគ្រប់គ្រង")}<div class="pad center"><h2 style="margin:0 0 6px">គណនីនេះមិនទាន់ជា Admin ទេ</h2><p class="meta" style="font-size:15px">${esc(shownId(A.user.email))}</p><div class="help">ដើម្បីផ្តល់សិទ្ធិ Admin៖<ol><li>បើក <a style="color:var(--pri)" href="https://console.firebase.google.com/project/saray-cc979/firestore/databases/-default-/data" target="_blank" rel="noopener">Firestore ក្នុង Firebase Console</a></li><li>បង្កើត collection ឈ្មោះ <b>admins</b></li><li>បង្កើត document ដែល Document ID គឺ UID ខាងក្រោម (បន្ថែម field <b>note</b> = ឈ្មោះរបស់អ្នក)</li><li>ត្រឡប់មកវិញ ហើយ refresh ទំព័រនេះ</li></ol></div><span class="code" id="uid">${esc(A.user.uid)}</span><div class="stack"><button class="btn alt" data-act="copyuid">ចម្លង UID</button><button class="btn" data-act="reload">Refresh</button></div><button class="btn red w" style="margin-top:10px" data-act="logout">ចាកចេញ</button></div>`}
+
+function viewMain(){
+  const cs=A.courses,pend=A.orders.filter(o=>o.status=="pending"),rev=A.orders.filter(o=>o.status=="approved").reduce((a,o)=>a+(+o.amount||0),0);
+  let body="";
+  if(A.tab=="dash"){body=viewDash()}
+  else if(A.tab=="reports"){body=viewReports()}
+  else if(A.tab=="reviews"){body=viewReviews()}
+  else if(A.tab=="cert"){body=viewCert()}
+  else if(A.tab=="videos"){body=viewVideos()}
+  else if(A.tab=="courses"){
+    const q=A.q.toLowerCase(),list=cs.filter(c=>!q||(c.km+" "+c.en+" "+c.tk).toLowerCase().includes(q));
+    body=`<input class="search" id="q" type="search" placeholder="ស្វែងរកវគ្គសិក្សា..." value="${esc(A.q)}">
+    ${cs.length?'<div class="ilist">'+list.map(c=>{const ct=CAT[c.cat]||["?","#888"],nv=(c.lessons||[]).filter(l=>l.video).length;return `<button class="item" data-edit="${esc(c.id)}">${c.img?`<img class="sw" src="${esc(c.img)}" alt="" style="object-fit:cover">`:`<span class="sw" style="background:${ct[1]}">${esc(ct[0].slice(0,2))}</span>`}<span style="flex:1"><b>${esc(c.km||c.en||"(គ្មានចំណងជើង)")}</b><span class="meta"><span>${esc(c.tk||"")}</span><span>${(c.lessons||[]).length} មេរៀន · វីដេអូ ${nv}</span>${A.users?`<span>👥 ${rosterOf(c.id).length}</span>`:""}<span>${c.free?"ឥតគិតថ្លៃ":"$"+esc((c.prices||{}).life||(c.prices||{}).y1||"-")}</span></span></span><span class="st ${c.published?"on":"off"}">${c.published?"បានផ្សាយ":"ព្រាង"}</span></button>`}).join("")+'</div>':`<div class="help" style="margin-top:16px"><b>មិនទាន់មានវគ្គសិក្សាក្នុង Database ទេ។</b><br>App កំពុងបង្ហាញវគ្គគំរូ ១៤។ ចុចខាងក្រោមដើម្បីនាំចូលវគ្គគំរូទាំងនោះមកកែ ឬចុច "+ វគ្គថ្មី" ដើម្បីចាប់ផ្តើមពីសូន្យ។</div><button class="btn alt w" data-act="import" ${A.busy?"disabled":""}>នាំចូលវគ្គគំរូ ១៤</button>`}
+    <button class="btn fab" data-act="new">${ic("plus")} វគ្គថ្មី</button>`;
+  }else if(A.tab=="orders"){
+    const oq=A.oq.toLowerCase().replace(/\s/g,""),L=A.orders.filter(o=>(oq?true:A.of=="refund"?o.over>0&&!o.refunded:o.status==A.of)&&(!oq||[o.name,o.phone,o.ref,o.course,o.courseId,(uById(o.uid)||{}).name].join("").toLowerCase().replace(/\s/g,"").includes(oq)));
+    const PG=25,pg=Math.max(0,Math.min(A.pg||0,Math.ceil(L.length/PG)-1)),LP=L.slice(pg*PG,pg*PG+PG);body=`<div class="stack" style="margin-bottom:8px"><input class="search" id="oq" type="search" placeholder="ស្វែងរកឈ្មោះ លេខទូរស័ព្ទ Ref ឬវគ្គ..." value="${esc(A.oq)}" style="flex:1;margin:0"><button class="btn alt" style="flex:none" data-act="csv" data-id="orders">${ic("dl")} Excel</button></div>${oq?`<p class="meta" style="margin:0 0 6px">លទ្ធផល ${L.length} (គ្រប់ស្ថានភាព)</p>`:""}<div class="seg3">${[["pending","រង់ចាំ"],["approved","បានអនុម័ត"],["partial","បង់មិនគ្រប់"],["rejected","បានបដិសេធ"],["refund","ត្រូវសងវិញ"]].map(([k,l])=>`<button class="${A.of==k?"on":""}" data-of="${k}">${l} (${A.orders.filter(o=>k=="refund"?o.over>0&&!o.refunded:o.status==k).length})</button>`).join("")}</div>
+    ${L.length?'<div class="ilist m-only">'+LP.map(o=>{const u=uById(o.uid);return `<div class="item" style="align-items:flex-start"><span class="sw" style="background:${o.status=="pending"?"#f59e0b":o.status=="approved"?"var(--mint)":"var(--mute)"};font-size:13px">${money(o.amount)}</span><span style="flex:1"><b>${esc((A.courses.find(c=>c.id==o.courseId)||{}).km||o.course||o.courseId)}</b><span class="meta"><span>${esc(uLabel(u.id?u:{name:o.name,phone:o.phone}))}</span></span><span class="meta"><span>${esc(PLN[o.plan]||o.plan||"")}</span><span>${fdate(o.created)}</span>${o.method?`<span>${({khqr:"KHQR",bank:"គណនីធនាគារ",bakong:"Bakong KHQR"})[o.method]||esc(o.method)}</span>`:""}${o.ref?`<span>Ref: ${esc(o.ref)}</span>`:""}</span>${payInfo(o)}${o.hasSlip||o.topups?`<button class="slipb" data-act="slip" data-id="${esc(o.id)}">📎 មើល Slip${nSlip(o)>1?" ("+nSlip(o)+")":""}</button>`:""}${o.status=="pending"?`<span class="stack" style="margin-top:8px"><button class="btn" style="height:40px" data-act="approve" data-id="${esc(o.id)}">អនុម័ត</button><button class="btn alt" style="height:40px" data-act="partial" data-id="${esc(o.id)}">មិនគ្រប់</button><button class="btn alt" style="height:40px" data-act="over" data-id="${esc(o.id)}">លើស</button><button class="btn red" style="height:40px" data-act="reject" data-id="${esc(o.id)}">បដិសេធ</button></span>`:""}</span></div>`}).join("")+'</div>'+ordTable(LP)+pager(L.length,pg):`<p class="meta" style="margin-top:16px">មិនមានការបញ្ជាទិញទេ។</p>`}
+    <div class="help">នៅពេលសិស្សចុច "ខ្ញុំបានបង់ប្រាក់" ក្នុង App ការបញ្ជាទិញនឹងចូលមកទីនេះ។ សូមពិនិត្យប្រាក់ក្នុងគណនីធនាគាររបស់អ្នក រួចចុច <b>អនុម័ត</b> ដើម្បីបើកវគ្គឱ្យសិស្ស។</div>`;
+  }else if(A.tab=="teachers"){
+    const T=A.teachers||[];
+    body=`<p class="meta" style="margin:14px 0 0">គ្រូសរុប ${T.length} នាក់ · ភ្ជាប់គ្រូទៅវគ្គ នៅពេលកែវគ្គ</p>`+(T.map(t=>{const nc=A.courses.filter(c=>c.teacherId==t.id).length;return `<button class="item" data-act="tedit" data-id="${esc(t.id)}">${t.photo?`<img class="tph" src="${esc(t.photo)}" alt="">`:`<span class="sw" style="background:var(--pri);border-radius:50%">${esc((t.km||t.en||"?").slice(0,1))}</span>`}<span style="flex:1"><b>${esc(t.km||t.en)}</b><span class="meta"><span>${esc(t.tk||"")}</span><span>${nc} វគ្គ</span></span></span><span class="st ${t.published!==false?"on":"off"}">${t.published!==false?"បង្ហាញ":"លាក់"}</span></button>`}).join("")||`<div class="help" style="margin-top:12px">មិនទាន់មានគ្រូទេ។ ចុច "បន្ថែមគ្រូ" ដើម្បីដាក់រូប ឈ្មោះ និងប្រវត្តិរូប។</div>`);
+  }else if(A.tab=="students"){
+    if(!A.users){body=`<p class="meta" style="margin-top:16px">កំពុងផ្ទុក...</p>`}
+    else{const q=A.uq.toLowerCase().replace(/\s/g,""),L=A.users.filter(u=>!q||((u.name||"")+(u.phone||"")+(u.email||"")+SID(u.id)).toLowerCase().replace(/\s/g,"").includes(q));
+      const PG=25,pg=Math.max(0,Math.min(A.pg||0,Math.ceil(L.length/PG)-1)),LP=L.slice(pg*PG,pg*PG+PG);body=`<input class="search" id="uq" type="search" placeholder="ស្វែងរកឈ្មោះ លេខទូរស័ព្ទ ឬលេខសិស្ស..." value="${esc(A.uq)}">${A.uq?"":rosterChips()}<div class="stack" style="margin:10px 0 0;align-items:center"><p class="meta" style="margin:0;flex:1">សិស្សសរុប ${A.users.length} នាក់</p><button class="btn alt" style="height:38px;flex:none" data-act="csv" data-id="students">${ic("dl")} Excel</button></div>`+(L.length?'<div class="ilist m-only">'+LP.map(u=>{const ids=Object.keys(u.en||{});return `<button class="item" data-stu="${esc(u.id)}"><span class="sw" style="background:${u.blocked?"var(--red)":"var(--pri)"};border-radius:50%">${esc((u.name||"?").slice(0,1))}</span><span style="flex:1"><b>${esc(u.name||"-")}</b><span class="meta"><span>${esc(u.phone||shownId(u.email)||u.id)}</span><span>${SID(u.id)}</span><span>${ids.length} វគ្គ</span>${A.admins.some(a=>a.id==u.id)?`<span class="st on">Admin</span>`:""}</span></span>${u.blocked?`<span class="st off" style="color:var(--red)">បានបិទ</span>`:""}</button>`}).join("")+'</div>'+stuTable(LP)+pager(L.length,pg):`<p class="meta">រកមិនឃើញ</p>`)}
+  }else body=`<div class="setw">${viewSettings()}</div>`;
+  const T=navOf(A.tab);
+  return `${top(T[1],T[3],0,A.tab=="courses"?`<button class="btn phact" data-act="new">${ic("plus")} វគ្គថ្មី</button>`:A.tab=="teachers"?`<button class="btn phact" data-act="tnew">${ic("plus")} បន្ថែមគ្រូ</button>`:"")}<div class="pad">${A.tab=="dash"||A.tab=="reports"||A.tab=="reviews"||A.tab=="cert"||A.tab=="videos"?"":`<div class="kpis k4"><div class="kpi"><b>${(A.users||[]).length}</b><span>សិស្ស</span></div><div class="kpi"><b>${pend.length}</b><span>រង់ចាំអនុម័ត</span></div><div class="kpi"><b>${money(rev)}</b><span>ចំណូល</span></div><div class="kpi"><b>${cs.length}</b><span>វគ្គសិក្សា</span></div></div>`}${body}</div>`;
+}
+
+const nSlip=o=>(o.hasSlip?1:0)+(+o.topups||0);
+const payInfo=o=>o.over>0?`<span class="payi">${o.refunded?`<span style="color:var(--mute)">បានសងវិញ ${money(o.over)}</span>`:`បង់លើស ${money(o.over)} · ត្រូវសងវិញ <button class="slipb" style="margin:2px 0 0 4px" data-act="refunded" data-id="${esc(o.id)}">✓ បានសងវិញ</button>`}</span>`:o.paid!=null&&o.status!="approved"&&+o.paid<+o.amount?`<span class="payi">បានទទួល ${money(o.paid)} · ខ្វះ ${money((+o.amount||0)-(+o.paid||0))}${o.status=="pending"&&o.topups?" · បានបង់បន្ថែម":""}</span>`:o.note&&o.status!="approved"?`<span class="payi g">${esc(o.note)}</span>`:"";
+async function showSlip(id){const o=A.orders.find(x=>x.id==id)||{},lb=document.createElement("div");lb.className="lb";lb.innerHTML=`<div class="lbc"><div class="lbh"><b>Slip · ${esc(o.name||"")} · ${money(o.amount)}${o.ref?" · Ref: "+esc(o.ref):""}</b><button class="lbx" aria-label="close">✕</button></div><div class="lbb"><p class="meta">កំពុងផ្ទុក...</p></div></div>`;document.body.append(lb);const shut=()=>{lb.remove();document.removeEventListener("keydown",kd)},kd=e=>{if(e.key=="Escape")shut()};document.addEventListener("keydown",kd);lb.onclick=e=>{if(e.target==lb||e.target.closest(".lbx"))shut()};
+  try{const ids=[id,...Array.from({length:+o.topups||0},(_,i)=>id+"_"+(i+1))],S=await Promise.all(ids.map(x=>db.collection("slips").doc(x).get().catch(()=>null)));
+    const H=S.map((s,i)=>{const im=s&&s.exists&&s.data().img;return im&&/^data:image\//.test(im)?`<p class="slipcap">${i?"Slip បង់បន្ថែមលើកទី "+i:"Slip ដំបូង"}${i&&o["topRef"]&&i==ids.length-1?" · Ref: "+esc(o.topRef):""}</p><a href="${esc(im)}" target="_blank" rel="noopener"><img src="${esc(im)}" alt="slip"></a>`:""}).join("");
+    lb.querySelector(".lbb").innerHTML=H?H+`<p class="meta" style="margin:8px 0 0">ចុចលើរូបដើម្បីមើលទំហំពេញ</p>`:`<p class="meta">រកមិនឃើញ Slip</p>`}catch(e){lb.querySelector(".lbb").innerHTML=`<p class="meta">${esc(e.message)}</p>`}}
+const tsMs=t=>t&&t.toMillis?t.toMillis():t&&t.seconds?t.seconds*1000:+t||0;
+function viewReviews(){const R=(A.reviews||[]).slice().sort((a,b)=>tsMs(b.updated)-tsMs(a.updated)),cf=A.rvc||"",sf=+A.rvs||0,q=(A.rvq||"").toLowerCase().trim();
+  const L=R.filter(r=>(!cf||r.courseId==cf)&&(!sf||(+r.stars||0)==sf)&&(!q||((r.name||"")+" "+(r.text||"")+" "+cname(r.courseId)).toLowerCase().includes(q)));
+  const avg=R.length?(R.reduce((a,r)=>a+(+r.stars||0),0)/R.length):0,cnt=[5,4,3,2,1].map(k=>[k,R.filter(r=>(+r.stars||0)==k).length]),mx=Math.max(1,...cnt.map(x=>x[1])),wk=R.filter(r=>tsMs(r.updated)>Date.now()-7*864e5).length,low=R.filter(r=>(+r.stars||0)<=2).length;
+  const PG=25,pg=Math.max(0,Math.min(A.pg||0,Math.ceil(L.length/PG)-1)),LP=L.slice(pg*PG,pg*PG+PG),stars=n=>`<span class="rvst">${"★".repeat(n)}<i>${"★".repeat(5-n)}</i></span>`;
+  const courses=[...new Set(R.map(r=>r.courseId))];
+  return `<div class="rvtop"><div class="box rvsum"><b>${avg?avg.toFixed(1):"-"}</b>${stars(Math.round(avg))}<span class="meta" style="margin:0">${R.length} ការវាយតម្លៃ</span></div><div class="box rvbars">${cnt.map(([k,n])=>`<button class="rvbar ${sf==k?"on":""}" data-act="rvs" data-id="${sf==k?0:k}"><span>${k} ★</span><i><em style="width:${n/mx*100}%"></em></i><span>${n}</span></button>`).join("")}</div><div class="kpis rvk"><div class="kpi"><b>${wk}</b><span>ថ្មីក្នុង ៧ ថ្ងៃ</span></div><div class="kpi"><b>${low}</b><span>ផ្កាយ ១–២ (គួរពិនិត្យ)</span></div></div></div>
+  <div class="stack" style="margin:14px 0 6px;flex-wrap:wrap"><input class="search" id="rvq" type="search" placeholder="ស្វែងរកឈ្មោះសិស្ស មតិ ឬវគ្គ..." value="${esc(A.rvq||"")}" style="flex:1;margin:0;min-width:200px"><select id="rvc" class="rvsel"><option value="">គ្រប់វគ្គ</option>${courses.map(id=>`<option value="${esc(id)}" ${cf==id?"selected":""}>${esc(cname(id))}</option>`).join("")}</select>${sf?`<button class="btn alt" style="flex:none" data-act="rvs" data-id="0">${sf} ★ ✕</button>`:""}</div>
+  ${L.length?`<div class="m-only">${LP.map(r=>`<div class="item" style="align-items:flex-start"><span class="sw" style="background:var(--pri);border-radius:50%">${esc((r.name||"?").slice(0,1))}</span><span style="flex:1"><b>${esc(r.name||"-")}</b> ${stars(+r.stars||0)}<span class="meta"><span>${esc(cname(r.courseId))}</span><span>${fdate(r.updated)}</span></span>${r.text?`<span class="rvtx">${esc(r.text)}</span>`:""}</span><button class="btn red tsm" data-act="revdel" data-id="${esc(r.id)}">លុប</button></div>`).join("")}</div>
+  <div class="dtw d-only"><table class="dt"><thead><tr><th>សិស្ស</th><th>វគ្គ</th><th>ផ្កាយ</th><th>មតិ</th><th>កាលបរិច្ឆេទ</th><th></th></tr></thead><tbody>${LP.map(r=>`<tr><td>${r.uid&&uById(r.uid).id?`<button class="lnk" data-stu="${esc(r.uid)}">${esc(r.name||"-")}</button>`:esc(r.name||"-")}</td><td class="rvtd">${esc(cname(r.courseId))}</td><td>${stars(+r.stars||0)}</td><td class="rvtd">${esc(r.text||"")||'<span class="mono">-</span>'}</td><td>${fdate(r.updated)}</td><td class="tr"><button class="btn red tsm" data-act="revdel" data-id="${esc(r.id)}">លុប</button></td></tr>`).join("")}</tbody></table></div>${pager(L.length,pg)}`:`<div class="help">${R.length?"រកមិនឃើញមតិតាមលក្ខខណ្ឌនេះ":"មិនទាន់មានសិស្សវាយតម្លៃវគ្គនៅឡើយទេ។ សិស្សអាចវាយតម្លៃពីទំព័រវគ្គក្នុង App។"}</div>`}`}
+const VST={0:["បានបង្កើត","amber"],1:["បានផ្ទុកឡើង","amber"],2:["កំពុងដំណើរការ","amber"],3:["កំពុងបំលែង","amber"],4:["រួចរាល់","green"],5:["មានបញ្ហា","red"],6:["ផ្ទុកឡើងបរាជ័យ","red"]};
+async function bkey(){if(A.bk===undefined){try{const d=await db.collection("adminonly").doc("bunny").get();A.bk=d.exists?d.data():{}}catch(e){A.bk={}}}return A.bk}
+async function vidFetch(pg,q,per){const k=await bkey();if(!A.bunny)throw new Error("nolib");if(!k.key)throw new Error("nokey");
+  const u=`https://video.bunnycdn.com/library/${encodeURIComponent(A.bunny)}/videos?page=${pg+1}&itemsPerPage=${per||25}&orderBy=date${q?"&search="+encodeURIComponent(q):""}`;
+  let r;try{r=await fetch(u,{headers:{AccessKey:k.key,accept:"application/json"}})}catch(e){throw new Error("net")}
+  if(r.status==401||r.status==403)throw new Error("auth");if(!r.ok)throw new Error("HTTP "+r.status);return r.json()}
+const vErr=m=>m=="nolib"?`សូមដាក់ Video Library ID ក្នុង <button class="lnk" data-act="gosetbunny">ការកំណត់ › Bunny Stream</button> ជាមុនសិន។`:m=="nokey"?`សូមដាក់ <b>Bunny API Key</b> ក្នុង <button class="lnk" data-act="gosetbunny">ការកំណត់ › Bunny Stream</button> ដើម្បីបង្ហាញបញ្ជីវីដេអូ។`:m=="auth"?`API Key មិនត្រឹមត្រូវ ឬមិនត្រូវនឹង Library នេះ។ សូមពិនិត្យក្នុង <button class="lnk" data-act="gosetbunny">ការកំណត់</button>។`:m=="net"?"មិនអាចភ្ជាប់ទៅ Bunny បានទេ។ សូមពិនិត្យអ៊ីនធឺណិត ហើយសាកម្តងទៀត។":"មានបញ្ហា: "+esc(m);
+const vThumb=v=>{const c=(A.bk||{}).cdn;return c?`<img class="vth" src="https://${esc(c)}/${esc(v.guid)}/${esc(v.thumbnailFileName||"thumbnail.jpg")}" alt="" loading="lazy" onerror="this.replaceWith(Object.assign(document.createElement('span'),{className:'vth vph'}))">`:`<span class="vth vph"></span>`};
+const vUsed=g=>{const r=[];A.courses.forEach(c=>(c.lessons||[]).forEach((l,i)=>{if(l.video==g)r.push((c.km||c.en||"")+" · មេរៀនទី "+(i+1))}));return r};
+const vMeta=v=>{const st=VST[v.status]||["?","gray"];return `${v.length?fdur(v.length).replace(/^0 នាទី$/,"<1 នាទី"):""}${v.status!=4?` <span class="pill ${st[1]}">${st[0]}</span>`:""}`};
+function viewVideos(){const q=A.vq||"",pg=A.pg||0,want=pg+"|"+q;
+  if(A.vk!==want&&!A.vbusy){A.vbusy=1;vidFetch(pg,q).then(r=>{A.vd=r;A.verr=null}).catch(e=>{A.vd=null;A.verr=e.message}).finally(()=>{A.vk=want;A.vbusy=0;if(A.tab=="videos")rerender()})}
+  const top=`<div class="stack" style="margin:14px 0 6px"><input class="search" id="vq" type="search" placeholder="ស្វែងរកចំណងជើងវីដេអូ..." value="${esc(q)}" style="flex:1;margin:0"><label class="btn" style="flex:none;cursor:pointer">${ic("plus")} Upload វីដេអូ<input type="file" id="vupf" accept="video/*" multiple hidden></label><button class="btn alt" style="flex:none" data-act="vref">${ic("next")} ផ្ទុកឡើងវិញ</button></div><div id="vupl">${vupHtml()}</div>`;
+  if(A.vk!==want)return top+`<p class="meta">កំពុងផ្ទុក...</p>`;
+  if(A.verr)return top+`<div class="help">${vErr(A.verr)}</div>`;
+  const L=(A.vd&&A.vd.items)||[],n=(A.vd&&A.vd.totalItems)||0;
+  if(!L.length)return top+`<div class="help">${q?"រកមិនឃើញវីដេអូ":"មិនទាន់មានវីដេអូក្នុង Library នេះទេ។ ផ្ទុកវីដេអូឡើងនៅ bunny.net › Stream។"}</div>`;
+  return top+`<div class="vgrid">${L.map(v=>{const u=vUsed(v.guid);return `<div class="vcard">${vThumb(v)}<div class="vbody"><b class="vtt">${esc(v.title||"(គ្មានចំណងជើង)")}</b><span class="meta" style="margin:2px 0">${vMeta(v)}${v.dateUploaded?" · "+fdate(v.dateUploaded):""}</span><code class="vid-id">${esc(v.guid)}</code>${u.length?`<span class="vused">✓ ប្រើក្នុង ${esc(u[0])}${u.length>1?` +${u.length-1}`:""}</span>`:`<span class="vused no">មិនទាន់ប្រើ</span>`}<button class="btn tsm vcp" data-act="vcopy" data-id="${esc(v.guid)}">${ic("copy")} ចម្លង ID</button></div></div>`}).join("")}</div>${pager(n,pg)}`}
+A.vup=[];
+const vupHtml=()=>A.vup.length?`<div class="box vupb">${A.vup.map((u,i)=>`<div class="vupr"><span class="vupn">${esc(u.name)}<small>${u.state=="wait"?"រង់ចាំ...":u.state=="up"?`កំពុង Upload ${u.pct}% · ${(u.size/1048576).toFixed(0)} MB`:u.state=="done"?"✓ រួចរាល់ · Bunny កំពុងបំលែងវីដេអូ (ប្រហែល ១-១០ នាទី)":u.state=="err"?"✕ "+esc(u.err):""}</small></span>${u.state=="done"&&u.guid?`<button class="btn tsm alt" data-act="vcopy" data-id="${esc(u.guid)}">${ic("copy")} ID</button>`:""}<i class="vupbar ${u.state}"><em style="width:${u.state=="done"?100:u.pct||0}%"></em></i></div>`).join("")}${A.vup.every(u=>u.state=="done"||u.state=="err")?`<button class="lnk" data-act="vupclr" style="margin-top:6px">លាក់</button>`:`<p class="meta" style="margin:6px 0 0">⚠️ សូមកុំបិទ ឬចាកចេញពីទំព័រនេះ រហូតដល់ Upload រួច</p>`}</div>`:"";
+const vupPaint=()=>{const el=$("#vupl");if(el)el.innerHTML=vupHtml()};
+let VUPRUN=0;
+async function vupStart(files){const k=await bkey();if(!A.bunny)return toast("សូមដាក់ Video Library ID ក្នុងការកំណត់");if(!k.key)return toast("សូមដាក់ Bunny API Key ក្នុង ការកំណត់ › Bunny Stream");
+  [...files].forEach(f=>A.vup.push({file:f,name:f.name,size:f.size,state:"wait",pct:0}));vupPaint();if(VUPRUN)return;VUPRUN=1;
+  try{let u;while(u=A.vup.find(x=>x.state=="wait")){u.state="up";vupPaint();
+    try{const base=`https://video.bunnycdn.com/library/${encodeURIComponent(A.bunny)}/videos`;
+      const r=await fetch(base,{method:"POST",headers:{AccessKey:k.key,"content-type":"application/json",accept:"application/json"},body:JSON.stringify({title:u.name.replace(/\.[a-z0-9]{2,4}$/i,"")})});
+      if(r.status==401||r.status==403)throw new Error("API Key មិនត្រឹមត្រូវ");if(!r.ok)throw new Error("បង្កើតវីដេអូមិនបាន (HTTP "+r.status+")");const v=await r.json();u.guid=v.guid;
+      await new Promise((ok,no)=>{const x=new XMLHttpRequest();x.open("PUT",base+"/"+encodeURIComponent(v.guid));x.setRequestHeader("AccessKey",k.key);x.setRequestHeader("content-type","application/octet-stream");
+        let last=0;x.upload.onprogress=e=>{if(e.lengthComputable){u.pct=Math.floor(e.loaded/e.total*100);const t=Date.now();if(t-last>300){last=t;vupPaint()}}};
+        x.onload=()=>x.status>=200&&x.status<300?ok():no(new Error("Upload បរាជ័យ (HTTP "+x.status+")"));x.onerror=()=>no(new Error("អ៊ីនធឺណិតដាច់ សូមសាកម្តងទៀត"));x.send(u.file)});
+      u.state="done";u.file=null;A.vk=null;
+    }catch(e){u.state="err";u.err=e.message;u.file=null;if(u.guid)fetch(`https://video.bunnycdn.com/library/${encodeURIComponent(A.bunny)}/videos/${encodeURIComponent(u.guid)}`,{method:"DELETE",headers:{AccessKey:k.key}}).catch(()=>{});u.guid=null}
+    vupPaint()}
+  }finally{VUPRUN=0}
+  if(A.tab=="videos"){A.vq="";A.pg=0;rerender()}toast("Upload រួចរាល់")}
+addEventListener("beforeunload",e=>{if(VUPRUN){e.preventDefault();e.returnValue=""}});
+async function vcopy(g){try{await navigator.clipboard.writeText(g);toast("បានចម្លង Video ID")}catch(e){const t=document.createElement("textarea");t.value=g;document.body.append(t);t.select();try{document.execCommand("copy");toast("បានចម្លង Video ID")}catch(e2){prompt("ចម្លង Video ID:",g)}t.remove()}}
+function vpick(i){const lb=document.createElement("div");lb.className="lb";lb.innerHTML=`<div class="lbc" style="max-width:720px"><div class="lbh"><b style="flex:1;text-align:left">ជ្រើសវីដេអូសម្រាប់មេរៀនទី ${+i+1}</b><button class="lbx" aria-label="close">✕</button></div><div style="padding:12px 14px 0"><input class="search" type="search" placeholder="ស្វែងរកចំណងជើង..." style="margin:0"></div><div class="lbb vpl"><p class="meta">កំពុងផ្ទុក...</p></div></div>`;document.body.append(lb);
+  const box=lb.querySelector(".vpl"),inp=lb.querySelector("input");let tm,seq=0;
+  const load=async()=>{const my=++seq;box.innerHTML=`<p class="meta">កំពុងផ្ទុក...</p>`;try{const r=await vidFetch(0,inp.value.trim(),60);if(my!=seq)return;const L=r.items||[];box.innerHTML=L.length?L.map(v=>`<button class="vrow" data-g="${esc(v.guid)}">${vThumb(v)}<span class="vrt"><b>${esc(v.title||"(គ្មានចំណងជើង)")}</b><span class="meta" style="margin:0">${vMeta(v)}${vUsed(v.guid).length?` · <span class="vused" style="display:inline">✓ បានប្រើ</span>`:""}</span></span></button>`).join("")+(r.totalItems>L.length?`<p class="meta">បង្ហាញ ${L.length} នៃ ${r.totalItems} · ស្វែងរកដើម្បីរកវីដេអូផ្សេងទៀត</p>`:""):`<p class="meta">រកមិនឃើញវីដេអូ</p>`;box._d=L}catch(e){if(my==seq)box.innerHTML=`<div class="help" style="text-align:left">${vErr(e.message)}</div>`}};
+  inp.oninput=()=>{clearTimeout(tm);tm=setTimeout(load,400)};load();
+  lb.onclick=e=>{if(e.target==lb||e.target.closest(".lbx")||e.target.closest("[data-act=gosetbunny]")){lb.remove();return}const b=e.target.closest(".vrow");if(!b)return;const v=(box._d||[]).find(x=>x.guid==b.dataset.g)||{};
+    const f=k=>document.querySelector(`[data-l="${i}:${k}"]`);f("video").value=v.guid;const mn=f("min");if(mn&&!(+mn.value)&&v.length)mn.value=Math.max(1,Math.round(v.length/60));const km=f("km");if(km&&!km.value.trim()&&v.title)km.value=v.title.replace(/\.[a-z0-9]{2,4}$/i,"");
+    lb.remove();toast("បានដាក់វីដេអូ · ចុច រក្សាទុក")}}
+const HSEC=[["ban", "ផ្ទាំងផ្សព្វផ្សាយ (Banner)"], ["tch", "គ្រូបង្រៀន"], ["cats", "ប្រភេទវគ្គសិក្សា"], ["cont", "បន្តការសិក្សា"], ["feat", "វគ្គសិក្សាពិសេស"], ["trend", "កំពុងពេញនិយម"], ["why", "ស្ថិតិ (សិស្ស វគ្គ គ្រូ វិញ្ញាបនបត្រ)"], ["news", "ព័ត៌មាន"]];
+function pager(n,pg){const PG=25,np=Math.ceil(n/PG);return `<div class="pager"><span>បង្ហាញ ${n?pg*PG+1:0}–${Math.min(n,pg*PG+PG)} នៃ ${n}</span>${np>1?`<button class="pgb" data-act="pg" data-id="${pg-1}" ${pg<1?"disabled":""} aria-label="prev">${ic("back")}</button><b>${pg+1} / ${np}</b><button class="pgb" data-act="pg" data-id="${pg+1}" ${pg>=np-1?"disabled":""} aria-label="next">${ic("next")}</button>`:""}</div>`}
+function stuTable(L){return `<div class="dtw d-only"><table class="dt"><thead><tr><th>សិស្ស</th><th>លេខទូរស័ព្ទ</th><th>លេខសិស្ស</th><th>វគ្គ</th><th>ចុះឈ្មោះ</th><th>ស្ថានភាព</th><th></th></tr></thead><tbody>${L.map(u=>{const n=Object.keys(u.en||{}).length,ad=A.admins.some(a=>a.id==u.id);return `<tr data-stu="${esc(u.id)}"><td><span class="tu"><span class="tav" style="background:${u.blocked?"var(--red)":"var(--pri)"}">${esc((u.name||"?").slice(0,1))}</span><b>${esc(u.name||"-")}</b></span></td><td>${esc(u.phone||shownId(u.email)||"")}</td><td class="mono">${SID(u.id)}</td><td>${n}</td><td>${u.created?fdate(u.created):"-"}</td><td>${u.blocked?`<span class="pill red">បានបិទ</span>`:ad?`<span class="pill blue">Admin</span>`:`<span class="pill green">សកម្ម</span>`}</td><td class="tr">${ic("next")}</td></tr>`}).join("")}</tbody></table></div>`}
+function ordTable(L){const S={pending:["រង់ចាំ","amber"],approved:["បានអនុម័ត","green"],rejected:["បានបដិសេធ","gray"],partial:["បង់មិនគ្រប់","orange"]};return `<div class="dtw d-only"><table class="dt"><thead><tr><th>វគ្គសិក្សា</th><th>សិស្ស</th><th>តម្លៃ</th><th>កាលបរិច្ឆេទ</th><th>Slip</th><th>ស្ថានភាព</th><th class="tr">សកម្មភាព</th></tr></thead><tbody>${L.map(o=>{const u=uById(o.uid),st=S[o.status]||[o.status,"gray"];return `<tr><td><b>${esc((A.courses.find(c=>c.id==o.courseId)||{}).km||o.course||o.courseId)}</b><small class="sub">${esc(PLN[o.plan]||o.plan||"")}</small>${payInfo(o)}</td><td>${u.id?`<button class="lnk" data-stu="${esc(u.id)}">${esc(u.name||"-")}</button>`:esc(o.name||"-")}<small class="sub">${esc(u.phone||o.phone||"")}</small></td><td><b>${money(o.amount)}</b></td><td>${fdate(o.created)}${o.method?`<small class="sub">${({khqr:"KHQR",bank:"គណនីធនាគារ",bakong:"Bakong KHQR"})[o.method]||esc(o.method)}</small>`:""}${o.ref?`<small class="sub">Ref: ${esc(o.ref)}${o.topRef?" · "+esc(o.topRef):""}</small>`:""}</td><td>${o.hasSlip||o.topups?`<button class="slipb" data-act="slip" data-id="${esc(o.id)}">📎 មើល${nSlip(o)>1?" ("+nSlip(o)+")":""}</button>`:`<span class="mono">-</span>`}</td><td><span class="pill ${st[1]}">${st[0]}</span></td><td class="tr">${o.status=="pending"?`<span class="tact"><button class="btn tsm" data-act="approve" data-id="${esc(o.id)}">អនុម័ត</button><button class="btn alt tsm" data-act="partial" data-id="${esc(o.id)}">មិនគ្រប់</button><button class="btn alt tsm" data-act="over" data-id="${esc(o.id)}">លើស</button><button class="btn red tsm" data-act="reject" data-id="${esc(o.id)}">បដិសេធ</button></span>`:""}</td></tr>`}).join("")}</tbody></table></div>`}
+const fdur=sec=>{const m=Math.round((sec||0)/60),h=Math.floor(m/60);return (h?h+" ម៉ោង ":"")+(m%60)+" នាទី"};
+const SID=id=>"MD-"+String(id||"").slice(0,6).toUpperCase();
+const dayKey=v=>{const d=new Date(v);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function portalBox(u){
+  const en=u.en||{},act=u.act||{},pr=u.pro||{},ids=Object.keys(en);
+  const crs=id=>A.courses.find(x=>x.id==id),nl=id=>((crs(id)||{}).lessons||[]).length||7;
+  const lessons=ids.reduce((a,id)=>a+(en[id].done||[]).length,0);
+  const mins=ids.reduce((a,id)=>{const c=crs(id);return a+(en[id].done||[]).reduce((m,i)=>m+(+((c&&c.lessons||[])[i]||{}).min||0),0)},0);
+  const fin=ids.filter(id=>(en[id].done||[]).length>=nl(id)).length;
+  const days=[...Array(7)].map((_,i)=>{const d=new Date(Date.now()-(6-i)*864e5);return {k:dayKey(d),d}}),mx=Math.max(1,...days.map(x=>act[x.k]||0));
+  let streak=0;for(let i=0;i<366;i++){const k=dayKey(Date.now()-i*864e5);if(act[k])streak++;else if(i>0)break}
+  const last=Object.keys(act).sort().pop();const wd=["អា","ច","អ","ពុ","ព្រ","សុ","ស"];
+  const ords=A.orders.filter(o=>o.uid==u.id),spent=ords.filter(o=>o.status=="approved").reduce((a,o)=>a+(+o.amount||0),0);
+  const G={m:"ប្រុស",f:"ស្រី"},st={pending:"រង់ចាំ",approved:"បានអនុម័ត",rejected:"បានបដិសេធ",partial:"បង់មិនគ្រប់"};
+  const nameOf=id=>cname(id)!=id?cname(id):((ords.find(o=>o.courseId==id)||{}).course||id);
+  return `<div class="spc"><div class="ava">${esc((u.name||"?").slice(0,1))}</div><div style="flex:1"><b>${esc(u.name||"សិស្ស")}</b><small>${esc(u.phone||shownId(u.email)||"")}</small><span class="sid">លេខសិស្ស: ${SID(u.id)}</span>${u.blocked?`<span class="sid" style="background:#ef4444">បានបិទ</span>`:""}</div></div>
+  <div class="spk">${[[ids.length,"វគ្គ"],[lessons,"មេរៀនបានរៀន"],[fdur(ids.reduce((a,id)=>a+(en[id].sec||0),0)),"ពេលមើលពិត"],[ids.reduce((a,id)=>a+(en[id].views||0),0)+" ដង","បើកមេរៀន"],[fin,"បញ្ចប់"],[money(spent),"បានបង់"],[streak+" ថ្ងៃ","រៀនជាប់គ្នា"]].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join("")}</div>
+  <div class="box"><h3>ព័ត៌មានផ្ទាល់ខ្លួន</h3><div class="kv">${[["ភេទ",G[pr.g]||"-"],["ថ្ងៃកំណើត",pr.dob||"-"],["ខេត្ត/ក្រុង",pr.city||"-"],["Email",pr.mail||"-"],["ចុះឈ្មោះ",fdate(u.created||u.updated)],["រៀនចុងក្រោយ",last||"-"]].map(([k,v])=>`<div><span>${k}</span><b>${esc(v)}</b></div>`).join("")}</div></div>
+  <div class="box"><h3>សកម្មភាព ៧ ថ្ងៃចុងក្រោយ</h3><div class="wk">${days.map(x=>`<div><small>${act[x.k]||""}</small><i style="height:${Math.round((act[x.k]||0)/mx*100)}%"></i><span>${wd[x.d.getDay()]}</span></div>`).join("")}</div></div>
+  <div class="box"><h3>ការបង់ប្រាក់ (${ords.length})</h3>${ords.map(o=>`<div class="item"><span style="flex:1"><b>${esc(nameOf(o.courseId))}</b><span class="meta"><span>${money(o.amount)}</span><span>${fdate(o.created)}</span>${o.ref?`<span>Ref: ${esc(o.ref)}</span>`:""}</span></span><span class="ost ${esc(o.status)}">${st[o.status]||esc(o.status)}</span></div>`).join("")||`<p class="meta" style="margin:0">មិនទាន់មាន</p>`}</div>`}
+function viewPost(){const x=A.pedit,v=k=>esc(x[k]||"");
+  return `${top(x.id?"កែអត្ថបទ":"អត្ថបទថ្មី",x.km||"",1)}<div class="pad det" style="padding-top:12px"><form id="nf"><div class="box">
+  <label class="fld"><span>ចំណងជើង (ខ្មែរ) *</span><input id="n_tk" value="${v("km")}" required></label><label class="fld"><span>Title (English)</span><input id="n_te" value="${v("en")}"></label>
+  <label class="fld"><span>ប្រភេទ (ពណ៌រូបភាព)</span><select id="n_cat">${Object.entries(CAT).map(([k,c])=>`<option value="${k}" ${x.cat==k?"selected":""}>${c[0]}</option>`).join("")}</select></label>
+  <label class="fld"><span>អត្ថបទ (ខ្មែរ)</span><textarea id="n_bk" rows="10">${v("bk")}</textarea></label><label class="fld"><span>Body (English)</span><textarea id="n_be" rows="6">${v("be")}</textarea></label>
+  <label class="chk"><input type="checkbox" id="n_pub" ${x.published?"checked":""}> ផ្សាយក្នុង App</label></div>
+  <button class="btn w" type="submit">រក្សាទុក</button>${x.id?`<button type="button" class="btn w red" style="margin-top:10px" data-act="pdel">${A.pdelArm?"ចុចម្តងទៀតដើម្បីលុប":"លុបអត្ថបទ"}</button>`:""}</form></div>`}
+function catCollect(){(A.catEdit||[]).forEach((x,i)=>{const g=k=>{const e=$("#cat_"+k+"_"+i);return e?e.value.trim():x[k]};x.km=g("km");x.en=g("en");x.c1=g("c1");x.c2=g("c2");x.icon=g("icon")})}
+function catsSec(){if(!A.catEdit)A.catEdit=JSON.parse(JSON.stringify(catList()));const L=A.catEdit;
+  return `${L.map((x,i)=>{const n=A.courses.filter(c=>c.cat==x.id).length;return `<div class="catrow"><span class="catsw" style="background:linear-gradient(135deg,${esc(x.c1)},${esc(x.c2)})"></span><div class="catf"><div class="g2"><input id="cat_km_${i}" value="${esc(x.km||"")}" placeholder="ឈ្មោះ (ខ្មែរ) *"><input id="cat_en_${i}" value="${esc(x.en||"")}" placeholder="Name (English)"></div><div class="catm"><label title="ពណ៌ ១"><input type="color" id="cat_c1_${i}" value="${esc(x.c1||"#2563eb")}"></label><label title="ពណ៌ ២"><input type="color" id="cat_c2_${i}" value="${esc(x.c2||"#06b6d4")}"></label><select id="cat_icon_${i}">${CICONS.map(([k,l])=>`<option value="${k}" ${x.icon==k?"selected":""}>${l}</option>`).join("")}</select><span class="meta" style="margin:0;flex:1">${n} វគ្គ</span><button type="button" class="sm" data-act="catmv" data-id="${i}:-1" aria-label="up">${ic("up")}</button><button type="button" class="sm" data-act="catmv" data-id="${i}:1" aria-label="down">${ic("down")}</button><button type="button" class="sm" style="color:var(--red)" data-act="catdel" data-id="${i}" aria-label="delete">${ic("x")}</button></div></div></div>`}).join("")}
+  <div class="stack" style="margin-top:10px"><button type="button" class="btn alt" data-act="catadd">${ic("plus")} បន្ថែមប្រភេទ</button><button class="btn" data-act="savecfg" data-id="cats">រក្សាទុក</button></div><p class="meta" style="margin:8px 0 0">ប្រភេទដែលមានវគ្គកំពុងប្រើ មិនអាចលុបបានទេ។ សូមប្តូរវគ្គទៅប្រភេទផ្សេងជាមុនសិន។</p>`}
+function viewTeacher(){
+  const t=A.tedit,v=k=>esc(t[k]||"");
+  return `${top(t.id?"កែប្រែគ្រូ":"គ្រូថ្មី",t.km||"",1)}<div class="pad det" style="padding-top:12px"><form id="tf">
+  <div class="box"><h3>រូបថត</h3><input type="hidden" id="t_photo" value="${v("photo")}">
+  <img id="t_photo_img" class="tbig" src="${v("photo")}" alt="" ${t.photo?"":"hidden"}>
+  <div class="stack"><label class="btn alt" style="cursor:pointer">${ic("plus")} ជ្រើសរូប<input type="file" data-img="t_photo:400" accept="image/*" hidden></label><button type="button" class="btn alt" data-act="tphotodel" style="color:var(--red)">ដករូប</button></div>
+  <p class="meta" style="margin:6px 0 0">ល្អបំផុត: រូបការ៉េ មុខច្បាស់។ រូបនឹងត្រូវបង្រួមដោយស្វ័យប្រវត្តិ។</p></div>
+  <div class="box"><h3>ព័ត៌មាន</h3>
+  <div class="g2"><label class="fld"><span>ឈ្មោះ (ខ្មែរ) *</span><input id="t_km" value="${v("km")}" required></label><label class="fld"><span>Name (English)</span><input id="t_en" value="${v("en")}"></label></div>
+  <div class="g2"><label class="fld"><span>តួនាទី/ជំនាញ (ខ្មែរ)</span><input id="t_tk" value="${v("tk")}" placeholder="ឧ. អ្នករចនា UI/UX ៨ ឆ្នាំ"></label><label class="fld"><span>Title (English)</span><input id="t_te" value="${v("te")}"></label></div>
+  <label class="fld"><span>ប្រវត្តិរូប (ខ្មែរ)</span><textarea id="t_bk" rows="5">${v("bk")}</textarea></label>
+  <label class="fld"><span>Bio (English)</span><textarea id="t_be" rows="4">${v("be")}</textarea></label></div>
+  <div class="box"><h3>បណ្តាញសង្គម (ស្រេចចិត្ត)</h3>
+  <div class="g2"><label class="fld"><span>Facebook</span><input id="t_fb" value="${v("fb")}" placeholder="https://facebook.com/..."></label><label class="fld"><span>Telegram</span><input id="t_tg" value="${v("tg")}" placeholder="@username"></label></div>
+  <div class="g2"><label class="fld"><span>YouTube</span><input id="t_yt" value="${v("yt")}"></label><label class="fld"><span>Website</span><input id="t_web" value="${v("web")}"></label></div>
+  <div class="g2"><label class="fld"><span>លំដាប់</span><input id="t_order" type="number" value="${esc(t.order||0)}"></label><label class="chk" style="align-self:end"><input type="checkbox" id="t_pub" ${t.published!==false?"checked":""}> បង្ហាញក្នុង App</label></div></div>
+  <button class="btn w" type="submit">រក្សាទុក</button>${t.id?`<button type="button" class="btn w red" style="margin-top:10px" data-act="tdel">${A.tdelArm?"ចុចម្តងទៀតដើម្បីលុប":"លុបគ្រូនេះ"}</button>`:""}</form></div>`}
+const cTitle=id=>{const c=A.courses.find(x=>x.id==id);if(c)return c.km||c.en||id;const o=A.orders.find(o=>o.courseId==id);return (o&&o.course)||id};
+const nLes=id=>((A.courses.find(x=>x.id==id)||{}).lessons||[]).length||7;
+const lastAct=u=>{const k=Object.keys(u.act||{}).sort().pop();return k||""};
+function rosterOf(id){return (A.users||[]).filter(u=>u.en&&u.en[id]).map(u=>{const dn=(u.en[id].done||[]).length,pc=Math.min(100,Math.round(dn/nLes(id)*100));return {u,dn,pc,last:lastAct(u),paid:!!(u.paid&&u.paid[id])}})}
+function courseIds(){const s=new Set(A.courses.map(c=>c.id));(A.users||[]).forEach(u=>Object.keys(u.en||{}).forEach(k=>s.add(k)));return [...s]}
+function rosterChips(){const rows=courseIds().map(id=>{const r=rosterOf(id);return {id,n:r.length,ip:r.filter(x=>x.pc<100).length}}).filter(x=>x.n).sort((a,b)=>b.ip-a.ip);
+  return `<div class="box" style="margin-top:12px"><h3>សិស្សតាមវគ្គ</h3>${rows.map(x=>`<button class="item" data-act="roster" data-id="${esc(x.id)}"><span style="flex:1"><b>${esc(cTitle(x.id))}</b><span class="meta"><span>កំពុងរៀន ${x.ip} នាក់</span><span>សរុប ${x.n} នាក់</span></span></span>${ic("next")}</button>`).join("")||`<p class="meta" style="margin:0">មិនទាន់មានសិស្សចុះឈ្មោះវគ្គណាទេ</p>`}</div>`}
+function viewRoster(){
+  const id=A.roster,all=rosterOf(id),ip=all.filter(x=>x.pc<100),fn=all.filter(x=>x.pc==100),wk=dayKeyAgo(6);
+  const act7=all.filter(x=>x.last&&x.last>=wk).length,avg=all.length?Math.round(all.reduce((a,x)=>a+x.pc,0)/all.length):0;
+  const L=(A.rf=="fn"?fn:A.rf=="all"?all:ip).sort((a,b)=>(b.last||"").localeCompare(a.last||"")||b.pc-a.pc);
+  return `${top(cTitle(id),"សិស្សដែលកំពុងរៀន",1)}<div class="pad det" style="padding-top:12px">
+  <div class="spk">${[[ip.length,"កំពុងរៀន"],[fn.length,"បញ្ចប់"],[all.length,"សរុប"],[avg+"%","វឌ្ឍនភាពមធ្យម"],[act7,"សកម្ម ៧ ថ្ងៃ"],[fdur(all.reduce((a,x)=>a+(x.u.en[id].sec||0),0)),"ពេលមើលសរុប"]].map(([v,l])=>`<div><b>${v}</b><span>${l}</span></div>`).join("")}</div>
+  <div class="seg3">${[["ip","កំពុងរៀន",ip.length],["fn","បញ្ចប់",fn.length],["all","ទាំងអស់",all.length]].map(([k,l,n])=>`<button class="${A.rf==k?"on":""}" data-act="rf" data-id="${k}">${l} (${n})</button>`).join("")}</div>
+  ${L.map(x=>`<button class="item" data-stu="${esc(x.u.id)}"><span class="sw" style="background:${x.pc==100?"var(--mint)":"var(--pri)"};border-radius:50%">${esc((x.u.name||"?").slice(0,1))}</span><span style="flex:1"><b>${esc(x.u.name||"-")}</b><span class="pbar"><i style="width:${x.pc}%;${x.pc==100?"background:var(--mint)":""}"></i></span><span class="meta"><span>${x.dn}/${nLes(id)} មេរៀន · ${x.pc}%</span><span>${esc(x.u.phone||shownId(x.u.email)||"")}</span><span>${x.last?"រៀនចុងក្រោយ "+x.last:"មិនទាន់រៀន"}</span><span>⏱ ${fdur(x.u.en[id].sec)}</span><span>👁 ${x.u.en[id].views||0}</span>${x.paid?"<span>បានបង់</span>":""}</span></span></button>`).join("")||`<p class="meta">គ្មានសិស្ស</p>`}
+  ${(()=>{const R=(A.reviews||[]).filter(r=>r.courseId==id),avg=R.length?(R.reduce((a,r)=>a+(+r.stars||0),0)/R.length).toFixed(1):"-";return `<div class="box" style="margin-top:12px"><h3>ការវាយតម្លៃ (${R.length}) · ★ ${avg}</h3>${R.map(r=>`<div class="item"><span style="flex:1"><b>${esc(r.name||"")} <span style="color:#f59e0b">${"★".repeat(+r.stars||0)}</span></b>${r.text?`<span class="meta"><span>${esc(r.text)}</span></span>`:""}<span class="meta"><span>${fdate(r.updated)}</span></span></span><button class="btn red" style="height:34px;padding:0 10px" data-act="revdel" data-id="${esc(r.id)}">លុប</button></div>`).join("")||`<p class="meta" style="margin:0">មិនទាន់មានការវាយតម្លៃ</p>`}</div>`})()}</div>`}
+const dayKeyAgo=n=>dayKey(Date.now()-n*864e5);
+function dkOf(t){const s=t&&t.seconds?t.seconds*1000:t&&t.toDate?t.toDate().getTime():typeof t=="number"?t:0;return s?dayKey(s):""}
+function viewDash(){
+  const now=new Date(),mk=now.getFullYear()+"-"+String(now.getMonth()+1).padStart(2,"0"),pm=new Date(now.getFullYear(),now.getMonth()-1,1),pmk=pm.getFullYear()+"-"+String(pm.getMonth()+1).padStart(2,"0");
+  const ap=A.orders.filter(o=>o.status=="approved"),odk=o=>dkOf(o.decidedAt||o.created);
+  const revM=ap.filter(o=>odk(o).startsWith(mk)).reduce((a,o)=>a+(+o.amount||0),0),revP=ap.filter(o=>odk(o).startsWith(pmk)).reduce((a,o)=>a+(+o.amount||0),0);
+  const U=A.users||[],wk=dayKeyAgo(6),newW=U.filter(u=>dkOf(u.created)>=wk).length,actW=U.filter(u=>lastAct(u)>=wk).length,pend=A.orders.filter(o=>o.status=="pending");
+  const days=[...Array(14)].map((_,i)=>dayKeyAgo(13-i));
+  const rev=days.map(k=>ap.filter(o=>odk(o)==k).reduce((a,o)=>a+(+o.amount||0),0)),sig=days.map(k=>U.filter(u=>dkOf(u.created)==k).length),lrn=days.map(k=>U.reduce((a,u)=>a+((u.act||{})[k]||0),0));
+  const chart=(vals,fmt,unit)=>{const mx=Math.max(...vals,0);return `<div class="dch">${vals.map((v,i)=>`<div title="${days[i]}: ${fmt(v)}${unit}"><i style="height:${mx?Math.max(v?4:0,Math.round(v/mx*100)):0}%"></i></div>`).join("")}</div><div class="dax"><span>${days[0].slice(5)}</span><span>${mx?"អតិបរមា "+fmt(mx)+unit:"មិនទាន់មានទិន្នន័យ"}</span><span>${days[13].slice(5)}</span></div>`};
+  const top=courseIds().map(id=>{const r=rosterOf(id);return {id,n:r.length,ip:r.filter(x=>x.pc<100).length,rv:ap.filter(o=>o.courseId==id).reduce((a,o)=>a+(+o.amount||0),0)}}).filter(x=>x.n||x.rv).sort((a,b)=>b.n-a.n).slice(0,5),tmx=Math.max(1,...top.map(x=>x.n));
+  const recent=[...U].filter(u=>u.created).sort((a,b)=>dkOf(b.created).localeCompare(dkOf(a.created))).slice(0,5);
+  const delta=revP?Math.round((revM-revP)/revP*100):null;
+  return `<div class="dk">
+  <div><span>ចំណូលខែនេះ</span><b>${money(revM)}</b><small>${delta==null?"ខែមុន "+money(revP):(delta>=0?"▲ ":"▼ ")+Math.abs(delta)+"% ធៀបខែមុន"}</small></div>
+  <div><span>សិស្សថ្មី ៧ ថ្ងៃ</span><b>${newW}</b><small>សរុប ${U.length} នាក់</small></div>
+  <div><span>សិស្សសកម្ម ៧ ថ្ងៃ</span><b>${actW}</b><small>បានរៀនយ៉ាងតិច ១ មេរៀន</small></div>
+  <button data-act="gotab" data-id="orders" class="${pend.length?"warn":""}"><span>រង់ចាំអនុម័ត</span><b>${pend.length}</b><small>${pend.length?"ចុចដើម្បីពិនិត្យ ›":"គ្មានការងាររង់ចាំ"}</small></button></div>
+  ${pend.length?`<div class="box"><h3>ការបញ្ជាទិញរង់ចាំ</h3>${pend.slice(0,3).map(o=>`<div class="item"><span style="flex:1"><b>${esc(cTitle(o.courseId))}</b><span class="meta"><span>${money(o.amount)}</span><span>${esc(o.name||"")} ${esc(o.phone||"")}</span>${o.ref?`<span>Ref: ${esc(o.ref)}</span>`:""}</span>${payInfo(o)}${o.hasSlip||o.topups?`<button class="slipb" data-act="slip" data-id="${esc(o.id)}">📎 មើល Slip${nSlip(o)>1?" ("+nSlip(o)+")":""}</button>`:""}</span><button class="btn" style="height:38px;padding:0 12px" data-act="approve" data-id="${esc(o.id)}">អនុម័ត</button></div>`).join("")}${pend.length>3?`<button class="btn alt w" data-act="gotab" data-id="orders">មើលទាំង ${pend.length}</button>`:""}</div>`:""}
+  <div class="dgrid"><div class="box"><h3>ចំណូល ១៤ ថ្ងៃ</h3>${chart(rev,v=>money(v),"")}</div>
+  <div class="box"><h3>សិស្សចុះឈ្មោះថ្មី ១៤ ថ្ងៃ</h3>${chart(sig,v=>v," នាក់")}</div>
+  <div class="box"><h3>មេរៀនដែលសិស្សបានរៀន ១៤ ថ្ងៃ</h3>${chart(lrn,v=>v," មេរៀន")}</div>
+  <div class="box"><h3>វគ្គពេញនិយម</h3>${top.map(x=>`<button class="tbar" data-act="roster" data-id="${esc(x.id)}"><span class="tl"><b>${esc(cTitle(x.id))}</b><small>${x.n} នាក់ · ${money(x.rv)}</small></span><span class="tt"><i style="width:${Math.round(x.n/tmx*100)}%"></i></span></button>`).join("")||`<p class="meta" style="margin:0">មិនទាន់មានទិន្នន័យ</p>`}</div></div>
+  <div class="dlow"><div class="box"><h3>សិស្សចុះឈ្មោះថ្មីៗ</h3>${recent.map(u=>`<button class="item" data-stu="${esc(u.id)}"><span class="sw" style="background:var(--pri);border-radius:50%">${esc((u.name||"?").slice(0,1))}</span><span style="flex:1"><b>${esc(u.name||"-")}</b><span class="meta"><span>${esc(u.phone||shownId(u.email)||"")}</span><span>${dkOf(u.created)}</span></span></span></button>`).join("")||`<p class="meta" style="margin:0">ចាប់ពីថ្ងៃនេះ សិស្សថ្មីនឹងបង្ហាញនៅទីនេះ</p>`}</div>
+  <div class="box"><h3>ទាញយកទិន្នន័យ (Excel)</h3><div class="stack" style="flex-wrap:wrap"><button class="btn alt" data-act="csv" data-id="students">${ic("dl")} សិស្ស</button><button class="btn alt" data-act="csv" data-id="orders">${ic("dl")} ការបញ្ជាទិញ</button><button class="btn alt" data-act="csv" data-id="progress">${ic("dl")} វឌ្ឍនភាព</button></div></div></div>`}
+function rRange(){const now=new Date(),p2=v=>String(v).padStart(2,"0"),ym=(y,m)=>y+"-"+p2(m+1);let f,t,label;
+  if(A.rp=="m"){f=ym(now.getFullYear(),now.getMonth())+"-01";t=dayKey(now);label="ខែនេះ"}
+  else if(A.rp=="pm"){const a=new Date(now.getFullYear(),now.getMonth()-1,1),b=new Date(now.getFullYear(),now.getMonth(),0);f=dayKey(a);t=dayKey(b);label="ខែមុន"}
+  else if(A.rp=="7"){f=dayKeyAgo(6);t=dayKey(now);label="៧ ថ្ងៃចុងក្រោយ"}
+  else if(A.rp=="30"){f=dayKeyAgo(29);t=dayKey(now);label="៣០ ថ្ងៃចុងក្រោយ"}
+  else if(A.rp=="y"){f=now.getFullYear()+"-01-01";t=dayKey(now);label="ឆ្នាំ "+now.getFullYear()}
+  else if(A.rp=="c"){f=A.rfrom||dayKeyAgo(29);t=A.rto||dayKey(now);if(f>t)[f,t]=[t,f];label="ផ្ទាល់ខ្លួន"}
+  else{f="2000-01-01";t=dayKey(now);label="ទាំងអស់"}
+  return {f,t,label}}
+function reportData(){
+  const {f,t,label}=rRange(),inR=k=>k&&k>=f&&k<=t,U=A.users||[],odk=o=>dkOf(o.decidedAt||o.created);
+  const ap=A.orders.filter(o=>o.status=="approved"&&inR(odk(o))),rj=A.orders.filter(o=>o.status=="rejected"&&inR(odk(o))),pdn=A.orders.filter(o=>o.status=="pending");
+  const rev=ap.reduce((a,o)=>a+(+o.amount||0),0);
+  const newU=U.filter(u=>inR(dkOf(u.created))),actU=U.filter(u=>Object.keys(u.act||{}).some(inR)),lessons=U.reduce((a,u)=>a+Object.entries(u.act||{}).filter(([k])=>inR(k)).reduce((b,[,v])=>b+v,0),0);
+  const days=Math.round((new Date(t)-new Date(f))/864e5)+1,byMonth=days>62;
+  const buckets={};ap.forEach(o=>{const k=byMonth?odk(o).slice(0,7):odk(o);buckets[k]=(buckets[k]||0)+(+o.amount||0)});
+  const series=Object.keys(buckets).sort().map(k=>[k,buckets[k]]);
+  const byC={};ap.forEach(o=>{const x=byC[o.courseId]=byC[o.courseId]||{n:0,v:0};x.n++;x.v+=+o.amount||0});
+  const byP={};ap.forEach(o=>{const x=byP[o.plan||"-"]=byP[o.plan||"-"]||{n:0,v:0};x.n++;x.v+=+o.amount||0});
+  const courses=courseIds().map(id=>{const r=rosterOf(id),c=byC[id]||{n:0,v:0};return {id,name:cTitle(id),n:r.length,ip:r.filter(x=>x.pc<100).length,fn:r.filter(x=>x.pc==100).length,avg:r.length?Math.round(r.reduce((a,x)=>a+x.pc,0)/r.length):0,sec:r.reduce((a,x)=>a+(x.u.en[id].sec||0),0),views:r.reduce((a,x)=>a+(x.u.en[id].views||0),0),orders:c.n,rev:c.v}}).filter(x=>x.n||x.orders).sort((a,b)=>b.rev-a.rev||b.n-a.n);
+  const T=(A.teachers||[]).map(te=>{const cs=courses.filter(c=>(A.courses.find(x=>x.id==c.id)||{}).teacherId==te.id);return {name:te.km||te.en,courses:cs.length,stu:cs.reduce((a,c)=>a+c.n,0),rev:cs.reduce((a,c)=>a+c.rev,0),sec:cs.reduce((a,c)=>a+c.sec,0)}}).filter(x=>x.courses).sort((a,b)=>b.rev-a.rev);
+  const topS=U.map(u=>({u,sec:Object.values(u.en||{}).reduce((a,e)=>a+(e.sec||0),0),les:Object.entries(u.act||{}).filter(([k])=>inR(k)).reduce((b,[,v])=>b+v,0)})).filter(x=>x.sec||x.les).sort((a,b)=>b.les-a.les||b.sec-a.sec).slice(0,10);
+  return {f,t,label,rev,ap,rj,pdn,newU,actU,lessons,series,byMonth,byC,byP,courses,T,topS,U}}
+function viewReports(){
+  const R=reportData(),pct=(v,tot)=>tot?Math.round(v/tot*100)+"%":"-",smx=Math.max(1,...R.series.map(x=>x[1]));
+  const tbl=(head,rows,empty,lc=1)=>rows.length?`<div class="rtw"><table class="rt${lc==1?" rt1":""}"><tr>${head.map((h,i)=>`<th${i<lc?' class="l"':""}>${h}</th>`).join("")}</tr>${rows.map(r=>`<tr>${r.map((c,i)=>`<td${i<lc?' class="l"':""}>${c}</td>`).join("")}</tr>`).join("")}</table></div>`:`<p class="meta" style="margin:0">${empty||"គ្មានទិន្នន័យក្នុងរយៈពេលនេះ"}</p>`;
+  return `<div class="noprint"><div class="seg3" style="flex-wrap:wrap">${[["7","៧ ថ្ងៃ"],["30","៣០ ថ្ងៃ"],["m","ខែនេះ"],["pm","ខែមុន"],["y","ឆ្នាំនេះ"],["all","ទាំងអស់"],["c","ជ្រើសថ្ងៃ"]].map(([k,l])=>`<button class="${A.rp==k?"on":""}" data-act="rp" data-id="${k}">${l}</button>`).join("")}</div>
+  ${A.rp=="c"?`<div class="g2"><label class="fld"><span>ពីថ្ងៃ</span><input type="date" id="rfrom" value="${esc(R.f)}"></label><label class="fld"><span>ដល់ថ្ងៃ</span><input type="date" id="rto" value="${esc(R.t)}"></label></div>`:""}
+  <div class="stack" style="margin:8px 0 12px"><button class="btn" data-act="rprint">${ic("dl")} បោះពុម្ព / PDF</button><button class="btn alt" data-act="rcsv">${ic("dl")} Excel</button></div></div>
+  <div class="rhead"><b>របាយការណ៍ ${esc(BNAME())}</b><span>${esc(R.label)} · ${R.f==("2000-01-01")?"ចាប់ពីដើម":R.f} ដល់ ${R.t}</span><small>បង្កើតថ្ងៃ ${dayKey(Date.now())}</small></div>
+  <div class="dk"><div><span>ចំណូល</span><b>${money(R.rev)}</b><small>${R.ap.length} ការបញ្ជាទិញបានអនុម័ត</small></div><div><span>សិស្សថ្មី</span><b>${R.newU.length}</b><small>សរុប ${R.U.length} នាក់</small></div><div><span>សិស្សសកម្ម</span><b>${R.actU.length}</b><small>${R.lessons} មេរៀនបានរៀនចប់</small></div><div><span>រង់ចាំ / បដិសេធ</span><b>${R.pdn.length} / ${R.rj.length}</b><small>រង់ចាំ (បច្ចុប្បន្ន) / បដិសេធក្នុងរយៈពេល</small></div></div>
+  <div class="box"><h3>ចំណូលតាម${R.byMonth?"ខែ":"ថ្ងៃ"}</h3>${R.series.length?`<div class="rbars">${R.series.map(([k,v])=>`<div class="rb"><span>${k}</span><span class="tt"><i style="width:${Math.round(v/smx*100)}%"></i></span><b>${money(v)}</b></div>`).join("")}</div>`:`<p class="meta" style="margin:0">គ្មានចំណូលក្នុងរយៈពេលនេះ</p>`}</div>
+  <div class="box"><h3>ចំណូលតាមវគ្គ</h3>${tbl(["វគ្គ","ការបញ្ជាទិញ","ចំណូល","%"],Object.entries(R.byC).sort((a,b)=>b[1].v-a[1].v).map(([id,x])=>[esc(cTitle(id)),x.n,money(x.v),pct(x.v,R.rev)]))}</div>
+  <div class="box"><h3>ចំណូលតាមគម្រោងតម្លៃ</h3>${tbl(["គម្រោង","ការបញ្ជាទិញ","ចំណូល","%"],Object.entries(R.byP).sort((a,b)=>b[1].v-a[1].v).map(([k,x])=>[esc(PLN[k]||k),x.n,money(x.v),pct(x.v,R.rev)]))}</div>
+  <div class="box"><h3>របាយការណ៍វគ្គសិក្សា</h3>${tbl(["វគ្គ","សិស្ស","កំពុងរៀន","បញ្ចប់","វឌ្ឍនភាព","ពេលមើល*","បើក*","ចំណូល"],R.courses.map(c=>[esc(c.name),c.n,c.ip,c.fn,c.avg+"%",fdur(c.sec),c.views,money(c.rev)]),"មិនទាន់មានវគ្គដែលមានសិស្ស")}</div>
+  <div class="box"><h3>របាយការណ៍គ្រូ</h3>${tbl(["គ្រូ","វគ្គ","សិស្ស","ពេលមើល*","ចំណូល"],R.T.map(x=>[esc(x.name),x.courses,x.stu,fdur(x.sec),money(x.rev)]),"មិនទាន់ភ្ជាប់គ្រូទៅវគ្គ")}</div>
+  <div class="box"><h3>សិស្សសកម្មបំផុត</h3>${tbl(["#","សិស្ស","លេខសិស្ស","មេរៀនបានរៀន","ពេលមើល*"],R.topS.map((x,i)=>[i+1,esc(x.u.name||"-"),SID(x.u.id),x.les,fdur(x.sec)]),"",3)}</div>
+  <p class="meta">* ពេលមើល និងចំនួនបើក ជាតួលេខសរុបទាំងអស់ (មិនកំណត់តាមរយៈពេល) ហើយចាប់ផ្តើមរាប់ពីថ្ងៃទី 28 វិច្ឆិកា 2026។ "សិស្សថ្មី" រាប់តែគណនីដែលបង្កើតចាប់ពីថ្ងៃនោះ។</p>`}
+function reportCsv(){const R=reportData(),q=v=>{v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
+  const rows=[["របាយការណ៍",BNAME()],["រយៈពេល",R.label,R.f,R.t],[],["ចំណូល ($)",R.rev],["ការបញ្ជាទិញបានអនុម័ត",R.ap.length],["សិស្សថ្មី",R.newU.length],["សិស្សសកម្ម",R.actU.length],["មេរៀនបានរៀន",R.lessons],[],
+   ["ចំណូលតាម"+(R.byMonth?"ខែ":"ថ្ងៃ"),"ចំណូល ($)"],...R.series,[],["វគ្គ","ការបញ្ជាទិញ","ចំណូល ($)"],...Object.entries(R.byC).map(([id,x])=>[cTitle(id),x.n,x.v]),[],
+   ["វគ្គ","សិស្ស","កំពុងរៀន","បញ្ចប់","វឌ្ឍនភាព %","ពេលមើល (នាទី)","បើក (ដង)","ចំណូល ($)"],...R.courses.map(c=>[c.name,c.n,c.ip,c.fn,c.avg,Math.round(c.sec/60),c.views,c.rev]),[],
+   ["គ្រូ","វគ្គ","សិស្ស","ពេលមើល (នាទី)","ចំណូល ($)"],...R.T.map(x=>[x.name,x.courses,x.stu,Math.round(x.sec/60),x.rev])];
+  const csv="\ufeff"+rows.map(r=>r.map(q).join(",")).join("\r\n"),a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download="report-"+R.f+"_"+R.t+".csv";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast("បានទាញយករបាយការណ៍")}
+function exportCsv(kind){
+  const q=v=>{v=v==null?"":String(v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};let rows=[];
+  if(kind=="students")rows=[["លេខសិស្ស","ឈ្មោះ","ទូរស័ព្ទ","ភេទ","ថ្ងៃកំណើត","ខេត្ត","Email","ចុះឈ្មោះ","រៀនចុងក្រោយ","ចំនួនវគ្គ","វគ្គបានបង់","បិទ"]].concat((A.users||[]).map(u=>{const pr=u.pro||{};return [SID(u.id),u.name,u.phone||shownId(u.email),pr.g=="m"?"ប្រុស":pr.g=="f"?"ស្រី":"",pr.dob,pr.city,pr.mail,dkOf(u.created),lastAct(u),Object.keys(u.en||{}).length,Object.keys(u.paid||{}).map(cTitle).join("; "),u.blocked?"បាទ":""]}));
+  if(kind=="orders")rows=[["កាលបរិច្ឆេទ","ស្ថានភាព","វគ្គ","គម្រោង","តម្លៃ ($)","ឈ្មោះ","ទូរស័ព្ទ","Ref","លេខសិស្ស"]].concat(A.orders.map(o=>[dkOf(o.created),o.status,cTitle(o.courseId),PLN[o.plan]||o.plan,o.amount,o.name,o.phone,o.ref,SID(o.uid)]));
+  if(kind=="progress"){rows=[["លេខសិស្ស","ឈ្មោះ","ទូរស័ព្ទ","វគ្គ","មេរៀនបានរៀន","មេរៀនសរុប","%","បានបង់","ពេលមើល (នាទី)","បើកមេរៀន (ដង)"]];(A.users||[]).forEach(u=>Object.keys(u.en||{}).forEach(id=>{const dn=(u.en[id].done||[]).length,n=nLes(id);rows.push([SID(u.id),u.name,u.phone||shownId(u.email),cTitle(id),dn,n,Math.min(100,Math.round(dn/n*100)),u.paid&&u.paid[id]?"បាទ":"",Math.round((u.en[id].sec||0)/60),u.en[id].views||0])}))}
+  const csv="\ufeff"+rows.map(r=>r.map(q).join(",")).join("\r\n");
+  const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([csv],{type:"text/csv;charset=utf-8"}));a.download=kind+"-"+dayKey(Date.now())+".csv";document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},500);toast("បានទាញយក "+(rows.length-1)+" ជួរ")}
+function lessonDetail(id,e){const c=A.courses.find(x=>x.id==id),LS=(c&&c.lessons)||[],n=Math.max(LS.length,...Object.keys(e.lv||{}).map(k=>+k+1),0);if(!n||!(e.views||e.sec))return "";
+  return `<details class="ld"><summary>មើលតាមមេរៀន</summary><table><tr><th>មេរៀន</th><th>បើក</th><th>ពេលមើល</th><th></th></tr>${[...Array(n)].map((_,i)=>`<tr><td>${i+1}. ${esc((LS[i]||{}).km||"")}</td><td>${(e.lv||{})[i]||0}</td><td>${fdur((e.ls||{})[i])}</td><td>${(e.done||[]).includes(i)?"✓":""}</td></tr>`).join("")}</table></details>`}
+function viewStudent(){
+  const u=uById(A.stu),paid=u.paid||{},en=u.en||{},paidCourses=A.courses.filter(c=>!c.free);
+  return `${top(u.name||"សិស្ស",u.phone||shownId(u.email),1)}<div class="pad det" style="padding-top:12px">
+  ${portalBox(u)}
+  <div class="box"><h3>គណនី</h3><span class="code">UID: ${esc(u.id)}</span>
+  <div class="stack"><button class="btn ${u.blocked?"":"red"}" data-act="block" data-id="${esc(u.id)}">${u.blocked?"បើកគណនីវិញ":"បិទគណនី (Block)"}</button></div>
+  <p class="meta" style="margin:8px 0 0">គណនីដែលបានបិទ មិនអាចចូលប្រើ App បានទេ។</p></div>
+  <div class="box"><h3>សិទ្ធិចូលរៀនវគ្គបង់ថ្លៃ</h3>${Object.keys(paid).map(id=>`<div class="item"><span style="flex:1"><b>${esc(cname(id)!=id?cname(id):((A.orders.find(o=>o.courseId==id)||{}).course||id))}</b><span class="meta"><span>${esc(PLN[paid[id].plan]||paid[id].plan||"")}</span><span>ចាប់ពី ${fdate(paid[id].at)}</span>${expOfP(paid[id])?`<span style="${expOfP(paid[id])<Date.now()?"color:var(--red);font-weight:600":""}">${expOfP(paid[id])<Date.now()?"ផុតកំណត់":"ដល់"} ${fdate(expOfP(paid[id]))}</span>`:"<span>គ្មានថ្ងៃផុតកំណត់</span>"}</span></span><button class="btn red" style="height:36px;padding:0 12px" data-act="revoke" data-id="${esc(id)}">ដកសិទ្ធិ</button></div>`).join("")||`<p class="meta" style="margin:0">មិនទាន់មាន</p>`}
+  <div class="g2" style="margin-top:8px"><label class="fld"><span>វគ្គ</span><select id="gc">${paidCourses.map(c=>`<option value="${esc(c.id)}">${esc(c.km)}</option>`).join("")}</select></label><label class="fld"><span>រយៈពេល</span><select id="gp">${Object.entries(PLN).map(([k,l])=>`<option value="${k}" ${k=="life"?"selected":""}>${l}</option>`).join("")}</select></label></div><button class="btn" data-act="grant">ផ្តល់សិទ្ធិចូលរៀន</button><p class="meta" style="margin:6px 0 0">ផ្តល់សិទ្ធិម្តងទៀតលើវគ្គដដែល ដើម្បីបន្តពេល (រាប់ចាប់ពីថ្ងៃនេះ)។</p></div>
+  <div class="box"><h3>វឌ្ឍនភាពសិក្សា</h3>${Object.keys(en).map(id=>{const c=A.courses.find(x=>x.id==id),n=(c&&c.lessons||[]).length||7,dn=(en[id].done||[]).length;const pc=Math.min(100,Math.round(dn/n*100));return `<div class="item"><span style="flex:1"><b>${esc(cname(id)!=id?cname(id):((A.orders.find(o=>o.courseId==id)||{}).course||id))}</b><span class="pbar"><i style="width:${pc}%;${pc==100?"background:var(--mint)":""}"></i></span><span class="meta"><span>${dn}/${n} មេរៀន</span><span>${pc}%</span>${paid[id]?"<span>បានបង់</span>":""}</span><span class="meta"><span>⏱ ${fdur(en[id].sec)}</span><span>👁 ${en[id].views||0} ដង</span>${en[id].last?`<span>ចុងក្រោយ ${fdate(en[id].last)}</span>`:""}</span>${lessonDetail(id,en[id])}</span></div>`}).join("")||`<p class="meta" style="margin:0">មិនទាន់ចុះឈ្មោះវគ្គណាទេ</p>`}</div>
+  <div class="help"><b>កំណត់ពាក្យសម្ងាត់ថ្មីឱ្យសិស្ស:</b> បើក <a style="color:var(--pri)" href="https://console.firebase.google.com/project/saray-cc979/authentication/users" target="_blank" rel="noopener">Firebase › Authentication</a> ស្វែងរក UID ខាងលើ › ⋮ › Reset password ឬលុបគណនី រួចឱ្យសិស្សបង្កើតម្តងទៀត។</div></div>`;
+}
+
+function viewSettings(){
+  const c=A.cfg||{},B=c.banners||[];
+  const sec=(id,title,sub,inner)=>`<details class="box set" ${A.open==id?"open":""} data-sec="${id}"><summary><span><h3>${title}</h3><span class="meta">${sub}</span></span>${ic("down")}</summary>${inner}</details>`;
+  return sec("contact","ព័ត៌មានទូទៅ និងទំនាក់ទំនង","បង្ហាញក្នុង App › ជំនួយ និងទំនាក់ទំនង",`
+    <label class="fld"><span>លេខទូរស័ព្ទ</span><input id="c_phone" value="${V2("contact","phone")}" placeholder="012 345 678"></label>
+    <label class="fld"><span>Telegram (username ឬតំណ)</span><input id="c_telegram" value="${V2("contact","telegram")}" placeholder="https://t.me/masterdigital"></label>
+    <label class="fld"><span>Facebook Page</span><input id="c_facebook" value="${V2("contact","facebook")}" placeholder="https://facebook.com/..."></label>
+    <div class="g2"><label class="fld"><span>Email</span><input id="c_email" value="${V2("contact","email")}"></label><label class="fld"><span>ម៉ោងធ្វើការ</span><input id="c_hours" value="${V2("contact","hours")}" placeholder="ច័ន្ទ-សៅរ៍ 8:00-17:00"></label></div>
+    <label class="fld"><span>អាសយដ្ឋាន</span><input id="c_address" value="${V2("contact","address")}"></label>
+    <button class="btn" data-act="savecfg" data-id="contact">រក្សាទុក</button>`)
+  +sec("brand","ម៉ាកយីហោ (ឈ្មោះ Logo ពណ៌)",esc((c.brand&&c.brand.name)||"Master Digital"),`
+    <label class="fld"><span>ឈ្មោះក្រុមហ៊ុន / App</span><input id="b_name" value="${V2("brand","name","Master Digital")}"></label>
+    ${[["mark","Logo តូច (រាងការ៉េ ប្រើលើទំព័រដើម)","/mark.png",256],["logo","Logo ពេញ (ផ្ទៃពណ៌ស)","/logo.png",640],["logoDark","Logo ពេញ (ផ្ទៃងងឹត ស្រេចចិត្ត)","/logo-dark.png",640]].map(([k,l,def,mx])=>`<div class="fld"><span>${l}</span><input type="hidden" id="b_${k}" value="${V2("brand",k)}"><img id="b_${k}_img" alt="" src="${esc((c.brand&&c.brand[k])||def)}" style="max-width:220px;max-height:90px;border-radius:10px;border:1px solid var(--line);margin:6px 0 8px;padding:6px;display:block;background:${k=="logoDark"?"#0b1220":"#fff"}"><div class="stack"><label class="btn alt" style="cursor:pointer">${ic("plus")} ជ្រើសរូប<input type="file" data-img="b_${k}:${mx}" accept="image/*" hidden></label><button type="button" class="btn alt" data-act="brandimgdel" data-id="${k}">ប្រើរូបដើម</button></div></div>`).join("")}
+    <div class="g2"><label class="fld"><span>ពណ៌ចម្បង (Primary)</span><input type="color" id="b_pri" value="${V2("brand","pri","#2563eb")}"></label><label class="fld"><span>ពណ៌ទីពីរ (Secondary)</span><input type="color" id="b_sec" value="${V2("brand","sec","#0f172a")}"></label></div>
+    <label class="fld"><span>ពណ៌បន្លិច (Accent)</span><input type="color" id="b_acc" value="${V2("brand","acc","#06b6d4")}"></label>
+    <div class="help">ការប្តូរនេះបង្ហាញភ្លាមក្នុង App។ Icon របស់ App ដែលបានដំឡើងលើទូរស័ព្ទរួច នៅតែជា Logo ចាស់ រហូតដល់ក្រុមបច្ចេកទេសប្តូរឯកសារ icon។</div>
+    <div class="stack"><button class="btn" data-act="savecfg" data-id="brand">រក្សាទុក</button><button class="btn alt" data-act="brandreset">ត្រឡប់ទៅលំនាំដើម</button></div>`)
+  +sec("pay","ការបង់ប្រាក់","ព័ត៌មានធនាគារ និង KHQR ដែលសិស្សឃើញពេលទិញវគ្គ",`
+    <div class="g2"><label class="fld"><span>ធនាគារ</span><input id="p_bank" value="${V2("pay","bank")}" placeholder="ABA Bank"></label><label class="fld"><span>ឈ្មោះគណនី</span><input id="p_accName" value="${V2("pay","accName")}"></label></div>
+    <label class="fld"><span>លេខគណនី</span><input id="p_accNo" value="${V2("pay","accNo")}" inputmode="numeric"></label>
+    <p class="meta" style="margin:4px 0 0">បើដាក់ទាំងលេខគណនី និងរូប KHQR សិស្សអាចជ្រើសរើសវិធីបង់ប្រាក់មួយក្នុងចំណោមពីរនេះ។</p><div class="fld"><span>រូប KHQR</span><input type="hidden" id="p_khqr" value="${V2("pay","khqr")}">
+    <img id="p_khqr_img" alt="KHQR" src="${esc((c.pay&&c.pay.khqr)||"")}" ${c.pay&&c.pay.khqr?"":"hidden"} style="width:180px;border-radius:12px;border:1px solid var(--line);margin:6px 0 8px;background:#fff;display:block">
+    <div class="stack"><label class="btn alt" style="cursor:pointer">${ic("plus")} ជ្រើសរូប KHQR<input type="file" data-img="p_khqr:520" accept="image/*" hidden></label><button type="button" class="btn alt" data-act="khqrdel" ${c.pay&&c.pay.khqr?"":"hidden"} style="color:var(--red)">ដករូប</button></div></div>
+    <label class="fld"><span>សេចក្តីណែនាំបន្ថែម</span><textarea id="p_note" placeholder="សូមសរសេរឈ្មោះ និងលេខទូរស័ព្ទក្នុង Remark">${V2("pay","note")}</textarea></label>
+    <div class="help">រូប KHQR: ក្នុងកម្មវិធីធនាគារ (ABA, ACLEDA, Wing...) ចូល "ទទួលប្រាក់ / Receive" › រក្សាទុករូប QR ទៅទូរស័ព្ទ រួចជ្រើសរូបនោះនៅទីនេះ ហើយចុច <b>រក្សាទុក</b>។</div>
+    <button class="btn" data-act="savecfg" data-id="pay">រក្សាទុក</button>`)
+  +sec("banners","Banner ទំព័រដើម",`${B.length||"គំរូ"} banner`,`${B.map((b,i)=>`<div class="les"><div class="hd"><b>Banner ${i+1}</b><span class="swatch" style="background:linear-gradient(90deg,${esc(b.c1||"#2563eb")},${esc(b.c2||"#06b6d4")})"></span><button type="button" class="sm" data-act="bandel" data-id="${i}" style="color:var(--red)">${ic("x")}</button></div>
+    <label class="fld"><span>ចំណងជើង (ខ្មែរ)</span><input data-b="${i}:km" value="${esc(b.km||"")}"></label><label class="fld"><span>ចំណងជើងរង (ខ្មែរ)</span><input data-b="${i}:skm" value="${esc(b.skm||"")}"></label>
+    <div class="g2"><label class="fld"><span>Title (EN)</span><input data-b="${i}:en" value="${esc(b.en||"")}"></label><label class="fld"><span>Subtitle (EN)</span><input data-b="${i}:sen" value="${esc(b.sen||"")}"></label></div>
+    <div class="g2"><label class="fld"><span>ពណ៌ ១</span><input type="color" data-b="${i}:c1" value="${esc(b.c1||"#2563eb")}"></label><label class="fld"><span>ពណ៌ ២</span><input type="color" data-b="${i}:c2" value="${esc(b.c2||"#06b6d4")}"></label></div>
+    <label class="fld"><span>ពេលចុច បើក</span><select data-b="${i}:go"><option value="explore" ${b.go=="explore"?"selected":""}>ទំព័រស្វែងរក</option>${A.courses.map(x=>`<option value="course-${esc(x.id)}" ${b.go=="course-"+x.id?"selected":""}>វគ្គ: ${esc(x.km)}</option>`).join("")}${Object.entries(CAT).map(([k,v])=>`<option value="cat-${k}" ${b.go=="cat-"+k?"selected":""}>ប្រភេទ: ${v[0]}</option>`).join("")}</select></label></div>`).join("")}
+    <div class="stack"><button class="btn alt" data-act="banadd">${ic("plus")} បន្ថែម Banner</button><button class="btn" data-act="savebanners">រក្សាទុក</button></div>`)
+  +sec("notice","សេចក្តីជូនដំណឹង","បង្ហាញនៅលើទំព័រដើម និងកណ្តឹង",`
+    <label class="chk"><input type="checkbox" id="n_on" ${c.notice&&c.notice.on?"checked":""}> បង្ហាញសេចក្តីជូនដំណឹង</label>
+    <label class="fld"><span>សារ (ខ្មែរ)</span><textarea id="n_km">${V2("notice","km")}</textarea></label><label class="fld"><span>Message (EN)</span><textarea id="n_en">${V2("notice","en")}</textarea></label>
+    <button class="btn" data-act="savecfg" data-id="notice">រក្សាទុក</button>`)
+  +sec("news","ព័ត៌មាន (News)",`${(A.posts||[]).length} អត្ថបទ`,`<button class="btn w" data-act="pnew">${ic("plus")} សរសេរអត្ថបទថ្មី</button>${(A.posts||[]).map(x=>`<button class="item" data-act="pedit" data-id="${esc(x.id)}"><span style="flex:1"><b>${esc(x.km||x.en)}</b><span class="meta"><span>${fdate(x.created)}</span></span></span><span class="st ${x.published?"on":"off"}">${x.published?"បានផ្សាយ":"ព្រាង"}</span></button>`).join("")}<p class="meta" style="margin:8px 0 0">ពេលមានអត្ថបទបានផ្សាយ ១ ឬច្រើន App នឹងបង្ហាញតែអត្ថបទរបស់អ្នក (មិនបង្ហាញគំរូទៀត)។</p>`)
+  +sec("home","ផ្នែកលើទំព័រដើម",(()=>{const h=c.home||{},off=HSEC.filter(x=>h[x[0]]===false).length;return off?"បិទ "+off+" ផ្នែក":"បង្ហាញទាំងអស់"})(),`<div class="help" style="margin-top:0">ជ្រើសផ្នែកដែលចង់បង្ហាញលើទំព័រដើមរបស់ App។ ផ្នែកដែលគ្មានវគ្គ (ឧ. មិនទាន់កំណត់វគ្គ "ពិសេស") នឹងលាក់ដោយស្វ័យប្រវត្តិ។</div>${HSEC.map(([k,l])=>`<label class="chk"><input type="checkbox" id="hs_${k}" ${(c.home||{})[k]===false?"":"checked"}> ${l}</label>`).join("")}<button class="btn" style="margin-top:8px" data-act="savecfg" data-id="home">រក្សាទុក</button>`)
+  +sec("bakong","Bakong KHQR",(c.bakong&&c.bakong.on&&c.bakong.acc)?"បានបើក · "+esc(c.bakong.acc):"មិនទាន់បើក",`
+    <div class="help" style="margin-top:0">បង្កើត KHQR ដោយស្វ័យប្រវត្តិ សម្រាប់ការបញ្ជាទិញនីមួយៗ ដោយមានចំនួនទឹកប្រាក់ និងលេខវិក្កយបត្របំពេញស្រាប់។ សិស្សគ្រាន់តែស្កេន ហើយបង់ ដោយមិនបាច់វាយចំនួនទឹកប្រាក់។<br>Admin នៅតែអនុម័តដោយដៃ (មើល Slip) ដូចបច្ចុប្បន្ន។ <b>ការអនុម័តដោយស្វ័យប្រវត្តិ</b> ត្រូវការ Bakong API token និង Firebase Blaze plan (មើលខាងក្រោម)។</div>
+    <label class="chk"><input type="checkbox" id="bk_on" ${c.bakong&&c.bakong.on?"checked":""}> បើក Bakong KHQR ក្នុងផ្ទាំងបង់ប្រាក់</label>
+    <div class="g2"><label class="fld"><span>ប្រភេទគណនី</span><select id="bk_type"><option value="individual" ${(c.bakong||{}).type!="merchant"?"selected":""}>បុគ្គល (Individual)</option><option value="merchant" ${(c.bakong||{}).type=="merchant"?"selected":""}>អាជីវកម្ម (Merchant)</option></select></label>
+    <label class="fld"><span>Bakong Account ID *</span><input id="bk_acc" value="${V2("bakong","acc")}" placeholder="yourname@aba" autocapitalize="off" spellcheck="false"></label></div>
+    <div class="g2"><label class="fld"><span>ឈ្មោះអ្នកទទួល (អក្សរឡាតាំង ≤25) *</span><input id="bk_name" value="${V2("bakong","name")}" maxlength="25" placeholder="MASTER DIGITAL"></label>
+    <label class="fld"><span>ទីក្រុង (≤15)</span><input id="bk_city" value="${V2("bakong","city","Phnom Penh")}" maxlength="15"></label></div>
+    <div class="g2"><label class="fld"><span>រូបិយប័ណ្ណ</span><select id="bk_cur"><option value="USD" ${(c.bakong||{}).cur!="KHR"?"selected":""}>ដុល្លារ (USD)</option><option value="KHR" ${(c.bakong||{}).cur=="KHR"?"selected":""}>រៀល (KHR)</option></select></label>
+    <label class="fld"><span>អត្រាប្តូរប្រាក់ (៛ ក្នុង $1 បើប្រើរៀល)</span><input id="bk_rate" type="number" min="1000" value="${V2("bakong","rate","4100")}"></label></div>
+    <div class="g2"><label class="fld"><span>Merchant ID (សម្រាប់ Merchant)</span><input id="bk_mid" value="${V2("bakong","mid")}"></label><label class="fld"><span>ធនាគារ (សម្រាប់ Merchant)</span><input id="bk_bank" value="${V2("bakong","bank")}" placeholder="ABA Bank"></label></div>
+    <label class="fld"><span>Store label (ស្រេចចិត្ត)</span><input id="bk_store" value="${V2("bakong","store")}" maxlength="25" placeholder="Master Digital"></label>
+    <div class="stack"><button class="btn" data-act="savecfg" data-id="bakong">រក្សាទុក</button><button type="button" class="btn alt" data-act="bktest">បង្កើត QR សាកល្បង ($0.01)</button></div>
+    <h4 style="margin:18px 0 4px">ការអនុម័តដោយស្វ័យប្រវត្តិ (ពេលក្រោយ)</h4>
+    <p class="meta" style="margin:0 0 6px">ចុះឈ្មោះយក token នៅ api-bakong.nbc.gov.kh ។ Token រក្សាទុកក្នុងកន្លែងសម្ងាត់ (App មិនអាចអានបាន)។ វានឹងដំណើរការ តែក្រោយពេល Upgrade ទៅ Blaze ហើយដាក់ Cloud Function ប៉ុណ្ណោះ។</p>
+    <label class="fld"><span>Bakong API token ${(c.bakong||{}).hasToken?"(បានរក្សាទុករួច ទុកទទេបើមិនប្តូរ)":""}</span><input id="bk_token" type="password" autocomplete="off" placeholder="eyJhbGciOi..."></label>
+    <button class="btn alt" data-act="savecfg" data-id="bktoken">រក្សាទុក Token</button>`)
+  +sec("cats","ប្រភេទវគ្គសិក្សា",`${catList().length} ប្រភេទ`,catsSec())
+  +sec("video","Bunny Stream","ភ្ជាប់បណ្ណាល័យវីដេអូ",`<label class="fld"><span>Video Library ID</span><input id="bl" inputmode="numeric" placeholder="ឧ. 123456" value="${esc(A.bunny)}"></label><div class="help">រកវានៅ bunny.net › <b>Stream</b> › ជ្រើស Library › <b>API</b> › "Video Library ID"។ ID នេះសាធារណៈ (App ត្រូវការវាដើម្បីចាក់វីដេអូ)។</div><button class="btn" data-act="savebunny">រក្សាទុក</button>
+    <h4 style="margin:18px 0 4px">Video Library ក្នុង Admin (ស្រេចចិត្ត)</h4>
+    <p class="meta" style="margin:0 0 8px">ដើម្បីបង្ហាញបញ្ជីវីដេអូ និងចម្លង Video ID ក្នុង Admin ត្រូវការ <b>API Key</b> របស់ Library (bunny.net › Stream › Library › API › "API Key")។ Key នេះរក្សាទុកក្នុងកន្លែងដែល <b>មានតែ Admin អានបាន</b> សិស្សមិនអាចឃើញទេ។</p>
+    <div class="help" style="margin:0 0 10px;border-color:#f59e0b">⚠️ ហានិភ័យ: Key នេះអាច <b>លុប ឬកែវីដេអូ</b> ក្នុង Library បាន។ អ្នកណាដែលមានគណនី Admin អាចអានវាបាន។ ដូច្នេះ សូមផ្តល់សិទ្ធិ Admin តែមនុស្សដែលទុកចិត្ត ហើយកុំផ្ញើ Key ក្នុង Chat ឬ Telegram។ បើ Key លេចធ្លាយ សូម Reset វានៅ bunny.net ហើយដាក់ Key ថ្មីនៅទីនេះ។</div>
+    <label class="fld"><span>Bunny Stream API Key ${A.bk&&A.bk.key?"(បានរក្សាទុករួច · ទុកទទេបើមិនប្តូរ)":""}</span><input id="bk_vkey" type="password" autocomplete="off" placeholder="xxxxxxxx-xxxx-xxxx-xxxxxxxxxxxx-xxxx-xxxx"></label>
+    <label class="fld"><span>CDN Hostname (សម្រាប់រូបតូច ស្រេចចិត្ត)</span><input id="bk_cdn" value="${esc((A.bk||{}).cdn||"")}" placeholder="vz-xxxxxxxx-xxx.b-cdn.net" autocapitalize="off" spellcheck="false"></label>
+    <div class="stack"><button class="btn" data-act="savevkey">រក្សាទុក Key</button>${A.bk&&A.bk.key?`<button type="button" class="btn alt" data-act="delvkey" style="color:var(--red)">លុប Key</button>`:""}</div>`)
+  +sec("admins","អ្នកគ្រប់គ្រង (Admin)",`${A.admins.length} នាក់`,`${A.admins.map(a=>{const u=uById(a.id);return `<div class="item"><span style="flex:1"><b>${esc(u.name||a.note||"Admin")}</b><span class="meta"><span>${esc(u.phone||shownId(u.email)||a.id)}</span>${a.id==A.user.uid?"<span>(អ្នក)</span>":""}</span></span>${a.id==A.user.uid?"":`<button class="btn red" style="height:36px;padding:0 12px" data-act="deladmin" data-id="${esc(a.id)}">ដក</button>`}</div>`}).join("")}
+    <label class="fld"><span>បន្ថែម Admin ដោយលេខទូរស័ព្ទ (ត្រូវមានគណនីក្នុង App រួច)</span><input id="na" type="tel" placeholder="012 345 678"></label><button class="btn" data-act="addadmin">បន្ថែម Admin</button>`)
+  +sec("telegram","Telegram Alert",(c.telegram&&c.telegram.chatId)?"បានភ្ជាប់":"មិនទាន់ភ្ជាប់",`
+    <div class="help" style="margin-top:0">ជូនដំណឹងទៅ Telegram ពេលមានសិស្សថ្មី ឬការបញ្ជាទិញ។<ol><li>ក្នុង Telegram ផ្ញើ <b>/newbot</b> ទៅ <b>@BotFather</b> ដើម្បីបង្កើត Bot ហើយយក <b>Bot token</b></li><li>បន្ថែម Bot ទៅក្រុម Telegram របស់អ្នក (ឬផ្ញើសារទៅ Bot)</li><li>យក <b>Chat ID</b> ពី @userinfobot ឬ @RawDataBot</li></ol></div>
+    <label class="fld"><span>Bot token</span><input id="tg_token" type="password" autocomplete="off" placeholder="123456:ABC..." value="${V2("telegram","token")}"></label>
+    <label class="fld"><span>Chat ID</span><input id="tg_chat" value="${V2("telegram","chatId")}" placeholder="-1001234567890"></label>
+    ${[["signup","សិស្សបង្កើតគណនីថ្មី"],["order","ការបញ្ជាទិញថ្មី (រង់ចាំអនុម័ត)"],["approved","ការបញ្ជាទិញត្រូវបានអនុម័ត"]].map(([k,l])=>`<label class="chk"><input type="checkbox" id="tg_${k}" ${!c.telegram||!c.telegram.events||c.telegram.events[k]!==false?"checked":""}> ${l}</label>`).join("")}
+    <button class="btn" data-act="savecfg" data-id="telegram">រក្សាទុក</button>
+    <p class="meta" style="margin:8px 0 0">App ផ្ញើ Alert ទៅ Telegram ដោយផ្ទាល់ ដូច្នេះ Bot token អាចមើលឃើញក្នុង App។ សូមប្រើ <b>Bot ថ្មីសម្រាប់តែ Alert</b>។ បើមានបញ្ហា Revoke token នៅ @BotFather ហើយដាក់ token ថ្មីនៅទីនេះ។ ចុច "ផ្ញើសារសាកល្បង" បន្ទាប់ពីរក្សាទុក។</p><button class="btn alt" data-act="tgtest">ផ្ញើសារសាកល្បង</button><p class="meta" style="display:none"></p>`)
+  +sec("system","ប្រព័ន្ធ","បិទ App បណ្តោះអាសន្ន ពេលកំពុងរៀបចំ",`
+    <label class="chk"><input type="checkbox" id="m_on" ${c.maintenance&&c.maintenance.on?"checked":""}> បើករបៀបថែទាំ (សិស្សមិនអាចប្រើ App, Admin នៅប្រើបាន)</label>
+    <label class="fld"><span>សារបង្ហាញ</span><input id="m_msg" value="${V2("maintenance","msg","App កំពុងធ្វើបច្ចុប្បន្នភាព សូមត្រឡប់មកវិញបន្តិចទៀត។")}"></label>
+    <button class="btn" data-act="savecfg" data-id="maintenance">រក្សាទុក</button>`)
+  +sec("me","គណនីរបស់ខ្ញុំ",esc(shownId(A.user.email)),`<span class="code">${esc(A.user.uid)}</span><form id="pf" style="margin-top:6px"><label class="fld"><span>ពាក្យសម្ងាត់បច្ចុប្បន្ន</span><input id="cp0" type="password" autocomplete="current-password"></label><label class="fld"><span>ពាក្យសម្ងាត់ថ្មី (យ៉ាងតិច ៨ តួ)</span><input id="cp1" type="password" autocomplete="new-password"></label><label class="fld"><span>បញ្ជាក់ពាក្យសម្ងាត់ថ្មី</span><input id="cp2" type="password" autocomplete="new-password"></label><p class="err" id="pe" hidden></p><button class="btn" type="submit">ប្តូរពាក្យសម្ងាត់</button></form>`);
+}
+
+function blank(){return {id:null,km:"",en:"",cat:"tech",tk:"",te:"",teacherId:"",hours:1,free:false,prices:{m1:"",m3:"",m6:"",y1:"",life:""},featured:false,trending:false,published:false,dk:"",de:"",rating:5,students:0,order:A.courses.length+1,lessons:[{km:"ការណែនាំអំពីវគ្គសិក្សា",en:"Introduction",min:5,video:""}]}}
+
+function viewEdit(){
+  const c=A.edit;
+  return `${top(c.id?"កែវគ្គសិក្សា":"វគ្គសិក្សាថ្មី",c.km||"",1)}<form class="pad det" id="ef" style="padding-top:6px">
+  ${c.id&&A.users?`<button type="button" class="item" data-act="roster" data-id="${esc(c.id)}" style="margin-bottom:12px;border:1px solid var(--line);border-radius:16px;padding:12px 14px"><span style="flex:1"><b>សិស្សក្នុងវគ្គនេះ</b><span class="meta"><span>កំពុងរៀន ${rosterOf(c.id).filter(x=>x.pc<100).length} នាក់</span><span>សរុប ${rosterOf(c.id).length} នាក់</span></span></span>${ic("next")}</button>`:""}
+  <div class="box"><h3>ព័ត៌មានទូទៅ</h3>
+  <div class="fld"><span>រូបគម្របវគ្គ (16:9)</span><input type="hidden" id="f_img" value="${esc(c.img||"")}"><div class="cover"><span id="f_img_ph" ${c.img?"hidden":""}>មិនទាន់មានរូប (App ប្រើរូបតាមប្រភេទ)</span><img id="f_img_img" alt="" src="${esc(c.img||"")}" ${c.img?"":"hidden"}></div><div class="stack"><label class="btn alt" style="cursor:pointer">${ic("plus")} ជ្រើសរូប<input type="file" data-img="f_img:1000" accept="image/*" hidden></label><button type="button" class="btn alt" data-act="cimgdel" style="color:var(--red)">ដករូប</button></div></div>
+  <label class="fld"><span>ចំណងជើង (ខ្មែរ) *</span><input id="f_km" value="${esc(c.km)}" required></label>
+  <label class="fld"><span>ចំណងជើង (English)</span><input id="f_en" value="${esc(c.en)}"></label>
+  <div class="g2"><label class="fld"><span>ប្រភេទ</span><select id="f_cat">${Object.entries(CAT).map(([k,v])=>`<option value="${k}" ${c.cat==k?"selected":""}>${v[0]}</option>`).join("")}${c.cat&&!CAT[c.cat]?`<option value="${esc(c.cat)}" selected>(ប្រភេទដែលបានលុប)</option>`:""}</select></label><label class="fld"><span>ម៉ោងសរុប</span><input id="f_hours" type="number" min="0" step="0.5" value="${esc(c.hours)}"></label></div>
+  <label class="fld"><span>គ្រូបង្រៀន</span><select id="f_teacher"><option value="">— វាយឈ្មោះដោយដៃ —</option>${(A.teachers||[]).map(t=>`<option value="${esc(t.id)}" ${c.teacherId==t.id?"selected":""}>${esc(t.km||t.en)}</option>`).join("")}</select></label>
+  <div class="g2"><label class="fld"><span>គ្រូបង្រៀន (ខ្មែរ)</span><input id="f_tk" value="${esc(c.tk)}"></label><label class="fld"><span>គ្រូបង្រៀន (English)</span><input id="f_te" value="${esc(c.te)}"></label></div>
+  <label class="fld"><span>អំពីវគ្គ (ខ្មែរ)</span><textarea id="f_dk">${esc(c.dk)}</textarea></label>
+  <label class="fld"><span>អំពីវគ្គ (English)</span><textarea id="f_de">${esc(c.de)}</textarea></label></div>
+  <div class="box"><h3>តម្លៃ (USD)</h3><label class="chk"><input type="checkbox" id="f_free" ${c.free?"checked":""}> វគ្គឥតគិតថ្លៃ</label>
+  <div class="g5" id="prices" ${c.free?"hidden":""}>${Object.entries(PLN).map(([k,l])=>`<label class="fld"><span>${l}</span><input id="p_${k}" type="number" min="0" step="1" inputmode="decimal" value="${esc((c.prices||{})[k]||"")}" placeholder="-"></label>`).join("")}</div><p class="meta" style="margin:4px 0 0">ទុកទទេ = មិនលក់គម្រោងនោះ</p></div>
+  <div class="box"><h3>មេរៀន (${c.lessons.length})</h3><p class="meta" style="margin:0">Video ID: បិទភ្ជាប់ GUID ឬតំណវីដេអូពី Bunny Stream</p>
+  ${c.lessons.map((l,i)=>`<div class="les"><div class="hd"><b>មេរៀនទី ${i+1}</b><button type="button" class="sm" data-mv="${i}:-1" aria-label="up" ${i?"":"disabled"}>${ic("up")}</button><button type="button" class="sm" data-mv="${i}:1" aria-label="down" ${i<c.lessons.length-1?"":"disabled"}>${ic("down")}</button><button type="button" class="sm" data-rm="${i}" aria-label="remove" style="color:var(--red)">${ic("x")}</button></div>
+  <label class="fld"><span>ចំណងជើង (ខ្មែរ)</span><input data-l="${i}:km" value="${esc(l.km)}"></label><div class="g2"><label class="fld"><span>English</span><input data-l="${i}:en" value="${esc(l.en)}"></label><label class="fld"><span>នាទី</span><input data-l="${i}:min" type="number" min="0" value="${esc(l.min)}"></label></div>
+  <label class="chk pvchk"><input type="radio" name="f_pv" value="${i}" ${(c.pv!=null?+c.pv:0)==i?"checked":""}> 🎬 វីដេអូមើលសាកល្បង (សិស្សមើលបានមុនបង់ប្រាក់)</label>
+  <label class="fld"><span>Bunny Video ID</span><input data-l="${i}:video" value="${esc(l.video)}" placeholder="xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx" autocapitalize="off" spellcheck="false"></label><button type="button" class="btn alt vpk" data-act="vpick" data-id="${i}">${ic("video")} ជ្រើសពី Video Library</button>${l.video?(A.bunny?`<button type="button" class="btn alt" style="height:38px" data-pv="${i}">${ic("play")} មើលវីដេអូ</button><div id="pv${i}"></div>`:`<p class="meta">ដាក់ Library ID ក្នុង "ការកំណត់" ដើម្បីមើលវីដេអូ</p>`):""}</div>`).join("")}
+  <button type="button" class="btn alt w" style="margin-top:10px" data-act="addles">${ic("plus")} បន្ថែមមេរៀន</button></div>
+  <div class="box"><h3>ការបង្ហាញ</h3><label class="chk"><input type="checkbox" id="f_published" ${c.published?"checked":""}> ផ្សាយ (សិស្សមើលឃើញ)</label><label class="chk"><input type="checkbox" id="f_featured" ${c.featured?"checked":""}> វគ្គពិសេស</label><label class="chk"><input type="checkbox" id="f_trending" ${c.trending?"checked":""}> កំពុងពេញនិយម</label><div class="g2"><label class="fld"><span>លំដាប់</span><input id="f_order" type="number" value="${esc(c.order)}"></label><label class="fld"><span>ការវាយតម្លៃ (១-៥)</span><input id="f_rating" type="number" min="1" max="5" step="0.1" value="${esc(c.rating)}"></label></div></div>
+  <p class="err" id="fe" hidden></p>
+  <div class="stack"><button type="submit" class="btn" ${A.busy?"disabled":""}>រក្សាទុក</button>${c.id?`<button type="button" class="btn alt" data-act="pubtoggle">${c.published?"លាក់វគ្គ":"ផ្សាយវគ្គ"}</button><button type="button" class="btn alt" data-act="dup">ចម្លងវគ្គ</button>`:""}${c.id?`<button type="button" class="btn red" data-act="del">${A.delArm?"ចុចម្តងទៀតដើម្បីលុប":"លុបវគ្គ"}</button>`:""}</div></form>`;
+}
+
+function collect(){ // read form into A.edit
+  const c=A.edit,v=id=>{const e=$("#"+id);return e?e.value:""},ck=id=>{const e=$("#"+id);return !!(e&&e.checked)};
+  if(!$("#ef"))return c;
+  {const r=document.querySelector('input[name=f_pv]:checked');if(r)c.pv=+r.value}
+  Object.assign(c,{img:v("f_img"),km:v("f_km").trim(),en:v("f_en").trim(),cat:v("f_cat"),hours:+v("f_hours")||0,tk:v("f_tk").trim(),te:v("f_te").trim(),teacherId:v("f_teacher"),dk:v("f_dk").trim(),de:v("f_de").trim(),free:ck("f_free"),published:ck("f_published"),featured:ck("f_featured"),trending:ck("f_trending"),order:+v("f_order")||0,rating:Math.min(5,Math.max(1,+v("f_rating")||5))});
+  c.prices={};Object.keys(PLN).forEach(k=>{const x=v("p_"+k);if(x!=="")c.prices[k]=+x});
+  document.querySelectorAll("[data-l]").forEach(el=>{const [i,f]=el.dataset.l.split(":");c.lessons[+i][f]=f=="min"?(+el.value||0):f=="video"?guid(el.value):el.value.trim()});
+  return c;
+}
+
+function render(){
+  const y=scrollY;
+  const inner=!A.user?viewLogin():!A.admin?viewNoAccess():A.edit?viewEdit():A.tedit?viewTeacher():A.pedit?viewPost():A.stu?viewStudent():A.roster?viewRoster():viewMain(),sh=!!(A.user&&A.admin);
+  $("#app").className=sh?"sh":"";$("#app").innerHTML=sh?shell(inner):inner;
+  const gq=$("#gq");if(gq)gq.onkeydown=e=>{if(e.key=="Enter"){A.uq=gq.value.trim();A.tab="students";A.pg=0;A.edit=A.stu=A.tedit=A.roster=A.pedit=null;A.nav=0;render();scrollTo(0,0)}};
+  const lf=$("#lf");if(lf)lf.onsubmit=async e=>{e.preventDefault();try{const id=idToEmail($("#em").value);if(!id)throw 0;await auth.signInWithEmailAndPassword(id,$("#pw").value)}catch(er){const le=$("#le");le.textContent="លេខទូរស័ព្ទ ឬពាក្យសម្ងាត់មិនត្រឹមត្រូវ";le.hidden=false}};
+  const q=$("#q");if(q)q.oninput=()=>{A.q=q.value;const p=q.selectionStart;render();const q2=$("#q");q2.focus();try{q2.setSelectionRange(p,p)}catch(e){}};
+  const rf=$("#rfrom"),rt=$("#rto");if(rf)rf.onchange=()=>{A.rfrom=rf.value;rerender()};if(rt)rt.onchange=()=>{A.rto=rt.value;rerender()};
+  const oqe=$("#oq");if(oqe)oqe.oninput=()=>{A.oq=oqe.value;A.pg=0;const p=oqe.selectionStart;render();const o2=$("#oq");o2.focus();try{o2.setSelectionRange(p,p)}catch(e){}};
+  const rvq=$("#rvq");if(rvq)rvq.oninput=()=>{A.rvq=rvq.value;A.pg=0;const p=rvq.selectionStart;render();const r2=$("#rvq");r2.focus();try{r2.setSelectionRange(p,p)}catch(e){}};const rvc=$("#rvc");if(rvc)rvc.onchange=()=>{A.rvc=rvc.value;A.pg=0;rerender()};
+  if($("#bk_vkey")&&A.bk===undefined)bkey().then(()=>{if(A.tab=="settings")rerender()});const vupf=$("#vupf");if(vupf)vupf.onchange=()=>{if(vupf.files.length)vupStart([...vupf.files]);vupf.value=""};const vq=$("#vq");if(vq)vq.oninput=()=>{clearTimeout(A.vqt);A.vqt=setTimeout(()=>{A.vq=vq.value.trim();A.pg=0;render();const r2=$("#vq");if(r2){r2.focus();const n=r2.value.length;try{r2.setSelectionRange(n,n)}catch(e){}}},450)};
+  const uq=$("#uq");if(uq)uq.oninput=()=>{A.uq=uq.value;A.pg=0;const p=uq.selectionStart;render();const u2=$("#uq");u2.focus();try{u2.setSelectionRange(p,p)}catch(e){}};
+  document.querySelectorAll("details.set").forEach(d=>d.ontoggle=()=>{if(d.open)A.open=d.dataset.sec;else if(A.open==d.dataset.sec)A.open=null});
+  document.querySelectorAll("input[type=file][data-img]").forEach(kf=>kf.onchange=()=>{const f=kf.files[0];if(!f)return;const [tid,mx]=kf.dataset.img.split(":");const im=new Image();im.onload=()=>{const m=+mx||520,sc=Math.min(1,m/Math.max(im.width,im.height)),cv=document.createElement("canvas");cv.width=Math.round(im.width*sc);cv.height=Math.round(im.height*sc);const x=cv.getContext("2d");if(tid=="p_khqr"){x.fillStyle="#fff";x.fillRect(0,0,cv.width,cv.height)}x.drawImage(im,0,0,cv.width,cv.height);let u=tid=="f_img"||tid=="ce_bg"?cv.toDataURL("image/jpeg",.82):cv.toDataURL("image/png");if(tid=="f_img"||tid=="ce_bg"){const ph=$("#f_img_ph");if(ph)ph.hidden=true}else if(u.length>300000)u=cv.toDataURL(tid=="p_khqr"?"image/jpeg":"image/webp",.9);URL.revokeObjectURL(im.src);$("#"+tid).value=u;const pi=$("#"+tid+"_img");pi.src=u;pi.hidden=false;if(tid.slice(0,3)=="ce_")certPrev();toast("ចុច រក្សាទុក ដើម្បីប្រើរូបនេះ")};im.onerror=()=>toast("មិនអាចអានរូបនេះបានទេ");im.src=URL.createObjectURL(f)});
+  if($("#cepv")){document.querySelectorAll("[data-ce]").forEach(x=>{x.oninput=x.onchange=certPrev});certPrev()}
+  const fr=$("#f_free");if(fr)fr.onchange=()=>{$("#prices").hidden=fr.checked};
+  const pf=$("#pf");if(pf)pf.onsubmit=async e=>{e.preventDefault();const pe=$("#pe");pe.hidden=true;try{await changePw();pf.reset();toast("បានប្តូរពាក្យសម្ងាត់")}catch(er){pe.textContent=er.message;pe.hidden=false}};
+  const ef=$("#ef");if(ef)ef.onsubmit=e=>{e.preventDefault();save()};
+  const nf=$("#nf");if(nf)nf.onsubmit=async e=>{e.preventDefault();const v=id=>($("#"+id).value||"").trim();if(!v("n_tk"))return;
+    const data={km:v("n_tk"),en:v("n_te"),cat:v("n_cat"),bk:v("n_bk"),be:v("n_be"),published:$("#n_pub").checked,updated:firebase.firestore.FieldValue.serverTimestamp()};
+    try{if(A.pedit.id)await db.collection("posts").doc(A.pedit.id).set(data,{merge:true});else{data.created=firebase.firestore.FieldValue.serverTimestamp();await db.collection("posts").add(data)}await loadPosts();A.pedit=null;A.open="news";render();toast("បានរក្សាទុក")}catch(er){toast(er.message)}};
+  const tf=$("#tf");if(tf)tf.onsubmit=async e=>{e.preventDefault();const v=id=>($("#"+id).value||"").trim();if(!v("t_km"))return toast("សូមដាក់ឈ្មោះ");
+    const data={km:v("t_km"),en:v("t_en"),tk:v("t_tk"),te:v("t_te"),bk:v("t_bk"),be:v("t_be"),fb:v("t_fb"),tg:v("t_tg"),yt:v("t_yt"),web:v("t_web"),photo:$("#t_photo").value,order:+v("t_order")||0,published:$("#t_pub").checked,updated:firebase.firestore.FieldValue.serverTimestamp()};
+    try{const id=A.tedit.id;if(id)await db.collection("teachers").doc(id).set(data);else await db.collection("teachers").add(data);
+      if(id){const b=db.batch();let n=0;A.courses.filter(c=>c.teacherId==id).forEach(c=>{b.set(db.collection("courses").doc(c.id),{tk:data.km,te:data.en||data.km},{merge:true});n++});if(n)await b.commit()}
+      await Promise.all([loadTeachers(),loadCourses()]);A.tedit=null;render();scrollTo(0,0);toast("បានរក្សាទុក")}catch(er){toast(er.message)}};
+  const fte=$("#f_teacher");if(fte)fte.onchange=()=>{const t=(A.teachers||[]).find(x=>x.id==fte.value);if(t){$("#f_tk").value=t.km||"";$("#f_te").value=t.en||t.km||""}};
+  if(A.user&&A.admin){const h=viewHash();if(location.hash!=h)try{history.replaceState(null,"",location.pathname+location.search+h)}catch(e){}}
+  return y;
+}
+function viewHash(){let h="#"+A.tab;if(A.edit&&A.edit.id)h+="/c/"+A.edit.id;if(A.roster)h+="/r/"+A.roster;if(A.stu)h+="/s/"+A.stu;if(A.tedit&&A.tedit.id)h+="/t/"+A.tedit.id;if(A.pedit&&A.pedit.id)h+="/p/"+A.pedit.id;return h}
+function restoreHash(){const p=decodeURIComponent(location.hash.slice(1)).split("/");if(NAV.some(n=>n[0]==p[0]))A.tab=p[0];
+  for(let i=1;i+1<p.length;i+=2){const k=p[i],id=p[i+1];
+    if(k=="c"){const c=A.courses.find(x=>x.id==id);if(c){A.edit=JSON.parse(JSON.stringify(Object.assign(blank(),c,{id:c.id,updated:null})));if(!A.edit.lessons)A.edit.lessons=[]}}
+    else if(k=="r"&&A.courses.some(x=>x.id==id)){A.roster=id;A.rf="ip"}
+    else if(k=="s"&&(A.users||[]).some(u=>u.id==id))A.stu=id;
+    else if(k=="t"){const t=(A.teachers||[]).find(x=>x.id==id);if(t)A.tedit=JSON.parse(JSON.stringify(t))}
+    else if(k=="p"){const x=(A.posts||[]).find(x=>x.id==id);if(x){A.pedit=JSON.parse(JSON.stringify(x));A.open="news"}}}}
+function rerender(){const y=scrollY;render();scrollTo(0,y)}
+
+async function changePw(){const a=$("#cp0").value,b=$("#cp1").value,c=$("#cp2").value,u=auth.currentUser;
+  if(!a||!b)throw new Error("សូមបំពេញពាក្យសម្ងាត់");if(b.length<8)throw new Error("ពាក្យសម្ងាត់ថ្មីត្រូវមានយ៉ាងតិច ៨ តួ");if(b!==c)throw new Error("ពាក្យសម្ងាត់ថ្មីទាំងពីរមិនដូចគ្នា");
+  try{await u.reauthenticateWithCredential(firebase.auth.EmailAuthProvider.credential(u.email,a))}catch(e){throw new Error("ពាក្យសម្ងាត់បច្ចុប្បន្នមិនត្រឹមត្រូវ")}
+  await u.updatePassword(b)}
+async function loadTeachers(){try{const s=await db.collection("teachers").get();A.teachers=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.order||0)-(b.order||0))}catch(e){A.teachers=[]}}
+async function loadReviews(){try{const s=await db.collection("reviews").get();A.reviews=s.docs.map(d=>Object.assign({id:d.id},d.data()))}catch(e){A.reviews=[]}}
+async function loadPosts(){try{const s=await db.collection("posts").get();A.posts=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>((b.created&&b.created.seconds)||0)-((a.created&&a.created.seconds)||0))}catch(e){A.posts=[]}}
+async function loadCourses(){const s=await db.collection("courses").get();A.courses=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.order||0)-(b.order||0))}
+async function loadUsers(){try{const s=await db.collection("users").get();A.users=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>((b.created&&b.created.seconds)||0)-((a.created&&a.created.seconds)||0))}catch(e){A.users=[];toast(e.message)}}
+async function loadOrders(){try{const s=await db.collection("orders").get();A.orders=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>((b.created&&b.created.seconds)||0)-((a.created&&a.created.seconds)||0))}catch(e){A.orders=[];toast(e.message)}}
+async function loadAdmins(){try{const s=await db.collection("admins").get();A.admins=s.docs.map(d=>Object.assign({id:d.id},d.data()))}catch(e){A.admins=[]}}
+async function loadCfg(){const c=await db.collection("config").doc("public").get();A.cfg=c.exists?c.data():{};A.bunny=A.cfg.bunnyLibraryId||"";applyBrand();applyCats()}
+const FV=firebase.firestore.FieldValue;
+function readBanners(){const B=JSON.parse(JSON.stringify(A.cfg.banners||[]));document.querySelectorAll("[data-b]").forEach(el=>{const [i,f]=el.dataset.b.split(":");B[+i][f]=el.value.trim()});return B}
+const BNAME=()=>(A.cfg&&A.cfg.brand&&A.cfg.brand.name)||"Master Digital";
+function applyBrand(){const b=(A.cfg&&A.cfg.brand)||{};document.title=BNAME()+" Admin";let st=document.getElementById("brandcss");if(!st){st=document.createElement("style");st.id="brandcss";document.head.appendChild(st)}st.textContent=b.pri?`:root{--pri:${b.pri}}`:""}
+function tgSend(text,ev){try{const t=(typeof CFG!="undefined"?CFG:A.cfg).telegram||{};if(!t.token||!t.chatId||(ev&&t.events&&t.events[ev]===false))return Promise.resolve(false);
+  const body=new URLSearchParams({chat_id:t.chatId,text,disable_web_page_preview:"true"});return fetch("https://api.telegram.org/bot"+t.token+"/sendMessage",{method:"POST",body}).then(r=>r.json()).then(j=>j.ok?true:Promise.reject(new Error(j.description||"Telegram error"))).catch(e=>{if(ev)return fetch("https://api.telegram.org/bot"+t.token+"/sendMessage",{method:"POST",body,mode:"no-cors"}).then(()=>true,()=>false);throw e})}catch(e){return Promise.resolve(false)}}
+const kTlv=(t,v)=>{v=String(v);return t+(v.length<10?"0":"")+v.length+v};
+function kCrc(s){let c=0xFFFF;for(let i=0;i<s.length;i++){c^=s.charCodeAt(i)<<8;for(let j=0;j<8;j++)c=c&0x8000?((c<<1)^0x1021)&0xFFFF:(c<<1)&0xFFFF}return c.toString(16).toUpperCase().padStart(4,"0")}
+/* Bakong KHQR (EMVCo) string, same layout as the official bakong-khqr SDK */
+function makeKHQR(o){const usd=o.cur!="KHR",a=+o.amount||0;const amt=usd?(Number.isInteger(a)?String(a):a.toFixed(2)):String(Math.round(a));
+  let s=kTlv("00","01")+kTlv("01",a?"12":"11")+kTlv(o.type=="merchant"?"30":"29",kTlv("00",o.acc)+(o.type=="merchant"&&o.mid?kTlv("01",o.mid):"")+(o.type=="merchant"&&o.bank?kTlv("02",o.bank):""))+kTlv("52","5999")+kTlv("53",usd?"840":"116");
+  if(a)s+=kTlv("54",amt);
+  s+=kTlv("58","KH")+kTlv("59",String(o.name).slice(0,25))+kTlv("60",String(o.city||"Phnom Penh").slice(0,15));
+  const ad=(o.bill?kTlv("01",String(o.bill).slice(0,25)):"")+(o.store?kTlv("03",String(o.store).slice(0,25)):"");if(ad)s+=kTlv("62",ad);
+  if(a){const now=Date.now();s+=kTlv("99",kTlv("00",String(now))+kTlv("01",String(now+(o.mins||60)*60000)))}
+  s+="6304";return s+kCrc(s)}
+let _qrLib;const loadQR=()=>_qrLib||(_qrLib=new Promise((ok,no)=>{if(window.qrcode)return ok(window.qrcode);const sc=document.createElement("script");sc.src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js";sc.onload=()=>ok(window.qrcode);sc.onerror=()=>{_qrLib=null;no(new Error("QR library failed to load"))};document.head.appendChild(sc)}));
+function drawKHQR(){document.querySelectorAll("[data-khqr]").forEach(el=>{loadQR().then(Q=>{const q=Q(0,"M");q.addData(el.dataset.khqr);q.make();el.innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});const bx=el.closest(".pmp,.pmone"),a=bx&&bx.querySelector("[data-khsave]");if(a){a.href=q.createDataURL(8,16);a.hidden=false}}).catch(()=>{el.innerHTML='<p class="pmh">⚠️ QR</p>'})})}
+const CERT0={layout:"classic",accent:"#2563EB",ink:"#0F172A",bg:"#FFFFFF",border:"double",logo:"",bgImg:"",title:"វិញ្ញាបនបត្របញ្ចប់វគ្គសិក្សា",sub:"CERTIFICATE OF COMPLETION",l1:"វិញ្ញាបនបត្រនេះបញ្ជាក់ថា",l2:"បានបញ្ចប់វគ្គសិក្សាដោយជោគជ័យ",dateL:"ចុះថ្ងៃទី",teachL:"គ្រូបង្រៀន",showDate:true,showTeacher:true,showId:true,seal:true,sigName:"",sigTitle:"",sigImg:"",sig2Name:"",sig2Title:"",sig2Img:""};
+const cdark=c=>{if(c.length<7)c="#"+[1,2,3].map(i=>c[i]+c[i]).join("");return "#"+[1,3,5].map(i=>Math.round(parseInt(c.substr(i,2),16)*.55).toString(16).padStart(2,"0")).join("")};
+function certHtml(T0,d){const T=Object.assign({},CERT0,T0||{}),hx=(c,f)=>/^#[0-9a-f]{3,8}$/i.test(c||"")?c:f,lay=["classic","modern","minimal"].includes(T.layout)?T.layout:"classic",bd=["double","single","none"].includes(T.border)?T.border:"double";
+  const img=u=>/^(data:image\/|\/|https:\/\/)/.test(u||"")?esc(u):"",logo=img(T.logo)||img(d.logoDef)||"/logo.png",bg=img(T.bgImg);
+  const sig=(nm,tt,im)=>nm||tt||img(im)?`<div class="cw-sig">${img(im)?`<img src="${img(im)}" alt="">`:`<span class="cw-sgap"></span>`}<i></i><b>${esc(nm||"")}</b><span>${esc(tt||"")}</span></div>`:"";
+  const s1=sig(T.sigName,T.sigTitle,T.sigImg),s2=sig(T.sig2Name,T.sig2Title,T.sig2Img);
+  const seal=T.seal?`<svg class="cw-seal" viewBox="0 0 64 64"><circle cx="32" cy="32" r="30" fill="${hx(T.accent,"#2563EB")}"/><circle cx="32" cy="32" r="24" fill="none" stroke="#fff" stroke-width="1.5" stroke-dasharray="3 3"/><path d="M22 33l7 7 13-15" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>`:"";
+  const meta=[T.showDate&&d.date?esc(T.dateL)+" "+esc(d.date):"",T.showTeacher&&d.teacher?esc(T.teachL)+" "+esc(d.teacher):""].filter(Boolean).join(" · ");
+  return `<div class="cw cw-${lay} cb-${bd}" style="--ca:${hx(T.accent,"#2563EB")};--ci:${hx(T.ink,"#0F172A")};--cg:${hx(T.bg,"#FFFFFF")};--cd:${cdark(hx(T.accent,"#2563EB"))}">${bg?`<div class="cw-bgi" style="background-image:url('${bg}')"></div>`:""}${lay=="modern"?`<div class="cw-band"><span class="cw-lg"><img src="${logo}" alt=""></span><span class="cw-vs">${esc(T.sub)}</span></div>`:""}<div class="cw-fr"></div>
+  <div class="cw-in">${lay!="modern"?`<img class="cw-logo" src="${logo}" alt="">`:""}<div class="cw-t">${esc(T.title)}</div>${lay!="modern"&&T.sub?`<div class="cw-s">${esc(T.sub)}</div>`:""}<div class="cw-l">${esc(T.l1)}</div><div class="cw-n">${esc(d.name||"—")}</div><div class="cw-l">${esc(T.l2)}</div><div class="cw-c">${esc(d.course||"")}</div>${meta?`<div class="cw-m">${meta}</div>`:""}
+  <div class="cw-sg">${s1||(lay=="classic"?"<span></span>":"")}${lay=="classic"?seal||"<span></span>":""}${s2||(lay=="classic"?"<span></span>":"")}</div></div>${lay!="classic"?seal.replace('class="cw-seal"','class="cw-seal cw-seal2"'):""}${T.showId&&d.id?`<div class="cw-id">ID: ${esc(d.id)}</div>`:""}</div>`}
+const CEPRE=[["#2563EB","#0F172A","#FFFFFF"],["#B45309","#1F2937","#FFFBEB"],["#0F766E","#0F172A","#F0FDFA"],["#7C3AED","#1E1B4B","#FAF5FF"],["#DC2626","#1F2937","#FFFFFF"],["#0F172A","#0F172A","#F8FAFC"]];
+const kmDate=()=>{const d=new Date(),mk=["មករា","កុម្ភៈ","មីនា","មេសា","ឧសភា","មិថុនា","កក្កដា","សីហា","កញ្ញា","តុលា","វិច្ឆិកា","ធ្នូ"],k=x=>String(x).replace(/\d/g,c=>"០១២៣៤៥៦៧៨៩"[c]);return k(d.getDate())+" "+mk[d.getMonth()]+" "+k(d.getFullYear())};
+function ceCollect(){const o={};document.querySelectorAll("[data-ce]").forEach(x=>o[x.dataset.ce]=x.type=="checkbox"?x.checked:x.value.trim());return o}
+function certPrev(){const el=$("#cepv");if(!el)return;A.ced=ceCollect();const c=A.courses[0]||{},t=(A.teachers||[])[0]||{};el.innerHTML=certHtml(A.ced,{name:"សុខ ដារ៉ា",course:c.km||c.en||"ឌីជីថលម៉ាឃីធីង",date:kmDate(),teacher:t.km||"លោកគ្រូ វិចិត្រ",id:"MD-AB12CD-K1XY",logoDef:(A.cfg.brand||{}).logo||"/logo.png"})}
+function viewCert(){if(A.cert===undefined){A.cert=null;db.collection("config").doc("cert").get().then(d=>{A.cert=d.exists?d.data():{};if(A.tab=="cert")rerender()}).catch(e=>{A.cert={};toast(e.message);rerender()})}
+  if(A.cert==null)return `<p class="meta" style="margin-top:16px">កំពុងផ្ទុក...</p>`;
+  const T=Object.assign({},CERT0,A.ced||A.cert);
+  const tx=(k,l,ph,mx)=>`<label class="fld"><span>${l}</span><input data-ce="${k}" value="${esc(T[k]||"")}" maxlength="${mx||80}" placeholder="${esc(ph||"")}"></label>`;
+  const cl=(k,l)=>`<label class="fld cecol"><span>${l}</span><input type="color" data-ce="${k}" value="${esc(T[k])}"></label>`;
+  const ck=(k,l)=>`<label class="chk"><input type="checkbox" data-ce="${k}" ${T[k]?"checked":""}> ${l}</label>`;
+  const im=(k,id,l,mx,h)=>`<div class="fld"><span>${l}</span><input type="hidden" id="${id}" data-ce="${k}" value="${esc(T[k]||"")}"><div class="ceim"><img id="${id}_img" src="${esc(T[k]||"")}" ${T[k]?"":"hidden"} alt=""><label class="btn alt tsm" style="cursor:pointer">${ic("plus")} ជ្រើសរូប<input type="file" data-img="${id}:${mx}" accept="image/*" hidden></label><button type="button" class="btn alt tsm" data-act="cedelimg" data-id="${id}" style="color:var(--red)">ដករូប</button></div>${h?`<small class="meta" style="margin:4px 0 0">${h}</small>`:""}</div>`;
+  return `<div class="cedit"><div class="ceform">
+  <div class="box"><h4>ប្លង់ និងពណ៌</h4><div class="celays">${[["classic","បុរាណ"],["modern","ទំនើប"],["minimal","សាមញ្ញ"]].map(([k,l])=>`<button type="button" class="celay ${T.layout==k?"on":""}" data-act="celay" data-id="${k}"><span class="celi celi-${k}"><i></i><b></b></span>${l}</button>`).join("")}</div><input type="hidden" id="ce_layout" data-ce="layout" value="${esc(T.layout)}">
+   <div class="ceprs">${CEPRE.map((x,i)=>`<button type="button" class="cepr" data-act="cepre" data-id="${i}" title="ពណ៌គំរូ" style="background:${x[2]};border-color:${x[0]}"><i style="background:${x[0]}"></i></button>`).join("")}</div>
+   <div class="g3">${cl("accent","ពណ៌គោល")}${cl("ink","ពណ៌អក្សរ")}${cl("bg","ពណ៌ផ្ទៃ")}</div>
+   <label class="fld"><span>ស៊ុម</span><select data-ce="border">${[["double","ស៊ុមពីរជាន់"],["single","ស៊ុមមួយជាន់"],["none","គ្មានស៊ុម"]].map(([k,l])=>`<option value="${k}" ${T.border==k?"selected":""}>${l}</option>`).join("")}</select></label></div>
+  <div class="box"><h4>Logo និងរូបផ្ទៃខាងក្រោយ</h4>${im("logo","ce_logo","Logo (ទុកទទេ ប្រើ Logo ម៉ាកពីការកំណត់)",600)}${im("bgImg","ce_bg","រូបផ្ទៃខាងក្រោយ (ផ្ដេក ល្អបំផុត 2000×1414)",1600,"រូបនឹងលាតពេញវិញ្ញាបនបត្រ ហើយអក្សរនៅពីលើ។ ប្រើរូបពណ៌ស្រាល ដើម្បីងាយអាន។ បើរូបមានស៊ុមស្រាប់ សូមជ្រើស \"គ្មានស៊ុម\"។")}</div>
+  <div class="box"><h4>អត្ថបទ</h4>${tx("title","ចំណងជើង","វិញ្ញាបនបត្របញ្ចប់វគ្គសិក្សា",60)}${tx("sub","ចំណងជើងរង","CERTIFICATE OF COMPLETION",60)}${tx("l1","ឃ្លាមុនឈ្មោះសិស្ស","",90)}${tx("l2","ឃ្លាមុនឈ្មោះវគ្គ","",90)}<div class="g2">${tx("dateL","ពាក្យមុនកាលបរិច្ឆេទ","",30)}${tx("teachL","ពាក្យមុនឈ្មោះគ្រូ","",30)}</div>
+   ${ck("showDate","បង្ហាញកាលបរិច្ឆេទបញ្ចប់")}${ck("showTeacher","បង្ហាញឈ្មោះគ្រូ")}${ck("showId","បង្ហាញលេខវិញ្ញាបនបត្រ")}${ck("seal","បង្ហាញត្រា")}
+   <p class="meta" style="margin:8px 0 0">ឈ្មោះសិស្ស ឈ្មោះវគ្គ គ្រូ និងកាលបរិច្ឆេទ បំពេញដោយស្វ័យប្រវត្តិសម្រាប់សិស្សម្នាក់ៗ។</p></div>
+  <div class="box"><h4>ហត្ថលេខា</h4><div class="g2">${tx("sigName","ឈ្មោះអ្នកចុះហត្ថលេខា ១","",40)}${tx("sigTitle","តួនាទី ១","នាយក",40)}</div>${im("sigImg","ce_sig","រូបហត្ថលេខា ១ (PNG ផ្ទៃថ្លា ល្អបំផុត)",500)}
+   <div class="g2" style="margin-top:10px">${tx("sig2Name","ឈ្មោះអ្នកចុះហត្ថលេខា ២ (ស្រេចចិត្ត)","",40)}${tx("sig2Title","តួនាទី ២","",40)}</div>${im("sig2Img","ce_sig2","រូបហត្ថលេខា ២",500)}</div>
+  </div><div class="ceprev"><div class="cesticky"><p class="meta" style="margin:0 0 8px">មើលជាមុន (ទិន្នន័យគំរូ)</p><div id="cepv"></div><div class="stack" style="margin-top:14px"><button class="btn" data-act="cesave">រក្សាទុក</button><button type="button" class="btn alt" data-act="cereset">ត្រឡប់លំនាំដើម</button></div>${A.ced&&JSON.stringify(A.ced)!=JSON.stringify(Object.assign({},CERT0,A.cert))?`<p class="meta" style="color:#b45309;margin:8px 0 0">មានការកែប្រែមិនទាន់រក្សាទុក</p>`:""}<p class="meta" style="margin:8px 0 0">សិស្សឃើញវិញ្ញាបនបត្រនេះនៅពេលបញ្ចប់វគ្គ ហើយអាចទាញយកជា PDF (A4) ឬរូបភាព។</p></div></div></div>`}
+async function saveCfg(part,val,msg){await db.collection("config").doc("public").set({[part]:val},{merge:true});A.cfg[part]=val;toast(msg||"បានរក្សាទុក")}
+
+async function save(){
+  const c=collect(),fe=$("#fe");
+  if(!c.km){fe.textContent="សូមបញ្ចូលចំណងជើងជាភាសាខ្មែរ";fe.hidden=false;return}
+  if(!c.free&&!Object.keys(c.prices).length){fe.textContent="សូមដាក់តម្លៃយ៉ាងហោចណាស់មួយ ឬធីក 'វគ្គឥតគិតថ្លៃ'";fe.hidden=false;return}
+  if(!c.lessons.length){fe.textContent="សូមបន្ថែមមេរៀនយ៉ាងហោចណាស់មួយ";fe.hidden=false;return}
+  A.busy=true;rerender();
+  const data=Object.assign({},c);delete data.id;data.lessons=c.lessons.map(l=>({km:l.km||"",en:l.en||"",min:+l.min||0,video:l.video||""}));data.updated=firebase.firestore.FieldValue.serverTimestamp();
+  try{if(c.id)await db.collection("courses").doc(c.id).set(data);else{const r=await db.collection("courses").add(data);c.id=r.id}
+    await loadCourses();A.edit=null;A.busy=false;render();scrollTo(0,0);toast("បានរក្សាទុក")}
+  catch(e){A.busy=false;rerender();const f2=$("#fe");f2.textContent=e.message;f2.hidden=false}
+}
+
+async function importSamples(){
+  A.busy=true;render();
+  try{const b=db.batch();
+    SAMPLE.C.forEach((c,i)=>{const T=SAMPLE.TEA[c.t];const pr={};if(!c.free)Object.keys(SAMPLE.PL).forEach(k=>pr[k]=Math.round(SAMPLE.PL[k]*(c.mul||1)));
+      b.set(db.collection("courses").doc(c.id),{km:c.km,en:c.en,cat:c.cat,tk:T[0],te:T[1],hours:c.h,free:!!c.free,prices:pr,featured:!!c.f,trending:!!c.tr,published:true,dk:"",de:"",rating:c.r,students:c.s,order:i+1,lessons:SAMPLE.LES.km.map((x,j)=>({km:x,en:SAMPLE.LES.en[j],min:SAMPLE.DUR[j],video:""})),updated:firebase.firestore.FieldValue.serverTimestamp()})});
+    await b.commit();await loadCourses();toast("បាននាំចូល "+SAMPLE.C.length+" វគ្គ")}
+  catch(e){toast(e.message)}
+  A.busy=false;render();
+}
+
+document.addEventListener("click",async ev=>{
+  const el=ev.target.closest("[data-act],[data-tab],[data-edit],[data-mv],[data-rm],[data-pv],[data-of],[data-stu]");if(!el)return;const d=el.dataset;
+  if(d.of){A.of=d.of;A.pg=0;return render()}
+  if(d.stu){A.stu=d.stu;render();return scrollTo(0,0)}
+  if(d.tab){A.tab=d.tab;A.pg=0;A.edit=A.stu=A.tedit=A.roster=A.pedit=null;A.nav=0;render();return scrollTo(0,0)}
+  if(d.edit){const c=A.courses.find(x=>x.id==d.edit);A.edit=JSON.parse(JSON.stringify(Object.assign(blank(),c,{id:c.id,updated:null})));if(!A.edit.lessons)A.edit.lessons=[];A.delArm=0;render();return scrollTo(0,0)}
+  if(d.mv){collect();const [i,dir]=d.mv.split(":").map(Number),L=A.edit.lessons,j=i+dir;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];return rerender()}
+  if(d.rm){collect();A.edit.lessons.splice(+d.rm,1);return rerender()}
+  if(d.pv){collect();const l=A.edit.lessons[+d.pv],box=$("#pv"+d.pv);box.innerHTML=`<div class="vid"><iframe src="https://iframe.mediadelivery.net/embed/${encodeURIComponent(A.bunny)}/${encodeURIComponent(l.video)}?autoplay=false" allow="encrypted-media;picture-in-picture" allowfullscreen></iframe></div>`;return}
+  const a=d.act;
+  if(a=="pg"){A.pg=+d.id||0;render();return scrollTo(0,0)}
+  if(a=="csv")return exportCsv(d.id);
+  if(a=="bktest"){const B=A.cfg.bakong||{};if(!B.acc||!B.name)return toast("សូមរក្សាទុក Account ID និងឈ្មោះជាមុនសិន");const khr=B.cur=="KHR",str=makeKHQR({acc:B.acc,name:B.name,city:B.city,cur:B.cur,amount:khr?100:0.01,bill:"TEST",store:B.store,type:B.type,mid:B.mid,bank:B.bank});
+    const lb=document.createElement("div");lb.className="lb";lb.innerHTML=`<div class="lbc" style="max-width:380px"><div class="lbh"><b>QR សាកល្បង · ${khr?"100 ៛":"$0.01"}</b><button class="lbx" aria-label="close">✕</button></div><div class="lbb"><div data-khqr="${esc(str)}" style="width:240px;margin:0 auto;aspect-ratio:1"></div><p class="meta" style="margin:10px 0 0">ស្កេនជាមួយ App ធនាគារ ហើយពិនិត្យថាឈ្មោះ និងចំនួនត្រឹមត្រូវ។ ការស្កេននេះនឹងបង់ពិតប្រាកដ ${khr?"100 ៛":"$0.01"} ទៅគណនីរបស់អ្នក។</p><p class="mono" style="font-size:11px;word-break:break-all;text-align:left;margin:8px 0 0">${esc(str)}</p></div></div>`;document.body.append(lb);lb.onclick=e=>{if(e.target==lb||e.target.closest(".lbx"))lb.remove()};drawKHQR();return}
+  if(a=="celay"){$("#ce_layout").value=d.id;document.querySelectorAll(".celay").forEach(b=>b.classList.toggle("on",b.dataset.id==d.id));return certPrev()}
+  if(a=="cepre"){const x=CEPRE[+d.id];["accent","ink","bg"].forEach((k,i)=>{const el=document.querySelector(`[data-ce=${k}]`);if(el)el.value=x[i].toLowerCase()});return certPrev()}
+  if(a=="cedelimg"){const h=$("#"+d.id),im=$("#"+d.id+"_img");if(h)h.value="";if(im){im.hidden=true;im.removeAttribute("src")}return certPrev()}
+  if(a=="cereset"){if(!confirm("ត្រឡប់ទៅលំនាំដើម? (ត្រូវចុច រក្សាទុក ដើម្បីប្រើ)"))return;A.ced=Object.assign({},CERT0);return rerender()}
+  if(a=="cesave"){const T=ceCollect();if(JSON.stringify(T).length>950000)return toast("រូបភាពធំពេក សូមប្រើរូបតូចជាងនេះ");try{await db.collection("config").doc("cert").set(T);A.cert=T;A.ced=null;toast("បានរក្សាទុកវិញ្ញាបនបត្រ");rerender()}catch(er){toast(er.message)}return}
+  if(a=="vcopy")return vcopy(d.id);
+  if(a=="vpick")return vpick(d.id);
+  if(a=="vupclr"){A.vup=[];return vupPaint()}
+  if(a=="vref"){A.vk=null;return rerender()}
+  if(a=="gosetbunny"){document.querySelectorAll(".lb").forEach(x=>x.remove());A.tab="settings";A.edit=null;A.pg=0;A.open="video";await bkey();render();const el=$("#bk_vkey")||$("#bl");if(el){el.scrollIntoView({block:"center"})}return}
+  if(a=="savevkey"){const k=$("#bk_vkey").value.trim(),c=$("#bk_cdn").value.trim().replace(/^https?:\/\//,"").replace(/\/.*$/,"");if(c&&!/^[a-z0-9.-]+$/i.test(c))return toast("CDN Hostname មិនត្រឹមត្រូវ");const o={cdn:c,updated:FV.serverTimestamp()};if(k){if(!/^[A-Za-z0-9-]{20,80}$/.test(k))return toast("API Key មិនត្រឹមត្រូវ");o.key=k}else if(!(A.bk&&A.bk.key))return toast("សូមដាក់ API Key");
+    try{await db.collection("adminonly").doc("bunny").set(o,{merge:true});A.bk=Object.assign({},A.bk||{},o);A.vk=null;toast("បានរក្សាទុក");rerender()}catch(e){toast(e.message)}return}
+  if(a=="delvkey"){if(!confirm("លុប API Key? (បញ្ជីវីដេអូនឹងលែងបង្ហាញ)"))return;try{await db.collection("adminonly").doc("bunny").set({key:FV.delete()},{merge:true});A.bk=Object.assign({},A.bk);delete A.bk.key;A.vk=null;toast("បានលុប Key");rerender()}catch(e){toast(e.message)}return}
+  if(a=="rvs"){A.rvs=+d.id||0;A.pg=0;return rerender()}
+  if(a=="slip")return showSlip(d.id);
+  if(a=="pnew"){A.pedit={published:true,cat:"tech"};A.pdelArm=0;render();return scrollTo(0,0)}
+  if(a=="pedit"){A.pedit=JSON.parse(JSON.stringify((A.posts||[]).find(x=>x.id==d.id)||{}));A.pdelArm=0;render();return scrollTo(0,0)}
+  if(a=="pdel"){if(!A.pdelArm){A.pdelArm=1;return rerender()}try{await db.collection("posts").doc(A.pedit.id).delete();await loadPosts();A.pedit=null;A.open="news";render();toast("បានលុប")}catch(e){toast(e.message)}return}
+  if(a=="revdel"){if(!confirm("លុបការវាយតម្លៃនេះ?"))return;try{await db.collection("reviews").doc(d.id).delete();await loadReviews();toast("បានលុប");return rerender()}catch(e){return toast(e.message)}}
+  if(a=="rp"){A.rp=d.id;return rerender()}
+  if(a=="rprint")return window.print();
+  if(a=="rcsv")return reportCsv();
+  if(a=="dup"){collect();const cp=JSON.parse(JSON.stringify(A.edit));cp.id=null;cp.km=(cp.km||"")+" (ចម្លង)";cp.en=cp.en?cp.en+" (copy)":"";cp.published=false;cp.order=A.courses.length+1;A.edit=cp;A.delArm=0;render();scrollTo(0,0);return toast("ច្បាប់ចម្លង: កែ ហើយចុច រក្សាទុក")}
+  if(a=="pubtoggle"){const c=A.edit;try{await db.collection("courses").doc(c.id).set({published:!c.published},{merge:true});c.published=!c.published;await loadCourses();toast(c.published?"បានផ្សាយ":"បានលាក់");return rerender()}catch(e){return toast(e.message)}}
+  if(a=="nav"){A.nav=!A.nav;return rerender()}
+  if(a=="gotab"){A.tab=d.id;A.edit=A.stu=A.tedit=A.roster=A.pedit=null;A.nav=0;if(d.id=="orders")A.of="pending";render();return scrollTo(0,0)}
+  if(a=="tnew"){A.tedit={published:true,order:(A.teachers||[]).length+1};A.tdelArm=0;render();return scrollTo(0,0)}
+  if(a=="tedit"){A.tedit=JSON.parse(JSON.stringify((A.teachers||[]).find(x=>x.id==d.id)||{}));A.tdelArm=0;render();return scrollTo(0,0)}
+  if(a=="cimgdel"){$("#f_img").value="";$("#f_img_img").hidden=true;$("#f_img_ph").hidden=false;return toast("ចុច រក្សាទុក ដើម្បីដករូប")}
+  if(a=="catadd"){catCollect();A.catEdit.push({id:"k"+Date.now().toString(36),km:"",en:"",c1:"#2563eb",c2:"#06b6d4",icon:"book"});return rerender()}
+  if(a=="catdel"){catCollect();const x=A.catEdit[+d.id];if(!x)return;const n=A.courses.filter(c=>c.cat==x.id).length;if(n)return toast(`មានវគ្គ ${n} ប្រើប្រភេទនេះ។ សូមប្តូរវគ្គទាំងនោះទៅប្រភេទផ្សេងជាមុនសិន`);if(A.catEdit.length<=1)return toast("ត្រូវមានប្រភេទយ៉ាងហោចណាស់ ១");A.catEdit.splice(+d.id,1);return rerender()}
+  if(a=="catmv"){catCollect();const [i,dir]=d.id.split(":").map(Number),j=i+dir,L=A.catEdit;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];return rerender()}
+  if(a=="catreset"){A.catEdit=null;return rerender()}
+  if(a=="tphotodel"){$("#t_photo").value="";$("#t_photo_img").hidden=true;return}
+  if(a=="tdel"){if(!A.tdelArm){A.tdelArm=1;return rerender()}try{await db.collection("teachers").doc(A.tedit.id).delete();await loadTeachers();A.tedit=null;render();toast("បានលុប")}catch(e){toast(e.message)}return}
+  if(a=="back"&&A.stu&&A.roster){A.stu=null;render();return scrollTo(0,0)}
+  if(a=="roster"){A.edit=null;A.roster=d.id;A.rf="ip";render();return scrollTo(0,0)}
+  if(a=="rf"){A.rf=d.id;return rerender()}
+  if(a=="back"){A.edit=null;A.stu=null;A.tedit=null;A.roster=null;A.pedit=null;render();return scrollTo(0,0)}
+  if(a=="logout")return auth.signOut();
+  if(a=="reload")return location.reload();
+  if(a=="copyuid"){try{await navigator.clipboard.writeText(A.user.uid);toast("បានចម្លង UID")}catch(e){toast("សូមចម្លងដោយដៃ")}return}
+  if(a=="new"){A.edit=blank();A.delArm=0;render();return scrollTo(0,0)}
+  if(a=="addles"){collect();A.edit.lessons.push({km:"",en:"",min:10,video:""});return rerender()}
+  if(a=="import")return importSamples();
+  if(a=="del"){if(!A.delArm){collect();A.delArm=1;rerender();setTimeout(()=>{if(A.delArm){A.delArm=0;if(A.edit){collect();rerender()}}},4000);return}
+    try{await db.collection("courses").doc(A.edit.id).delete();await loadCourses();A.edit=null;A.delArm=0;render();toast("បានលុបវគ្គ")}catch(e){toast(e.message)}return}
+  const v=id=>{const e=$("#"+id);return e?e.value.trim():""},ck=id=>{const e=$("#"+id);return !!(e&&e.checked)};
+  try{
+  if(a=="savecfg"){const k=d.id;
+    if(k=="home"){const o={};HSEC.forEach(([x])=>o[x]=ck("hs_"+x));await saveCfg("home",o);return rerender()}
+    if(k=="bakong"){const acc=v("bk_acc"),name=v("bk_name"),on=ck("bk_on");if(on&&!/^[^@\s]+@[a-z0-9_]+$/i.test(acc))return toast("Bakong Account ID មិនត្រឹមត្រូវ (ឧ. yourname@aba)");if(on&&!/^[\x20-\x7e]{1,25}$/.test(name))return toast("ឈ្មោះត្រូវជាអក្សរឡាតាំង មិនលើស ២៥");
+      const old=A.cfg.bakong||{};await saveCfg("bakong",{on,type:v("bk_type"),acc,name,city:v("bk_city")||"Phnom Penh",cur:v("bk_cur"),rate:+v("bk_rate")||4100,mid:v("bk_mid"),bank:v("bk_bank"),store:v("bk_store"),hasToken:!!old.hasToken});return rerender()}
+    if(k=="bktoken"){const tk=v("bk_token");if(!tk)return toast("សូមដាក់ Token");await db.collection("private").doc("bakong").set({token:tk,updated:FV.serverTimestamp()},{merge:true});await saveCfg("bakong",Object.assign({},A.cfg.bakong||{},{hasToken:true}),"បានរក្សាទុក Token (មិនបង្ហាញម្តងទៀតទេ)");return rerender()}
+    if(k=="cats"){catCollect();const L=A.catEdit.map(x=>({id:x.id,km:x.km,en:x.en||x.km,c1:x.c1,c2:x.c2,icon:x.icon}));if(L.some(x=>!x.km))return toast("សូមដាក់ឈ្មោះប្រភេទជាភាសាខ្មែរ");await saveCfg("cats",L);applyCats();A.catEdit=null;return rerender()}
+    if(k=="contact")return await saveCfg("contact",{phone:v("c_phone"),telegram:v("c_telegram"),facebook:v("c_facebook"),email:v("c_email"),hours:v("c_hours"),address:v("c_address")});
+    if(k=="brand"){const nm=v("b_name")||"Master Digital";await saveCfg("brand",{name:nm,mark:v("b_mark"),logo:v("b_logo"),logoDark:v("b_logoDark"),pri:v("b_pri"),sec:v("b_sec"),acc:v("b_acc")});applyBrand();return rerender()}
+    if(k=="pay"){await saveCfg("pay",{bank:v("p_bank"),accName:v("p_accName"),accNo:v("p_accNo"),khqr:v("p_khqr"),note:v("p_note")});return rerender()}
+    if(k=="notice")return await saveCfg("notice",{on:ck("n_on"),km:v("n_km"),en:v("n_en"),at:Date.now()});
+    if(k=="maintenance")return await saveCfg("maintenance",{on:ck("m_on"),msg:v("m_msg")});
+    if(k=="theme")return await saveCfg("theme",v("t_def"));
+    if(k=="telegram"){const tok=v("tg_token"),chat=v("tg_chat");if(!chat)return toast("សូមដាក់ Chat ID");const data={chatId:chat,events:{signup:ck("tg_signup"),order:ck("tg_order"),approved:ck("tg_approved")},updated:FV.serverTimestamp()};if(!tok)return toast("សូមដាក់ Bot token");if(!/^\d+:[\w-]{20,}$/.test(tok))return toast("Bot token មិនត្រឹមត្រូវ (ទម្រង់ 123456:ABC...)");await saveCfg("telegram",{token:tok,chatId:chat,events:data.events},"បានរក្សាទុក");return rerender()}
+  }
+  if(a=="banadd"){A.cfg.banners=readBanners();A.cfg.banners.push({km:"",skm:"",en:"",sen:"",c1:"#2563eb",c2:"#06b6d4",go:"explore"});return rerender()}
+  if(a=="bandel"){A.cfg.banners=readBanners();A.cfg.banners.splice(+d.id,1);return rerender()}
+  if(a=="savebanners"){await saveCfg("banners",readBanners().filter(b=>b.km||b.en));return rerender()}
+  if(a=="over"){const o=A.orders.find(x=>x.id==d.id);if(!o)return;const due=+o.amount||0;
+    const r=prompt(`ចំនួនប្រាក់ដែលបានទទួលសរុប ($) — តម្លៃវគ្គ ${money(due)}`,"");if(r===null)return;const x=Math.round(parseFloat(String(r).replace(/[^\d.]/g,""))*100)/100;
+    if(!(x>due))return toast("សូមបញ្ចូលចំនួនធំជាង "+money(due));const over=Math.round((x-due)*100)/100;
+    try{const b=db.batch();b.update(db.collection("orders").doc(o.id),{status:"approved",paid:x,over,refunded:false,decidedAt:FV.serverTimestamp(),decidedBy:A.user.uid});
+      b.set(db.collection("users").doc(o.uid),{paid:{[o.courseId]:{plan:o.plan,at:Date.now(),exp:expFor(o.plan),order:o.id}}},{merge:true});await b.commit();await Promise.all([loadOrders(),loadUsers()]);toast("បានអនុម័ត · ត្រូវសងសិស្សវិញ "+money(over));return rerender()}catch(e){return toast(e.message)}}
+  if(a=="refunded"){const o=A.orders.find(x=>x.id==d.id);if(!o||!confirm(`បានសង ${money(o.over)} ទៅ ${o.name||"សិស្ស"} រួចហើយមែនទេ?`))return;try{await db.collection("orders").doc(o.id).update({refunded:true,refundedAt:FV.serverTimestamp()});await loadOrders();toast("បានកត់ត្រា");return rerender()}catch(e){return toast(e.message)}}
+  if(a=="partial"){const o=A.orders.find(x=>x.id==d.id);if(!o)return;const due=+o.amount||0;
+    const r=prompt(`ចំនួនប្រាក់ដែលបានទទួលសរុប ($) ក្នុងចំណោម ${money(due)}`,o.paid||"");if(r===null)return;const x=Math.round(parseFloat(String(r).replace(/[^\d.]/g,""))*100)/100;
+    if(!(x>=0&&x<due))return toast("សូមបញ្ចូលចំនួនតិចជាង "+money(due));const nt=prompt("សារទៅសិស្ស (អាចទុកទទេ)","");if(nt===null)return;
+    try{await db.collection("orders").doc(o.id).update({status:"partial",paid:x,note:nt.trim().slice(0,300),decidedAt:FV.serverTimestamp(),decidedBy:A.user.uid});await loadOrders();toast("បានប្រាប់សិស្សឲ្យបង់បន្ថែម "+money(due-x));return rerender()}catch(e){return toast(e.message)}}
+  if(a=="approve"||a=="reject"){const o=A.orders.find(x=>x.id==d.id);if(!o)return;let nt="";if(a=="reject"){nt=prompt("មូលហេតុបដិសេធ (សិស្សនឹងឃើញ) អាចទុកទទេ","");if(nt===null)return}const b=db.batch();
+    b.update(db.collection("orders").doc(o.id),Object.assign({status:a=="approve"?"approved":"rejected",decidedAt:FV.serverTimestamp(),decidedBy:A.user.uid},a=="reject"?{note:nt.trim().slice(0,300)}:{paid:+o.amount||0}));
+    if(a=="approve")b.set(db.collection("users").doc(o.uid),{paid:{[o.courseId]:{plan:o.plan,at:Date.now(),exp:expFor(o.plan),order:o.id}}},{merge:true});
+    await b.commit();if(a=="approve")tgSend(`✅ បានអនុម័ត\nវគ្គ: ${cname(o.courseId)!=o.courseId?cname(o.courseId):o.course||""}\nសិស្ស: ${o.name||"-"} · ${o.phone||""}\nតម្លៃ: ${money(o.amount)}`,"approved").catch(()=>{});await Promise.all([loadOrders(),loadUsers()]);toast(a=="approve"?"បានអនុម័ត និងបើកវគ្គឱ្យសិស្ស":"បានបដិសេធ");return rerender()}
+  if(a=="block"){const u=uById(d.id);await db.collection("users").doc(d.id).set({blocked:!u.blocked},{merge:true});await loadUsers();toast(u.blocked?"បានបើកគណនីវិញ":"បានបិទគណនី");return rerender()}
+  if(a=="grant"){const cid=v("gc"),pl=v("gp");if(!cid)return;await db.collection("users").doc(A.stu).set({paid:{[cid]:{plan:pl,at:Date.now(),exp:expFor(pl),by:"admin"}}},{merge:true});await loadUsers();toast("បានផ្តល់សិទ្ធិ");return rerender()}
+  if(a=="revoke"){await db.collection("users").doc(A.stu).update({["paid."+d.id]:FV.delete(),["en."+d.id]:FV.delete()});await loadUsers();toast("បានដកសិទ្ធិ");return rerender()}
+  if(a=="addadmin"){const em=idToEmail(v("na"));const u=(A.users||[]).find(x=>x.email==em);if(!u)return toast("រកមិនឃើញគណនីនេះ។ សូមឱ្យគាត់បង្កើតគណនីក្នុង App សិន");await db.collection("admins").doc(u.id).set({note:u.name||"",by:A.user.uid,at:FV.serverTimestamp()});await loadAdmins();toast("បានបន្ថែម Admin");return rerender()}
+  if(a=="deladmin"){if(d.id==A.user.uid)return;await db.collection("admins").doc(d.id).delete();await loadAdmins();toast("បានដក Admin");return rerender()}
+  if(a=="brandimgdel"){const def={mark:"/mark.png",logo:"/logo.png",logoDark:"/logo-dark.png"}[d.id];$("#b_"+d.id).value="";$("#b_"+d.id+"_img").src=def;return toast("ចុច រក្សាទុក ដើម្បីប្រើរូបដើម")}
+  if(a=="brandreset"){if(!confirm("ត្រឡប់ឈ្មោះ Logo និងពណ៌ ទៅលំនាំដើម Master Digital?"))return;await saveCfg("brand",{});applyBrand();return rerender()}
+  if(a=="khqrdel"){$("#p_khqr").value="";$("#p_khqr_img").hidden=true;return toast("ចុច រក្សាទុក ដើម្បីដករូប")}
+  if(a=="tgtest"){const t=A.cfg.telegram||{};if(!t.token||!t.chatId)return toast("សូមរក្សាទុក Bot token និង Chat ID ជាមុនសិន");try{await tgSend("✅ សារសាកល្បងពី "+BNAME()+" Admin\nAlert Telegram ដំណើរការហើយ!");toast("បានផ្ញើ! ពិនិត្យ Telegram")}catch(e){toast("ផ្ញើមិនបាន: "+e.message)}return}
+  if(a=="atheme"){try{localStorage.setItem("md-admin-theme",d.id)}catch(e){}applyTheme();return rerender()}
+  }catch(e){return toast(e.message)}
+  if(a=="savebunny"){const v=$("#bl").value.trim();try{await db.collection("config").doc("public").set({bunnyLibraryId:v},{merge:true});A.bunny=v;toast("បានរក្សាទុក")}catch(e){toast(e.message)}return}
+});
+
+auth.onAuthStateChanged(async u=>{
+  A.user=u;A.admin=false;A.edit=null;A.tedit=null;A.users=null;A.stu=null;
+  if(u){$("#app").innerHTML=`${top("Master Digital Admin","កំពុងផ្ទុក...")}`;
+    try{const d=await db.collection("admins").doc(u.uid).get();A.admin=d.exists}catch(e){A.admin=false}
+    if(A.admin){try{await Promise.all([loadCourses(),loadCfg(),loadUsers(),loadOrders(),loadAdmins(),loadTeachers(),loadReviews(),loadPosts()])}catch(e){toast(e.message)}restoreHash()}}
+  render();
+});
+}
+</script>
+</body>
+</html>

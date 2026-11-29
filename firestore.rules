@@ -1,0 +1,107 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    // An admin is anyone with a document at /admins/{uid}.
+    function isAdmin() { return signedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)); }
+
+    // Each student reads and writes their own profile, progress and wishlist.
+    // Only admins can set "paid" (course access) and "blocked".
+    match /users/{uid} {
+      allow read: if (signedIn() && request.auth.uid == uid) || isAdmin();
+      allow create: if signedIn() && request.auth.uid == uid
+        && !request.resource.data.keys().hasAny(['paid', 'blocked']);
+      allow update: if signedIn() && request.auth.uid == uid
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny(['paid', 'blocked']);
+      allow write: if isAdmin();
+    }
+
+    // Payment requests: a student creates a pending order for themselves; admins approve or reject.
+    match /orders/{id} {
+      allow read: if (signedIn() && resource.data.uid == request.auth.uid) || isAdmin();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending'
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'phone', 'courseId', 'course', 'plan', 'amount', 'ref', 'status', 'created', 'hasSlip', 'method', 'khqr'])
+        && request.resource.data.get('khqr', '') is string && request.resource.data.get('khqr', '').size() <= 512;
+      // When an admin marks an order underpaid ("partial"), the student may send it back
+      // to "pending" after paying the rest (topups +1, optional new reference).
+      allow update: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid
+        && resource.data.status == 'partial' && request.resource.data.status == 'pending'
+        && request.resource.data.topups == resource.data.get('topups', 0) + 1
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'topups', 'topRef', 'khqr'])
+        && request.resource.data.get('topRef', '') is string && request.resource.data.get('topRef', '').size() <= 80);
+      allow delete: if isAdmin();
+    }
+
+    // Payment slips (screenshot, stored apart from orders so lists stay light).
+    // A student attaches one to their own order in the same batch that creates the order.
+    match /slips/{id} {
+      allow read: if (signedIn() && resource.data.uid == request.auth.uid) || isAdmin();
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && getAfter(/databases/$(database)/documents/orders/$(id.split('_')[0])).data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'img', 'created'])
+        && request.resource.data.img is string && request.resource.data.img.size() < 900000
+        && request.resource.data.img.matches('^data:image/.*');
+      allow update, delete: if isAdmin();
+    }
+
+    // Courses: everyone sees published courses; only admins see drafts and make changes.
+    match /courses/{courseId} {
+      allow read: if resource.data.published == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // Instructor profiles: everyone can read; only admins change them.
+    match /teachers/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Student reviews: one per student per course (id = courseId_uid); admins can remove.
+    match /reviews/{id} {
+      allow read: if true;
+      allow create, update: if signedIn() && id == request.resource.data.courseId + '_' + request.auth.uid
+        && request.resource.data.uid == request.auth.uid
+        && request.resource.data.stars is int && request.resource.data.stars >= 1 && request.resource.data.stars <= 5
+        && request.resource.data.text is string && request.resource.data.text.size() <= 500
+        && request.resource.data.keys().hasOnly(['courseId', 'uid', 'name', 'stars', 'text', 'updated']);
+      allow delete: if (signedIn() && resource.data.uid == request.auth.uid) || isAdmin();
+    }
+
+    // News posts: everyone reads published posts; admins write.
+    match /posts/{id} {
+      allow read: if resource.data.published == true || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    // Public settings: Bunny library ID, contact, payment info, banners, notice, maintenance.
+    match /config/{doc} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    // Bakong API token for automatic payment checks (read only by Cloud Functions).
+    // Covered by /private below.
+
+    // Secrets such as the Telegram bot token: admins can write, nobody can read from the app.
+    // Cloud Functions read it with admin access.
+    match /adminonly/{doc} {
+      allow read, write: if isAdmin();
+    }
+
+    match /private/{doc} {
+      allow read: if false;
+      allow write: if isAdmin();
+    }
+
+    // Admin list: a user may check their own status; admins manage the list.
+    match /admins/{uid} {
+      allow read: if (signedIn() && request.auth.uid == uid) || isAdmin();
+      allow write: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
