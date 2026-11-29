@@ -406,6 +406,11 @@ button.teach{width:100%;text-align:left;color:inherit}.teach .tav{object-fit:cov
 @media print{@page{size:A4 landscape;margin:0}html,body{background:#fff!important;margin:0!important;padding:0!important}body>*:not(#printc){display:none!important}#printc{display:block!important;width:297mm}#printc .cw{width:297mm;height:209mm;aspect-ratio:auto;box-shadow:none}}
 .cpg{max-width:920px;margin:0 auto}.cwx{border-radius:6px;overflow:hidden}.cwsk{background:var(--line);box-shadow:none;border-radius:6px}
 .cbtns{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:16px}.cbtns .btn:first-child{grid-column:1/-1}@media(min-width:700px){.cbtns{grid-template-columns:repeat(3,1fr)}.cbtns .btn:first-child{grid-column:auto}}.cbtns .btn{width:100%}.cbtns .btn[disabled]{opacity:.6}
+.xtabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--card);border-radius:16px;padding:5px;margin:0 0 12px}.xtabs button{height:44px;border-radius:12px;font-weight:600;color:var(--mute);display:flex;align-items:center;justify-content:center;gap:8px}.xtabs button.on{background:var(--bg);color:var(--pri);box-shadow:0 1px 4px rgba(15,23,42,.08)}.xtabs .i{width:18px;height:18px}
+.svph{width:100%;height:100%;display:grid;place-items:center;background:linear-gradient(135deg,var(--pri),var(--sky));color:#fff}.svph .i{width:36px;height:36px}
+.svhero{width:100%;aspect-ratio:16/9;object-fit:cover;border-radius:18px;display:block;margin-bottom:14px}.svpage h1{font-size:22px;margin:0;line-height:1.4}.svpr{font-size:22px;margin-top:6px}
+.svinc{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}.svinc li{display:flex;gap:10px;align-items:flex-start}.svinc .i{width:20px;height:20px;color:var(--mint);flex:none;margin-top:2px}
+.svp{white-space:normal}.svbtns{display:grid;gap:10px;margin:22px 0 8px}.svbtns .btn{width:100%;text-decoration:none}
 </style>
 
 </head>
@@ -428,7 +433,7 @@ const firebaseConfig={apiKey:"AIzaSyA6C_KWh-LtJjZBWP5ub6RLw5F3IGlTHpU",authDomai
 {
 const $=s=>document.querySelector(s);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const P={grid:"M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",edit:"M4 20h4L19 9l-4-4L4 16zM14 6l4 4",clock:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2",fire:"M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-6 1 1 2 2 3 2 0-2-1-4 0-6z",phone:"M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2",send:"M22 2 11 13M22 2l-7 20-4-9-9-4z",mail:"M3 5h18v14H3zM3 6l9 7 9-7",x:"M6 6l12 12M18 6 6 18",dl:"M12 4v11M7 10l5 5 5-5M5 20h14",home:"M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",search:"M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4",book:"M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2zM4 20a2 2 0 0 0 2 2h13v-4",news:"M4 4h13v16H6a2 2 0 0 1-2-2zM17 8h3v10a2 2 0 0 1-2 2M8 8h5M8 12h5M8 16h3",user:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",play:"M8 5v14l11-7z",pause:"M7 5h3v14H7zM14 5h3v14h-3z",star:"M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z",clock:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2",heart:"M12 20s-7-4.5-9-9a4.5 4.5 0 0 1 9-3 4.5 4.5 0 0 1 9 3c-2 4.5-9 9-9 9z",check:"M5 12.5l4.5 4.5L19 7",lock:"M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3",globe:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18",back:"M15 5l-7 7 7 7",chev:"M9 5l7 7-7 7",award:"M12 3a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM8.5 14 7 21l5-3 5 3-1.5-7",bell:"M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4",users:"M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M18 14a6 6 0 0 1 4 7",share:"M12 3v12M7 8l5-5 5 5M5 14v6h14v-6",help:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01",out:"M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10",qr:"M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2",card:"M3 6h18v12H3zM3 10h18M7 15h3",teach:"M3 5h18v11H3zM8 20h8M12 16v4",moon:"M20 14a8 8 0 1 1-10-10 7 7 0 0 0 10 10z",
+const P={grid:"M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z",edit:"M4 20h4L19 9l-4-4L4 16zM14 6l4 4",clock:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2",fire:"M12 3c1 4 5 5 5 10a5 5 0 0 1-10 0c0-3 2-4 2-6 1 1 2 2 3 2 0-2-1-4 0-6z",phone:"M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2",send:"M22 2 11 13M22 2l-7 20-4-9-9-4z",mail:"M3 5h18v14H3zM3 6l9 7 9-7",x:"M6 6l12 12M18 6 6 18",dl:"M12 4v11M7 10l5 5 5-5M5 20h14",home:"M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z",search:"M11 4a7 7 0 1 0 0 14 7 7 0 0 0 0-14zM20 20l-4-4",book:"M4 5a2 2 0 0 1 2-2h13v15H6a2 2 0 0 0-2 2zM4 20a2 2 0 0 0 2 2h13v-4",news:"M4 4h13v16H6a2 2 0 0 1-2-2zM17 8h3v10a2 2 0 0 1-2 2M8 8h5M8 12h5M8 16h3",user:"M12 12a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM4 21a8 8 0 0 1 16 0",play:"M8 5v14l11-7z",pause:"M7 5h3v14H7zM14 5h3v14h-3z",star:"M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z",clock:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM12 7v5l3 2",heart:"M12 20s-7-4.5-9-9a4.5 4.5 0 0 1 9-3 4.5 4.5 0 0 1 9 3c-2 4.5-9 9-9 9z",bag:"M5 8h14l-1 12H6zM9 8V6a3 3 0 0 1 6 0v2",check:"M5 12.5l4.5 4.5L19 7",lock:"M6 11h12v10H6zM8 11V8a4 4 0 0 1 8 0v3",globe:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM3 12h18M12 3c3 3.5 3 14.5 0 18M12 3c-3 3.5-3 14.5 0 18",back:"M15 5l-7 7 7 7",chev:"M9 5l7 7-7 7",award:"M12 3a6 6 0 1 0 0 12 6 6 0 0 0 0-12zM8.5 14 7 21l5-3 5 3-1.5-7",bell:"M6 16V11a6 6 0 0 1 12 0v5l2 2H4zM10 21h4",users:"M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M18 14a6 6 0 0 1 4 7",share:"M12 3v12M7 8l5-5 5 5M5 14v6h14v-6",help:"M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zM9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6M12 17h.01",out:"M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10",qr:"M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2",card:"M3 6h18v12H3zM3 10h18M7 15h3",teach:"M3 5h18v11H3zM8 20h8M12 16v4",moon:"M20 14a8 8 0 1 1-10-10 7 7 0 0 0 10 10z",
 lang:"M4 5h16v11H9l-5 4zM8 9h8M8 12h5",biz:"M4 20V11M10 20V5M16 20v-6M2 20h20",tech:"M8 7l-5 5 5 5M16 7l5 5-5 5M14 4l-4 16",design:"M4 20l4-1 11-11-3-3L5 16zM14 6l3 3",exam:"M2 9l10-5 10 5-10 5zM6 11v5c3 2 9 2 12 0v-5",logi:"M2 6h12v10H2zM14 10h4l3 3v3h-7M6 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4zM17 19a2 2 0 1 0 0-4 2 2 0 0 0 0 4z",kids:"M12 3c3.5 0 6 2.7 6 6s-3 6-6 6-6-2.7-6-6 2.5-6 6-6zM12 15l-1 3h2zM12 18c0 2-2 2-2 3",health:"M3 12h4l2-5 4 10 2-5h6"};
 const ic=(n,c='')=>`<svg class="i ${c}" viewBox="0 0 24 24"><path d="${P[n]}"/></svg>`;
 
@@ -459,7 +464,7 @@ const POSTS=[{id:"p1",cat:"design",km:"គន្លឹះ ៥ យ៉ាង ដ�
 const BODY={km:["ការរៀនតាមអនឡាញផ្តល់ភាពបត់បែន ប៉ុន្តែទាមទារវិន័យ។ ចាប់ផ្តើមដោយកំណត់ម៉ោងរៀនទៀងទាត់ ៣០ នាទីក្នុងមួយថ្ងៃ ហើយរក្សាវាឱ្យជាប់។","ធ្វើកំណត់ត្រាខ្លីៗ បន្ទាប់ពីមេរៀននីមួយៗ ហើយសាកល្បងអនុវត្តភ្លាមៗ។ ការធ្វើកិច្ចការជាក់ស្តែងជួយឱ្យចងចាំបានយូរ។","ចុងក្រោយ ចូលរួមសួរសំណួរជាមួយគ្រូ និងមិត្តរួមថ្នាក់។ អត្ថបទនេះជាគំរូសម្រាប់កំណែសាកល្បង។"],en:["Online learning is flexible but takes discipline. Start by setting a regular 30-minute study slot each day and keep to it.","Take short notes after every lesson and practise straight away. Hands-on tasks help you remember for longer.","Finally, ask questions and discuss with your instructor and classmates. This article is sample content for the demo."]};
 const REV=[["សុភ័ក្ត្រ","Sopheak",5,"មេរៀនច្បាស់ ងាយយល់ ហើយមានលំហាត់អនុវត្តច្រើន។","Clear, easy lessons with lots of practice."],["ដាវីត","Davit",5,"គ្រូពន្យល់ល្អណាស់ ខ្ញុំអាចយកទៅប្រើក្នុងការងារបានភ្លាម។","Great teacher, I used it at work right away."],["ស្រីលីន","Sreylin",4,"ល្អ ប៉ុន្តែចង់បានមេរៀនបន្ថែមទៀត។","Good, but I'd love more lessons."]];
 
-let S={lang:"km",theme:"auto",user:null,en:{},fav:[],act:{},pro:{}};let REAL=false,REVS=[],POSTS2=null,TCH=[],CFG={},PAID={},ORD=[],BLOCKED=false,ISADMIN=false;
+let S={lang:"km",theme:"auto",user:null,en:{},fav:[],act:{},pro:{}};let REAL=false,REVS=[],POSTS2=null,TCH=[],SVC=[],CFG={},PAID={},ORD=[],BLOCKED=false,ISADMIN=false;
 try{const x=JSON.parse(localStorage.getItem("saray")||"null");if(x)S=Object.assign(S,x)}catch(e){}
 S.paid=S.paid||{};
 const FB=!!(window.firebase&&firebaseConfig.apiKey);let auth=null,db=null;
@@ -503,6 +508,10 @@ function art(c,shape){
 }
 const favBtn=c=>`<span class="fav ${S.fav.includes(c.id)?"on":""}" data-fav="${c.id}" role="button" aria-label="fav">${ic("heart")}</span>`;
 const priceH=c=>c.free?`<div class="price"><b class="fr">${t("free")}</b></div>`:`<div class="price"><b>$${price(c,bestPlan(c))}</b>${c.prices?"":`<s>$${Math.round(price(c,"life")*1.6)}</s>`}</div>`;
+const svNm=x=>S.lang=="km"?(x.km||x.en):(x.en||x.km);
+const svCard=x=>`<button class="cc svc" data-go="service-${esc(x.id)}"><div class="th">${x.img?`<img class="cimg" src="${esc(x.img)}" alt="" loading="lazy">`:`<div class="svph">${ic("bag")}</div>`}</div><h3>${esc(svNm(x))}</h3>${x.price?`<div class="price svp"><b>${esc(x.price)}</b></div>`:`<div class="meta"><span>${S.lang=="km"?"តម្លៃតាមការព្រមព្រៀង":"Price on request"}</span></div>`}</button>`;
+const svTg=x=>{const v=x.tg||(CFG.contact||{}).telegram||"";return !v?"":/^https?:/.test(v)?v:"https://t.me/"+String(v).replace(/^@/,"").replace(/^t\.me\//,"")};
+const svPh=x=>String(x.phone||(CFG.contact||{}).phone||"").replace(/[^\d+]/g,"");
 const card=c=>`<button class="cc" data-go="course-${c.id}"><div class="th">${art(c)}${c.free?`<span class="tag free">${t("free")}</span>`:c.tr?`<span class="tag">🔥</span>`.replace("🔥",S.lang=="km"?"ពេញនិយម":"Hot"):""}${favBtn(c)}</div><h3>${esc(nm(c))}</h3><div class="meta"><span>${esc(tea(c))}</span></div><div class="meta"><span class="star">${ic("star")}${n(c.r)}</span><span>${n(k(c.s))} ${t("stu")}</span></div>${priceH(c)}</button>`;
 const row=(c,rk)=>`<button class="row" data-go="course-${c.id}">${rk?`<span class="rk">${n(rk)}</span>`:""}<div class="th">${art(c,"r")}</div><div style="flex:1"><h3>${esc(nm(c))}</h3><div class="meta"><span class="star">${ic("star")}${n(c.r)}</span><span>${ic("clock")} ${n(c.h)} ${t("hrs")}</span></div>${priceH(c)}</div></button>`;
 
@@ -527,14 +536,19 @@ home(){
   ${hs("cont")&&last?`<div class="sec"><div class="sh"><h2>${t("cont")}</h2><button data-go="learn">${t("all")}</button></div><button class="cont" data-go="play-${last.id}"><div class="th">${art(last,"c")}</div><div style="flex:1"><b>${esc(nm(last))}</b><small>${n(S.en[last.id].done.length)}/${n(lesOf(last).length)} ${t("les")} · ${n(prog(last))}%</small><div class="bar"><i style="width:${prog(last)}%"></i></div></div><span class="pl">${ic("play")}</span></button></div>`:""}
   ${hs("feat")&&FT.length?`<div class="sec"><div class="sh"><h2>${t("feat")}</h2><button data-go="explore">${t("all")}</button></div><div class="hs">${FT.map(card).join("")}</div></div>`:""}
   ${hs("trend")&&TR.length?`<div class="sec"><div class="sh"><h2>${t("trend")}</h2><button data-go="explore">${t("all")}</button></div><div class="grid2">${TR.map(card).join("")}</div></div>`:""}
+  ${hs("svc")&&SVC.length?`<div class="sec"><div class="sh"><h2>${S.lang=="km"?"សេវាកម្ម":"Services"}</h2><button data-xm="svc">${t("all")}</button></div><div class="hs">${SVC.map(svCard).join("")}</div></div>`:""}
   ${hs("why")?`<div class="sec"><div class="sh"><h2>${t("why")}</h2></div><div class="stats"><div class="st"><b>${n("18,700")}+</b><span>${t("sStu")}</span></div><div class="st"><b>${n(120)}+</b><span>${t("sCourses")}</span></div><div class="st"><b>${n(80)}+</b><span>${t("sTeach")}</span></div><div class="st"><b>${n("6,400")}+</b><span>${t("sCert")}</span></div></div></div>`:""}
   ${hs("news")&&(POSTS2||POSTS).length?`<div class="sec"><div class="sh"><h2>${t("news")}</h2><button data-go="news">${t("all")}</button></div><div class="rows">${(POSTS2||POSTS).slice(0,2).map(post).join("")}</div></div>`:""}
   ${REAL?"":`<p class="note">${t("sample")}</p>`}</div>`;
 },
 explore(arg){
-  const q=(V._q||"").toLowerCase(),cf=arg||V._cat||"",pf=V._pf||"any";
+  const q=(V._q||"").toLowerCase(),cf=arg||V._cat||"",pf=V._pf||"any",L=S.lang=="km",xm=!arg&&SVC.length&&V._xm=="svc"?"svc":"crs";
+  const xtabs=!arg&&SVC.length?`<div class="xtabs"><button class="${xm=="crs"?"on":""}" data-xm="crs">${ic("book")} ${L?"វគ្គសិក្សា":"Courses"}</button><button class="${xm=="svc"?"on":""}" data-xm="svc">${ic("bag")} ${L?"សេវាកម្ម":"Services"}</button></div>`:"";
+  if(xm=="svc"){const sl=SVC.filter(x=>!q||((x.km||"")+" "+(x.en||"")+" "+(x.dk||"")).toLowerCase().includes(q));
+    return `${topBar(t("explore"),0)}<div class="pad">${xtabs}<label class="search">${ic("search")}<input id="q" type="search" placeholder="${L?"ស្វែងរកសេវាកម្ម...":"Search services..."}" value="${esc(V._q||"")}"></label>
+    <div style="margin:16px 0 12px"><b style="font-size:15px">${n(sl.length)} ${L?"សេវាកម្ម":"services"}</b></div>${sl.length?`<div class="grid2">${sl.map(svCard).join("")}</div>`:`<div class="empty">${emptyArt()}<p>${t("none")}</p></div>`}</div>`}
   const list=C.filter(c=>(!cf||c.cat==cf)&&(pf=="any"||(pf=="free"?c.free:!c.free))&&(!q||(c.km+c.en+(c.tk!=null?c.tk+" "+(c.te||""):TEA[c.t].join(" "))).toLowerCase().includes(q)));
-  return `${topBar(t("explore"),!!arg)}<div class="pad"><label class="search">${ic("search")}<input id="q" type="search" placeholder="${t("ph")}" value="${esc(V._q||"")}"></label>
+  return `${topBar(t("explore"),!!arg)}<div class="pad">${xtabs}<label class="search">${ic("search")}<input id="q" type="search" placeholder="${t("ph")}" value="${esc(V._q||"")}"></label>
   <div class="chips" style="margin-top:14px"><button class="chip ${cf?"":"on"}" data-cat="">${t("any")}</button>${CATS.map(x=>`<button class="chip ${cf==x.id?"on":""}" data-cat="${x.id}">${esc(nm(x))}</button>`).join("")}</div>
   <div style="display:flex;justify-content:space-between;align-items:center;margin:16px 0 12px;gap:12px"><b style="font-size:15px">${n(list.length)} ${t("sCourses")}</b><div class="seg">${["any","free","paid"].map(p=>`<button class="${pf==p?"on":""}" data-pf="${p}">${t(p)}</button>`).join("")}</div></div>
   ${list.length?`<div class="grid2">${list.map(card).join("")}</div>`:`<div class="empty">${emptyArt()}<p>${t("none")}</p></div>`}</div>`;
@@ -578,6 +592,14 @@ portal(){
   ${sec(t("certs"),fin.length?fin.map(c=>`<button class="li" data-go="cert-${c.id}">${ic("award")}<span>${esc(nm(c))}</span>${ic("chev")}</button>`).join(""):`<p class="meta">${L?"បញ្ចប់វគ្គមួយ ដើម្បីទទួលវិញ្ញាបនបត្រ":"Finish a course to earn a certificate"}</p>`)}
   ${sec(t("help"),contactHtml(0))}
   </div></div></div>`;
+},
+service(id){
+  const x=SVC.find(y=>y.id==id);if(!x)return SVC.length?V.explore():`${topBar("",1)}<div class="pad"><p class="meta">${S.lang=="km"?"កំពុងផ្ទុក...":"Loading..."}</p></div>`;const L=S.lang=="km";
+  const ds=L?(x.dk||x.de):(x.de||x.dk),inc=String(x.inc||"").split("\n").map(v=>v.trim()).filter(Boolean),tg=svTg(x),ph=svPh(x);
+  return `${topBar(L?"សេវាកម្ម":"Service",1)}<div class="pad narrow svpage">${x.img?`<img class="svhero" src="${esc(x.img)}" alt="">`:""}<h1>${esc(svNm(x))}</h1>${x.price?`<div class="price svp svpr"><b>${esc(x.price)}</b></div>`:""}
+  ${ds?`<p style="white-space:pre-line;margin:12px 0">${esc(ds)}</p>`:""}
+  ${inc.length?`<div class="sh" style="margin-top:16px"><h2>${L?"អ្វីដែលអ្នកទទួលបាន":"What you get"}</h2></div><ul class="svinc">${inc.map(v=>`<li>${ic("check")}<span>${esc(v)}</span></li>`).join("")}</ul>`:""}
+  <div class="svbtns">${tg?`<a class="btn" href="${esc(tg)}" target="_blank" rel="noopener">${ic("send")} ${L?"កុម្ម៉ង់តាម Telegram":"Order via Telegram"}</a>`:""}${ph?`<a class="btn alt" href="tel:${esc(ph)}">${ic("phone")} ${L?"ហៅទូរស័ព្ទ":"Call"}</a>`:""}${!tg&&!ph?`<p class="meta">${L?"សូមទាក់ទងយើងតាមទំព័រ គណនី › ជំនួយ":"Contact us from Account › Help"}</p>`:""}</div></div>`;
 },
 teacher(id){
   const x=TCH.find(y=>y.id==id);if(!x)return V.home();const L=S.lang=="km";
@@ -877,7 +899,7 @@ function loginSheet(next,mode){
 function qrArt(){let s=7,cells="";const r=()=>(s=s*16807%2147483647)/2147483647;for(let y=0;y<21;y++)for(let x=0;x<21;x++){const f=(x<7&&y<7)||(x>13&&y<7)||(x<7&&y>13);if(!f&&r()>.5)cells+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}const fp=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3"/>`;return `<svg class="qr" viewBox="0 0 21 21" shape-rendering="crispEdges" fill="#141417">${cells}${fp(0,0)}${fp(14,0)}${fp(0,14)}</svg><p class="note" style="margin-top:0">QR (demo)</p>`}
 
 document.addEventListener("click",ev=>{
-  const el=ev.target.closest("[data-fav],[data-go],[data-back],[data-cat],[data-pf],[data-lt],[data-ct],[data-plan],[data-buy],[data-les],[data-mark],[data-lang],[data-theme],[data-toast],[data-login],[data-logout],[data-reset],[data-chpw],[data-install],[data-insthide],[data-bell],[data-help],[data-orders],[data-editpro],[data-preview],[data-share],[data-teach],[data-rev],[data-certpdf],[data-certpng]");
+  const el=ev.target.closest("[data-fav],[data-go],[data-back],[data-cat],[data-pf],[data-lt],[data-ct],[data-plan],[data-buy],[data-les],[data-mark],[data-lang],[data-theme],[data-toast],[data-login],[data-logout],[data-reset],[data-chpw],[data-install],[data-insthide],[data-bell],[data-help],[data-orders],[data-editpro],[data-preview],[data-share],[data-teach],[data-rev],[data-certpdf],[data-certpng],[data-xm]");
   if(!el||el.closest("#sheet"))return;const d=el.dataset;
   if(d.fav){ev.stopPropagation();ev.preventDefault();const i=S.fav.indexOf(d.fav);if(i<0){S.fav.push(d.fav);toast(t("added"))}else{S.fav.splice(i,1);toast(t("removed"))}save();const y=scrollY;render();scrollTo(0,y);return}
   if(d.go!=null){if(d.go=="explore"&&el.classList.contains("search"))V._focus=1;if(d.go=="explore"){V._cat=""}V._ct="about";return go(d.go)}
@@ -899,6 +921,7 @@ document.addEventListener("click",ev=>{
   if(d.preview)return previewSheet(d.preview);
   if(d.rev)return revSheet(d.rev);
   if(d.share!=null)return shareCert(d.share);
+  if(d.xm!=null){V._xm=d.xm;V._q="";if(location.hash.slice(1)!="explore")return go("explore");return render()}
   if(d.certpdf!=null)return certPdf(d.certpdf);
   if(d.certpng!=null)return certPng(d.certpng,el);
   if(el.hasAttribute("data-teach"))return teachSheet();
@@ -912,7 +935,7 @@ document.addEventListener("click",ev=>{
 });
 const HST=[location.hash.slice(1)||"home"];
 addEventListener("hashchange",()=>{const h=location.hash.slice(1)||"home";if(HST[HST.length-1]!=h){if(HST.length>1&&HST[HST.length-2]==h)HST.pop();else{HST.push(h);if(HST.length>50)HST.shift()}}close();render()});
-function backOf(h){const [v,...r]=h.split("-"),id=r.join("-");return v=="play"?"course-"+id:v=="cert"?"certs":["certs","favs","portal"].includes(v)?"me":v=="post"?"news":["course","cat","teacher"].includes(v)?"explore":"home"}
+function backOf(h){const [v,...r]=h.split("-"),id=r.join("-");return v=="play"?"course-"+id:v=="cert"?"certs":["certs","favs","portal"].includes(v)?"me":v=="post"?"news":["course","cat","teacher","service"].includes(v)?"explore":"home"}
 function goBack(){const cur=location.hash.slice(1)||"home",v=cur.split("-")[0];let t=HST.length>1?HST[HST.length-2]:"";
   if(!t||t==cur||(v=="play"&&t.startsWith("play-")))t=backOf(cur);if(t==cur)t="home";
   HST.pop();if(HST[HST.length-1]!=t)HST.push(t);location.replace("#"+t);window.scrollTo(0,0)}
@@ -921,6 +944,7 @@ if(FB){db.collection("courses").where("published","==",true).get().then(q=>{
 }).catch(e=>console.warn(e));
 db.collection("posts").where("published","==",true).get().then(q=>{if(!q.empty){POSTS2=q.docs.map(d=>Object.assign({id:d.id,real:1},d.data())).sort((a,b)=>tsMs(b.created)-tsMs(a.created));render()}}).catch(e=>console.warn(e));
 db.collection("reviews").get().then(q=>{REVS=q.docs.map(d=>Object.assign({id:d.id},d.data()));applyRatings();render()}).catch(e=>console.warn(e));
+db.collection("services").get().then(q=>{SVC=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>x.published!==false).sort((a,b)=>(a.order||0)-(b.order||0));if(SVC.length)render()}).catch(e=>console.warn(e));
 db.collection("teachers").get().then(q=>{TCH=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>x.published!==false).sort((a,b)=>(a.order||0)-(b.order||0));if(TCH.length)render()}).catch(e=>console.warn(e));
 db.collection("config").doc("public").get().then(d=>{if(d.exists){CFG=d.data()||{};BUNNY=CFG.bunnyLibraryId||"";applyBrand();applyCats();render()}}).catch(e=>console.warn(e));
 auth.onAuthStateChanged(async u=>{

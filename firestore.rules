@@ -52,6 +52,10 @@ service cloud.firestore {
     }
 
     // Instructor profiles: everyone can read; only admins change them.
+    match /services/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
     match /teachers/{id} {
       allow read: if true;
       allow write: if isAdmin();
