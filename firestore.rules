@@ -21,8 +21,10 @@ service cloud.firestore {
       allow read: if (signedIn() && resource.data.uid == request.auth.uid) || isAdmin();
       allow create: if signedIn() && request.resource.data.uid == request.auth.uid
         && request.resource.data.status == 'pending'
-        && request.resource.data.keys().hasOnly(['uid', 'name', 'phone', 'courseId', 'course', 'plan', 'amount', 'ref', 'status', 'created', 'hasSlip', 'method', 'khqr'])
-        && request.resource.data.get('khqr', '') is string && request.resource.data.get('khqr', '').size() <= 512;
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'phone', 'courseId', 'course', 'plan', 'amount', 'ref', 'status', 'created', 'hasSlip', 'method', 'khqr', 'kind', 'req'])
+        && request.resource.data.get('khqr', '') is string && request.resource.data.get('khqr', '').size() <= 512
+        && request.resource.data.get('kind', 'course') in ['course', 'service']
+        && request.resource.data.get('req', '') is string && request.resource.data.get('req', '').size() <= 500;
       // When an admin marks an order underpaid ("partial"), the student may send it back
       // to "pending" after paying the rest (topups +1, optional new reference).
       allow update: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid

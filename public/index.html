@@ -599,7 +599,7 @@ service(id){
   return `${topBar(L?"សេវាកម្ម":"Service",1)}<div class="pad narrow svpage">${x.img?`<img class="svhero" src="${esc(x.img)}" alt="">`:""}<h1>${esc(svNm(x))}</h1>${x.price?`<div class="price svp svpr"><b>${esc(x.price)}</b></div>`:""}
   ${ds?`<p style="white-space:pre-line;margin:12px 0">${esc(ds)}</p>`:""}
   ${inc.length?`<div class="sh" style="margin-top:16px"><h2>${L?"អ្វីដែលអ្នកទទួលបាន":"What you get"}</h2></div><ul class="svinc">${inc.map(v=>`<li>${ic("check")}<span>${esc(v)}</span></li>`).join("")}</ul>`:""}
-  <div class="svbtns">${tg?`<a class="btn" href="${esc(tg)}" target="_blank" rel="noopener">${ic("send")} ${L?"កុម្ម៉ង់តាម Telegram":"Order via Telegram"}</a>`:""}${ph?`<a class="btn alt" href="tel:${esc(ph)}">${ic("phone")} ${L?"ហៅទូរស័ព្ទ":"Call"}</a>`:""}${!tg&&!ph?`<p class="meta">${L?"សូមទាក់ទងយើងតាមទំព័រ គណនី › ជំនួយ":"Contact us from Account › Help"}</p>`:""}</div></div>`;
+  <div class="svbtns">${+x.amount>0?(()=>{const po=pendOf("svc_"+x.id),ap=ORD.find(o=>o.courseId=="svc_"+x.id&&o.status=="approved");return po?`<button class="btn" data-orders>${ic("clock")} ${L?"រង់ចាំការអនុម័ត · មើលការបញ្ជាទិញ":"Pending · View order"}</button>`:`<button class="btn" data-svbuy="${esc(x.id)}">${ic("card")} ${L?"បង់ប្រាក់ក្នុង App":"Pay in app"} · $${(+x.amount).toFixed(2).replace(/\.00$/,"")}</button>${ap?`<p class="meta" style="margin:0;text-align:center">✓ ${L?"អ្នកបានទិញសេវាកម្មនេះរួច · យើងនឹងទាក់ទងអ្នក":"You have purchased this · we will contact you"}</p>`:""}`})():""}${tg?`<a class="btn ${+x.amount>0?"alt":""}" href="${esc(tg)}" target="_blank" rel="noopener">${ic("send")} ${L?"កុម្ម៉ង់តាម Telegram":"Order via Telegram"}</a>`:""}${ph?`<a class="btn alt" href="tel:${esc(ph)}">${ic("phone")} ${L?"ហៅទូរស័ព្ទ":"Call"}</a>`:""}${!tg&&!ph?`<p class="meta">${L?"សូមទាក់ទងយើងតាមទំព័រ គណនី › ជំនួយ":"Contact us from Account › Help"}</p>`:""}</div></div>`;
 },
 teacher(id){
   const x=TCH.find(y=>y.id==id);if(!x)return V.home();const L=S.lang=="km";
@@ -686,6 +686,30 @@ function sheet(html){$("#sheet").innerHTML=`<div class="grab"></div>`+BR(html);$
 function close(){$("#sheet").classList.remove("on");$("#back").classList.remove("on")}
 $("#back").onclick=close;
 
+function svBuy(id){const x=SVC.find(y=>y.id==id),L=S.lang=="km";if(!x)return;const amt=Math.round((+x.amount||0)*100)/100;if(!(amt>0))return;
+  if(!S.user)return loginSheet(()=>svBuy(id));
+  if(BLOCKED)return toast(L?"គណនីរបស់អ្នកត្រូវបានផ្អាក សូមទាក់ទងយើង":"Your account is suspended");
+  if(pendOf("svc_"+id))return ordersSheet();
+  const oref=db.collection("orders").doc();
+  sheet(`<h2>${t("pay")}</h2><div class="meta">${esc(svNm(x))}</div>
+  ${payBox(L,amt,"MD"+oref.id.slice(0,12))}
+  <div class="sum t"><span>${t("total")}</span><span>$${amt.toFixed(2)}</span></div>
+  <label class="fld"><span>${L?"តម្រូវការ ឬព័ត៌មានបន្ថែម (ស្រេចចិត្ត)":"Requirements / notes (optional)"}</span><textarea id="oreq" rows="3" maxlength="500" placeholder="${L?"ឧ. ឈ្មោះអាជីវកម្ម ពណ៌ដែលចូលចិត្ត...":"e.g. business name, preferred colours..."}"></textarea></label>
+  <label class="fld"><span>${L?"លេខយោងប្រតិបត្តិការ (Transaction ID)":"Transaction reference"}</span><input id="oref" placeholder="${L?"ឧ. 12345678":"e.g. 12345678"}"></label>
+  <div class="fld"><span>${L?"រូបភាព Slip បង់ប្រាក់ (Screenshot)":"Payment slip (screenshot)"}</span><label class="slipbox"><input type="file" accept="image/*" id="slipf" hidden><img id="slipimg" alt="" hidden><span id="sliptxt"><svg class="i" viewBox="0 0 24 24" style="width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round"><path d="M12 16V4M7 9l5-5 5 5M5 20h14"/></svg><b>${L?"ចុចដើម្បីបញ្ចូលរូប Slip":"Tap to upload slip"}</b><small>${L?"ជួយឲ្យ Admin អនុម័តបានលឿន":"Helps the admin approve faster"}</small></span></label></div>
+  <p class="note" style="text-align:left">${L?"សូមបង់ប្រាក់តាម QR ឬលេខគណនីខាងលើ រួចចុចប៊ូតុងខាងក្រោម។ យើងនឹងទាក់ទងអ្នក ដើម្បីចាប់ផ្តើមការងារ ក្រោយពិនិត្យការបង់ប្រាក់រួច។":"Pay with the QR or account above, then tap below. We will contact you to start once the payment is checked."}</p>
+  <button class="btn w" style="margin-top:4px" data-confirm>${L?"ខ្ញុំបានបង់ប្រាក់រួច":"I have paid"}</button>`);
+  bindSlip(L);drawKHQR();
+  $("#sheet").onclick=async ev=>{const cp=ev.target.closest("[data-copy]");if(cp){try{await navigator.clipboard.writeText(cp.dataset.copy)}catch(e){}return toast(L?"បានចម្លង":"Copied")}
+    const bt=ev.target.closest("[data-confirm]");if(!bt)return;bt.disabled=true;
+    const o={uid:auth.currentUser.uid,name:S.user.name,phone:shownId(S.user.email),courseId:"svc_"+id,course:x.km||x.en||"",plan:"service",kind:"service",amount:amt,ref:$("#oref").value.trim().slice(0,80),status:"pending",created:firebase.firestore.FieldValue.serverTimestamp()};
+    const rq=$("#oreq").value.trim().slice(0,500);if(rq)o.req=rq;if(V._slip)o.hasSlip=true;if(payMethod())o.method=payMethod();if(o.method=="bakong"&&V._khqr)o.khqr=V._khqr;
+    try{const b=db.batch();b.set(oref,o);if(V._slip)b.set(db.collection("slips").doc(oref.id),{uid:o.uid,img:V._slip,created:firebase.firestore.FieldValue.serverTimestamp()});await b.commit();
+      tgSend(`🛍 ការកុម្ម៉ង់សេវាកម្មថ្មី\nសេវាកម្ម: ${o.course}\nអតិថិជន: ${o.name||"-"} · ${o.phone||""}\nតម្លៃ: $${o.amount}${o.method?"\nវិធី: "+({khqr:"KHQR",bank:"គណនីធនាគារ",bakong:"Bakong KHQR"}[o.method]||o.method):""}${o.ref?"\nRef: "+o.ref:""}${o.req?"\nតម្រូវការ: "+o.req:""}\nSlip: ${V._slip?"មាន ✅":"គ្មាន"}\n👉 ${location.origin}/admin#orders`,"order");V._slip="";ORD.unshift(Object.assign({id:oref.id},o,{created:{seconds:Date.now()/1000}}));
+      sheet(`<div style="text-align:center"><div class="okc">${ic("check")}</div><h2>${L?"បានផ្ញើការកុម្ម៉ង់រួចហើយ":"Order sent"}</h2><p class="meta" style="justify-content:center;margin:4px 0 18px">${L?"យើងនឹងពិនិត្យការបង់ប្រាក់ ហើយទាក់ទងអ្នកឆាប់ៗ":"We will check the payment and contact you soon"}</p><button class="btn w" data-closesheet>${L?"យល់ហើយ":"OK"}</button></div>`);
+      $("#sheet").onclick=e2=>{if(e2.target.closest("[data-closesheet]"))close()};render()}
+    catch(e){bt.disabled=false;toast(e.message)}};
+}
 function buy(id){
   const c=byId(id);const L=S.lang=="km";
   if(!S.user)return loginSheet(()=>buy(id));
@@ -899,7 +923,7 @@ function loginSheet(next,mode){
 function qrArt(){let s=7,cells="";const r=()=>(s=s*16807%2147483647)/2147483647;for(let y=0;y<21;y++)for(let x=0;x<21;x++){const f=(x<7&&y<7)||(x>13&&y<7)||(x<7&&y>13);if(!f&&r()>.5)cells+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}const fp=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3"/>`;return `<svg class="qr" viewBox="0 0 21 21" shape-rendering="crispEdges" fill="#141417">${cells}${fp(0,0)}${fp(14,0)}${fp(0,14)}</svg><p class="note" style="margin-top:0">QR (demo)</p>`}
 
 document.addEventListener("click",ev=>{
-  const el=ev.target.closest("[data-fav],[data-go],[data-back],[data-cat],[data-pf],[data-lt],[data-ct],[data-plan],[data-buy],[data-les],[data-mark],[data-lang],[data-theme],[data-toast],[data-login],[data-logout],[data-reset],[data-chpw],[data-install],[data-insthide],[data-bell],[data-help],[data-orders],[data-editpro],[data-preview],[data-share],[data-teach],[data-rev],[data-certpdf],[data-certpng],[data-xm]");
+  const el=ev.target.closest("[data-fav],[data-go],[data-back],[data-cat],[data-pf],[data-lt],[data-ct],[data-plan],[data-buy],[data-les],[data-mark],[data-lang],[data-theme],[data-toast],[data-login],[data-logout],[data-reset],[data-chpw],[data-install],[data-insthide],[data-bell],[data-help],[data-orders],[data-editpro],[data-preview],[data-share],[data-teach],[data-rev],[data-certpdf],[data-certpng],[data-xm],[data-svbuy]");
   if(!el||el.closest("#sheet"))return;const d=el.dataset;
   if(d.fav){ev.stopPropagation();ev.preventDefault();const i=S.fav.indexOf(d.fav);if(i<0){S.fav.push(d.fav);toast(t("added"))}else{S.fav.splice(i,1);toast(t("removed"))}save();const y=scrollY;render();scrollTo(0,y);return}
   if(d.go!=null){if(d.go=="explore"&&el.classList.contains("search"))V._focus=1;if(d.go=="explore"){V._cat=""}V._ct="about";return go(d.go)}
@@ -921,6 +945,7 @@ document.addEventListener("click",ev=>{
   if(d.preview)return previewSheet(d.preview);
   if(d.rev)return revSheet(d.rev);
   if(d.share!=null)return shareCert(d.share);
+  if(d.svbuy!=null)return svBuy(d.svbuy);
   if(d.xm!=null){V._xm=d.xm;V._q="";if(location.hash.slice(1)!="explore")return go("explore");return render()}
   if(d.certpdf!=null)return certPdf(d.certpdf);
   if(d.certpng!=null)return certPng(d.certpng,el);
