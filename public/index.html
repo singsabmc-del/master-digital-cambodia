@@ -413,6 +413,7 @@ button.teach{width:100%;text-align:left;color:inherit}.teach .tav{object-fit:cov
 .svp{white-space:normal}.svbtns{display:grid;gap:10px;margin:22px 0 8px}.svbtns .btn{width:100%;text-decoration:none}
 .grid2 .cc{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;align-self:stretch}.grid2 .cc>.th{flex:none;width:100%}.grid2 .cc h3{min-height:2.8em}.grid2 .cc .price{margin-top:auto;padding-top:4px}
 .sk .th{background:var(--card);animation:skp 1.2s ease-in-out infinite}.sk i{display:block;height:12px;border-radius:6px;background:var(--card);margin-top:10px;animation:skp 1.2s ease-in-out infinite}@keyframes skp{50%{opacity:.5}}
+.svpage .pvid.svhero{margin-top:0}.svvl .pvid{margin:0 0 12px}.svpb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;background:rgba(15,23,42,.6);display:grid;place-items:center;color:#fff}.svpb .i{width:18px;height:18px;fill:#fff;stroke:none}
 </style>
 
 </head>
@@ -514,7 +515,8 @@ function art(c,shape){
 const favBtn=c=>`<span class="fav ${S.fav.includes(c.id)?"on":""}" data-fav="${c.id}" role="button" aria-label="fav">${ic("heart")}</span>`;
 const priceH=c=>c.free?`<div class="price"><b class="fr">${t("free")}</b></div>`:`<div class="price"><b>$${price(c,bestPlan(c))}</b>${c.prices?"":`<s>$${Math.round(price(c,"life")*1.6)}</s>`}</div>`;
 const svNm=x=>S.lang=="km"?(x.km||x.en):(x.en||x.km);
-const svCard=x=>`<button class="cc svc" data-go="service-${esc(x.id)}"><div class="th">${x.img?`<img class="cimg" src="${esc(x.img)}" alt="" loading="lazy">`:`<div class="svph">${ic("bag")}</div>`}</div><h3>${esc(svNm(x))}</h3>${x.price?`<div class="price svp"><b>${esc(x.price)}</b></div>`:`<div class="meta"><span>${S.lang=="km"?"តម្លៃតាមការព្រមព្រៀង":"Price on request"}</span></div>`}</button>`;
+const svIfr=g=>`<div class="pvid svhero"><iframe src="https://iframe.mediadelivery.net/embed/${encodeURIComponent(BUNNY)}/${encodeURIComponent(g)}?autoplay=false&preload=false" loading="lazy" allow="accelerometer;gyroscope;autoplay;encrypted-media;picture-in-picture" allowfullscreen></iframe></div>`;
+const svCard=x=>`<button class="cc svc" data-go="service-${esc(x.id)}"><div class="th">${x.img?`<img class="cimg" src="${esc(x.img)}" alt="" loading="lazy">`:`<div class="svph">${ic("bag")}</div>`}${(x.videos||[]).length?`<span class="svpb">${ic("play")}</span>`:""}</div><h3>${esc(svNm(x))}</h3>${x.price?`<div class="price svp"><b>${esc(x.price)}</b></div>`:`<div class="meta"><span>${S.lang=="km"?"តម្លៃតាមការព្រមព្រៀង":"Price on request"}</span></div>`}</button>`;
 const svTg=x=>{const v=x.tg||(CFG.contact||{}).telegram||"";return !v?"":/^https?:/.test(v)?v:"https://t.me/"+String(v).replace(/^@/,"").replace(/^t\.me\//,"")};
 const svPh=x=>String(x.phone||(CFG.contact||{}).phone||"").replace(/[^\d+]/g,"");
 const card=c=>`<button class="cc" data-go="course-${c.id}"><div class="th">${art(c)}${c.free?`<span class="tag free">${t("free")}</span>`:c.tr?`<span class="tag">🔥</span>`.replace("🔥",S.lang=="km"?"ពេញនិយម":"Hot"):""}${favBtn(c)}</div><h3>${esc(nm(c))}</h3><div class="meta"><span>${esc(tea(c))}</span></div><div class="meta"><span class="star">${ic("star")}${n(c.r)}</span><span>${n(k(c.s))} ${t("stu")}</span></div>${priceH(c)}</button>`;
@@ -601,9 +603,10 @@ portal(){
 },
 service(id){
   const x=SVC.find(y=>y.id==id);if(!x)return SVC.length?V.explore():`${topBar("",1)}<div class="pad"><p class="meta">${S.lang=="km"?"កំពុងផ្ទុក...":"Loading..."}</p></div>`;const L=S.lang=="km";
-  const ds=L?(x.dk||x.de):(x.de||x.dk),inc=String(x.inc||"").split("\n").map(v=>v.trim()).filter(Boolean),tg=svTg(x),ph=svPh(x);
-  return `${topBar(L?"សេវាកម្ម":"Service",1)}<div class="pad narrow svpage">${x.img?`<img class="svhero" src="${esc(x.img)}" alt="">`:""}<h1>${esc(svNm(x))}</h1>${x.price?`<div class="price svp svpr"><b>${esc(x.price)}</b></div>`:""}
+  const ds=L?(x.dk||x.de):(x.de||x.dk),inc=String(x.inc||"").split("\n").map(v=>v.trim()).filter(Boolean),tg=svTg(x),ph=svPh(x),vids=BUNNY?(x.videos||[]).filter(Boolean):[];
+  return `${topBar(L?"សេវាកម្ម":"Service",1)}<div class="pad narrow svpage">${vids.length?svIfr(vids[0]):x.img?`<img class="svhero" src="${esc(x.img)}" alt="">`:""}<h1>${esc(svNm(x))}</h1>${x.price?`<div class="price svp svpr"><b>${esc(x.price)}</b></div>`:""}
   ${ds?`<p style="white-space:pre-line;margin:12px 0">${esc(ds)}</p>`:""}
+  ${vids.length>1?`<div class="sh" style="margin-top:16px"><h2>${L?"វីដេអូបន្ថែម":"More videos"}</h2></div><div class="svvl">${vids.slice(1).map(svIfr).join("")}</div>`:""}
   ${inc.length?`<div class="sh" style="margin-top:16px"><h2>${L?"អ្វីដែលអ្នកទទួលបាន":"What you get"}</h2></div><ul class="svinc">${inc.map(v=>`<li>${ic("check")}<span>${esc(v)}</span></li>`).join("")}</ul>`:""}
   <div class="svbtns">${+x.amount>0?(()=>{const po=pendOf("svc_"+x.id),ap=ORD.find(o=>o.courseId=="svc_"+x.id&&o.status=="approved");return po?`<button class="btn" data-orders>${ic("clock")} ${L?"រង់ចាំការអនុម័ត · មើលការបញ្ជាទិញ":"Pending · View order"}</button>`:`<button class="btn" data-svbuy="${esc(x.id)}">${ic("card")} ${L?"បង់ប្រាក់ក្នុង App":"Pay in app"} · $${(+x.amount).toFixed(2).replace(/\.00$/,"")}</button>${ap?`<p class="meta" style="margin:0;text-align:center">✓ ${L?"អ្នកបានទិញសេវាកម្មនេះរួច · យើងនឹងទាក់ទងអ្នក":"You have purchased this · we will contact you"}</p>`:""}`})():""}${tg?`<a class="btn ${+x.amount>0?"alt":""}" href="${esc(tg)}" target="_blank" rel="noopener">${ic("send")} ${L?"កុម្ម៉ង់តាម Telegram":"Order via Telegram"}</a>`:""}${ph?`<a class="btn alt" href="tel:${esc(ph)}">${ic("phone")} ${L?"ហៅទូរស័ព្ទ":"Call"}</a>`:""}${!tg&&!ph?`<p class="meta">${L?"សូមទាក់ទងយើងតាមទំព័រ គណនី › ជំនួយ":"Contact us from Account › Help"}</p>`:""}</div></div>`;
 },
