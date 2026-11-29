@@ -412,6 +412,7 @@ button.teach{width:100%;text-align:left;color:inherit}.teach .tav{object-fit:cov
 .svinc{list-style:none;padding:0;margin:0;display:flex;flex-direction:column;gap:8px}.svinc li{display:flex;gap:10px;align-items:flex-start}.svinc .i{width:20px;height:20px;color:var(--mint);flex:none;margin-top:2px}
 .svp{white-space:normal}.svbtns{display:grid;gap:10px;margin:22px 0 8px}.svbtns .btn{width:100%;text-decoration:none}
 .grid2 .cc{display:flex;flex-direction:column;justify-content:flex-start;align-items:stretch;align-self:stretch}.grid2 .cc>.th{flex:none;width:100%}.grid2 .cc h3{min-height:2.8em}.grid2 .cc .price{margin-top:auto;padding-top:4px}
+.sk .th{background:var(--card);animation:skp 1.2s ease-in-out infinite}.sk i{display:block;height:12px;border-radius:6px;background:var(--card);margin-top:10px;animation:skp 1.2s ease-in-out infinite}@keyframes skp{50%{opacity:.5}}
 </style>
 
 </head>
@@ -469,6 +470,9 @@ let S={lang:"km",theme:"auto",user:null,en:{},fav:[],act:{},pro:{}};let REAL=fal
 try{const x=JSON.parse(localStorage.getItem("saray")||"null");if(x)S=Object.assign(S,x)}catch(e){}
 S.paid=S.paid||{};
 const FB=!!(window.firebase&&firebaseConfig.apiKey);let auth=null,db=null;
+let CLOAD=FB;if(FB){C=[];try{const k=JSON.parse(localStorage.getItem("md_c")||"null");if(Array.isArray(k)){C=k;REAL=true}}catch(e){}try{const g=JSON.parse(localStorage.getItem("md_cfg")||"null");if(g&&typeof g=="object")CFG=g}catch(e){}}
+const PSTS=()=>POSTS2||(FB?[]:POSTS);
+const skel=k=>`<div class="grid2">${Array(k).fill(`<div class="cc sk"><div class="th"></div><i></i><i style="width:55%"></i></div>`).join("")}</div>`;
 if(FB){firebase.initializeApp(firebaseConfig);auth=firebase.auth();db=firebase.firestore()}
 const save=()=>{try{localStorage.setItem("saray",JSON.stringify({lang:S.lang,theme:S.theme}))}catch(e){}
   if(FB&&auth.currentUser)db.collection("users").doc(auth.currentUser.uid).set({name:S.user?S.user.name:"",email:auth.currentUser.email||"",phone:shownId(auth.currentUser.email||""),en:S.en,fav:S.fav,act:S.act||{},pro:S.pro||{},lang:S.lang,updated:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}).catch(e=>toast(e.message))};
@@ -517,7 +521,7 @@ const card=c=>`<button class="cc" data-go="course-${c.id}"><div class="th">${art
 const row=(c,rk)=>`<button class="row" data-go="course-${c.id}">${rk?`<span class="rk">${n(rk)}</span>`:""}<div class="th">${art(c,"r")}</div><div style="flex:1"><h3>${esc(nm(c))}</h3><div class="meta"><span class="star">${ic("star")}${n(c.r)}</span><span>${ic("clock")} ${n(c.h)} ${t("hrs")}</span></div>${priceH(c)}</div></button>`;
 
 const BAN=[{km:"រៀនជំនាញថ្មី ពីគ្រប់ទីកន្លែង",en:"Learn new skills from anywhere",skm:"វគ្គសិក្សាជាង ១០០ ជាមួយវិញ្ញាបនបត្រ",sen:"100+ courses with certificates",c:["#2563eb","#06b6d4"],go:"explore"},{km:"ត្រៀមប្រឡងបាក់ឌុប ឥតគិតថ្លៃ",en:"Free Grade 12 exam prep",skm:"គណិត គីមី និងលំហាត់គំរូ",sen:"Math, chemistry and practice tests",c:["#0f9d75","#3ad6a5"],go:"course-c4"},{km:"បញ្ចុះតម្លៃ ៣០% វគ្គបច្ចេកវិទ្យា",en:"30% off tech courses",skm:"ត្រឹមចុងខែធ្នូនេះប៉ុណ្ណោះ",sen:"Until the end of December",c:["#0f172a","#2563eb"],go:"cat-tech"}];
-const bans=()=>{const b=(CFG.banners||[]).filter(x=>x.km||x.en);return b.length?b.map(x=>({km:x.km||x.en,en:x.en||x.km,skm:x.skm||"",sen:x.sen||x.skm||"",c:[x.c1||"#2563eb",x.c2||"#06b6d4"],go:x.go||"explore"})):BAN};
+const bans=()=>{const b=(CFG.banners||[]).filter(x=>x.km||x.en);return b.length?b.map(x=>({km:x.km||x.en,en:x.en||x.km,skm:x.skm||"",sen:x.sen||x.skm||"",c:[x.c1||"#2563eb",x.c2||"#06b6d4"],go:x.go||"explore"})):(FB?[]:BAN)};
 function banArt(b,i){
   return `<svg viewBox="0 0 400 176" preserveAspectRatio="xMaxYMid slice"><defs><linearGradient id="bg${i}" x1="0" x2="1"><stop offset="0" stop-color="${b.c[0]}"/><stop offset="1" stop-color="${b.c[1]}"/></linearGradient></defs><rect width="400" height="176" fill="url(#bg${i})"/><circle cx="330" cy="88" r="92" fill="#fff" opacity=".12"/><circle cx="330" cy="88" r="62" fill="#fff" opacity=".14"/>
   <g transform="translate(268 34)"><rect x="18" y="0" width="86" height="112" rx="14" fill="#141417"/><rect x="24" y="8" width="74" height="96" rx="9" fill="#fff"/><rect x="30" y="16" width="62" height="34" rx="6" fill="${b.c[0]}" opacity=".85"/><path d="M56 26v14l12-7z" fill="#fff"/><rect x="30" y="56" width="50" height="6" rx="3" fill="#141417" opacity=".7"/><rect x="30" y="67" width="36" height="5" rx="2.5" fill="#141417" opacity=".3"/><rect x="30" y="80" width="62" height="6" rx="3" fill="#eee"/><rect x="30" y="80" width="40" height="6" rx="3" fill="${b.c[0]}"/><g transform="translate(-6 74) rotate(-12)"><path d="M0 14 26 0l26 14-26 14z" fill="#141417"/><path d="M10 19v12c8 6 24 6 32 0V19l-16 9z" fill="#2a2a30"/><path d="M48 16v18" stroke="${b.c[1]}" stroke-width="3" stroke-linecap="round"/></g></g></svg>`;
@@ -535,12 +539,13 @@ home(){
   ${hs("tch")&&TCH.length?`<div class="sec"><div class="sh"><h2>${S.lang=="km"?"គ្រូបង្រៀន":"Instructors"}</h2></div><div class="trow">${TCH.map(x=>`<button data-go="teacher-${esc(x.id)}">${x.photo?`<img src="${esc(x.photo)}" alt="">`:`<span class="tini">${esc((x.km||x.en||"?").slice(0,1))}</span>`}<b>${esc(S.lang=="km"?x.km:(x.en||x.km))}</b><small>${esc(S.lang=="km"?x.tk||"":x.te||x.tk||"")}</small></button>`).join("")}</div></div>`:""}
   ${hs("cats")?`<div class="sec"><div class="sh"><h2>${t("cats")}</h2><button data-go="explore">${t("all")}</button></div><div class="cats">${CATS.map(x=>`<button class="cat" data-go="cat-${x.id}"><span class="ci" style="background:linear-gradient(135deg,${x.c[0]},${x.c[1]})">${ic(catIc(x))}</span>${esc(nm(x))}</button>`).join("")}</div></div>`:""}
   ${hs("cont")&&last?`<div class="sec"><div class="sh"><h2>${t("cont")}</h2><button data-go="learn">${t("all")}</button></div><button class="cont" data-go="play-${last.id}"><div class="th">${art(last,"c")}</div><div style="flex:1"><b>${esc(nm(last))}</b><small>${n(S.en[last.id].done.length)}/${n(lesOf(last).length)} ${t("les")} · ${n(prog(last))}%</small><div class="bar"><i style="width:${prog(last)}%"></i></div></div><span class="pl">${ic("play")}</span></button></div>`:""}
+  ${CLOAD&&!C.length?`<div class="sec">${skel(4)}</div>`:""}
   ${hs("feat")&&FT.length?`<div class="sec"><div class="sh"><h2>${t("feat")}</h2><button data-go="explore">${t("all")}</button></div><div class="hs">${FT.map(card).join("")}</div></div>`:""}
   ${hs("trend")&&TR.length?`<div class="sec"><div class="sh"><h2>${t("trend")}</h2><button data-go="explore">${t("all")}</button></div><div class="grid2">${TR.map(card).join("")}</div></div>`:""}
   ${hs("svc")&&SVC.length?`<div class="sec"><div class="sh"><h2>${S.lang=="km"?"សេវាកម្ម":"Services"}</h2><button data-xm="svc">${t("all")}</button></div><div class="hs">${SVC.map(svCard).join("")}</div></div>`:""}
   ${hs("why")?`<div class="sec"><div class="sh"><h2>${t("why")}</h2></div><div class="stats"><div class="st"><b>${n("18,700")}+</b><span>${t("sStu")}</span></div><div class="st"><b>${n(120)}+</b><span>${t("sCourses")}</span></div><div class="st"><b>${n(80)}+</b><span>${t("sTeach")}</span></div><div class="st"><b>${n("6,400")}+</b><span>${t("sCert")}</span></div></div></div>`:""}
-  ${hs("news")&&(POSTS2||POSTS).length?`<div class="sec"><div class="sh"><h2>${t("news")}</h2><button data-go="news">${t("all")}</button></div><div class="rows">${(POSTS2||POSTS).slice(0,2).map(post).join("")}</div></div>`:""}
-  ${REAL?"":`<p class="note">${t("sample")}</p>`}</div>`;
+  ${hs("news")&&PSTS().length?`<div class="sec"><div class="sh"><h2>${t("news")}</h2><button data-go="news">${t("all")}</button></div><div class="rows">${PSTS().slice(0,2).map(post).join("")}</div></div>`:""}
+  ${REAL||FB?"":`<p class="note">${t("sample")}</p>`}</div>`;
 },
 explore(arg){
   const q=(V._q||"").toLowerCase(),cf=arg||V._cat||"",pf=V._pf||"any",L=S.lang=="km",xm=!arg&&SVC.length&&V._xm=="svc"?"svc":"crs";
@@ -552,7 +557,7 @@ explore(arg){
   return `${topBar(t("explore"),!!arg)}<div class="pad">${xtabs}<label class="search">${ic("search")}<input id="q" type="search" placeholder="${t("ph")}" value="${esc(V._q||"")}"></label>
   <div class="chips" style="margin-top:14px"><button class="chip ${cf?"":"on"}" data-cat="">${t("any")}</button>${CATS.map(x=>`<button class="chip ${cf==x.id?"on":""}" data-cat="${x.id}">${esc(nm(x))}</button>`).join("")}</div>
   <div style="display:flex;justify-content:space-between;align-items:center;margin:16px 0 12px;gap:12px"><b style="font-size:15px">${n(list.length)} ${t("sCourses")}</b><div class="seg">${["any","free","paid"].map(p=>`<button class="${pf==p?"on":""}" data-pf="${p}">${t(p)}</button>`).join("")}</div></div>
-  ${list.length?`<div class="grid2">${list.map(card).join("")}</div>`:`<div class="empty">${emptyArt()}<p>${t("none")}</p></div>`}</div>`;
+  ${list.length?`<div class="grid2">${list.map(card).join("")}</div>`:CLOAD?skel(6):`<div class="empty">${emptyArt()}<p>${t("none")}</p></div>`}</div>`;
 },
 learn(){
   const ids=Object.keys(S.en);const ip=ids.map(byId).filter(c=>prog(c)<100),fn=ids.map(byId).filter(c=>prog(c)==100);
@@ -561,14 +566,14 @@ learn(){
   ${list.map(c=>`<button class="row" data-go="play-${c.id}"><div class="th">${art(c,"l")}</div><div style="flex:1"><h3>${esc(nm(c))}</h3><div class="meta">${esc(tea(c))}</div><div class="bar"><i style="width:${prog(c)}%;${prog(c)==100?"background:var(--mint)":""}"></i></div><div class="meta" style="margin-top:4px">${n(prog(c))}% · ${n(S.en[c.id].done.length)}/${n(lesOf(c).length)} ${t("les")}</div></div></button>`).join("")||`<div class="empty"><p>${t("none")}</p></div>`}`
   :`<div class="empty">${emptyArt()}<p>${t("noL")}</p><button class="btn" data-go="explore">${t("browse")}</button></div>`}</div>`;
 },
-news(){const PS=POSTS2||POSTS;return `${topBar(t("news"))}<div class="pad"><p style="margin:0 0 8px;color:var(--mute)">${t("pdesc")}</p>${PS.length?`<div class="rows">${PS.map(post).join("")}</div>`:`<div class="empty">${emptyArt()}<p>${t("none")}</p></div>`}</div>`},
+news(){const PS=PSTS();return `${topBar(t("news"))}<div class="pad"><p style="margin:0 0 8px;color:var(--mute)">${t("pdesc")}</p>${PS.length?`<div class="rows">${PS.map(post).join("")}</div>`:`<div class="empty">${emptyArt()}<p>${t("none")}</p></div>`}</div>`},
 me(){
   const ids=Object.keys(S.en),fin=ids.filter(id=>prog(byId(id))==100);
   return `${topBar(t("me"))}<div class="pad narrow">${S.user?`<div class="prof"><div class="ava">${esc(S.user.name.slice(0,1))}</div><div><b>${esc(S.user.name)}</b><small>${esc(shownId(S.user.email))}</small></div></div>`:`<div class="prof"><div style="flex:1"><b>${t("welcome")}</b><small>${t("wsub")}</small></div><button class="btn alt" style="height:44px;background:#fff;color:#141417" data-login>${t("login")}</button></div>`}
   ${S.user?`<button class="portal-go" data-go="portal"><span class="pg-i">${ic("grid")}</span><span style="flex:1"><b>${t("portal")}</b><small>${t("portalS")}</small></span>${ic("chev")}</button>`:""}<div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0"><div class="st" style="background:var(--card);color:var(--ink)"><b>${n(ids.length)}</b><span style="color:var(--mute)">${t("sCourses")}</span></div><div class="st"><b>${n(fin.length)}</b><span style="color:var(--mute)">${t("fin")}</span></div><div class="st"><b>${n(S.fav.length)}</b><span>${t("fav")}</span></div></div>
   <div class="list"><button class="li" data-go="favs">${ic("heart")}<span>${t("fav")}</span><span class="v">${n(S.fav.length)}</span>${ic("chev")}</button><button class="li" data-go="certs">${ic("award")}<span>${t("certs")}</span><span class="v">${n(fin.length)}</span>${ic("chev")}</button>${ORD.length?`<button class="li" data-orders>${ic("card")}<span>${S.lang=="km"?"ការបញ្ជាទិញរបស់ខ្ញុំ":"My orders"}</span><span class="v">${n(ORD.length)}</span>${ic("chev")}</button>`:""}<button class="li" data-teach>${ic("teach")}<span>${t("teachme")}</span>${ic("chev")}</button></div>
   <div class="list" style="margin-top:12px"><div class="li">${ic("globe")}<span>${t("lng")}</span><div class="seg"><button class="${S.lang=="km"?"on":""}" data-lang="km">ខ្មែរ</button><button class="${S.lang=="en"?"on":""}" data-lang="en">EN</button></div></div><div class="li">${ic("moon")}<span>${t("dark")}</span><div class="seg">${["auto","light","dark"].map(m=>`<button class="${S.theme==m?"on":""}" data-theme="${m}">${t(m=="dark"?"darkm":m)}</button>`).join("")}</div></div>${STANDALONE()?"":`<button class="li" data-install>${ic("dl")}<span>${S.lang=="km"?"ដំឡើង App លើទូរស័ព្ទ":"Install the app"}</span>${ic("chev")}</button>`}${FB&&S.user?`<button class="li" data-chpw>${ic("lock")}<span>${S.lang=="km"?"ប្តូរពាក្យសម្ងាត់":"Change password"}</span>${ic("chev")}</button>`:""}<button class="li" data-help>${ic("help")}<span>${t("help")}</span>${ic("chev")}</button></div>
-  <div class="list" style="margin-top:12px">${S.user?`<button class="li" data-logout style="color:#e5484d">${ic("out")}<span>${t("out")}</span></button>`:""}</div>${REAL?"":`<p class="note">${t("sample")}</p>`}</div>`;
+  <div class="list" style="margin-top:12px">${S.user?`<button class="li" data-logout style="color:#e5484d">${ic("out")}<span>${t("out")}</span></button>`:""}</div>${REAL||FB?"":`<p class="note">${t("sample")}</p>`}</div>`;
 },
 portal(){
   const L=S.lang=="km";if(!S.user)return `${topBar(t("portal"),1)}<div class="pad narrow"><div class="empty">${emptyArt()}<p>${t("wsub")}</p><button class="btn" data-login>${t("login")}</button></div></div>`;
@@ -652,7 +657,7 @@ cert(id){
   <p class="meta" style="text-align:center;margin-top:10px">${L?"PDF ទំហំ A4 ផ្ដេក · ជ្រើស \"Save as PDF\" ក្នុងផ្ទាំង Print":"A4 landscape · choose \"Save as PDF\" in the print dialog"}</p></div>`;
 },
 post(id){
-  const p=(POSTS2||POSTS).find(x=>x.id==id);if(!p)return V.news();const fake={id:p.id,cat:p.cat};const bodyP=p.real?(S.lang=="km"?(p.bk||p.be):(p.be||p.bk)||"").split(/\n\s*\n|\n/).filter(Boolean):BODY[S.lang];
+  const p=PSTS().find(x=>x.id==id);if(!p)return V.news();const fake={id:p.id,cat:p.cat};const bodyP=p.real?(S.lang=="km"?(p.bk||p.be):(p.be||p.bk)||"").split(/\n\s*\n|\n/).filter(Boolean):BODY[S.lang];
   return `<div class="hero"><div class="th">${art(fake,"p")}</div><button class="ib l" data-back aria-label="back">${ic("back")}</button></div><div class="sheet-body pad art"><span class="pill">${esc(nm(cat(p.cat)))}</span><h1 style="font-size:22px;line-height:1.35;margin:8px 0 4px">${esc(nm(p))}</h1><div class="meta" style="margin-bottom:16px">${t("posted")} ${fmtDate(p.real?tsMs(p.created):Date.now()-p.d*864e5)}</div>${bodyP.map(x=>`<p>${esc(x)}</p>`).join("")}</div>`;
 }};
 V.cat=id=>V.explore(id);
@@ -669,7 +674,8 @@ let timer=null;
 function render(){
   clearInterval(timer);
   const h=(location.hash.slice(1)||"home"),[v,...rest]=h.split("-"),arg=rest.join("-");
-  const fn=V[v]||V.home;if(v!="play")V._vk=null;
+  let fn=V[v]||V.home;if(v!="play")V._vk=null;
+  if(CLOAD&&!C.length&&["course","play","cert"].includes(v))fn=()=>`<div class="pad" style="padding-top:24px">${skel(2)}</div>`;
   const root=document.documentElement;if(S.theme=="auto")root.removeAttribute("data-theme");else root.setAttribute("data-theme",S.theme);
   root.lang=S.lang;
   if(CFG.maintenance&&CFG.maintenance.on&&!ISADMIN){document.body.classList.add("sub");$("#nav").innerHTML="";$("#view").innerHTML=`<div class="maint"><img src="${BR("/mark.png")}" alt=""><h1>${S.lang=="km"?"កំពុងថែទាំប្រព័ន្ធ":"Under maintenance"}</h1><p>${esc(CFG.maintenance.msg||"")}</p>${contactHtml(1)}</div>`;return}
@@ -966,13 +972,13 @@ function goBack(){const cur=location.hash.slice(1)||"home",v=cur.split("-")[0];l
   if(!t||t==cur||(v=="play"&&t.startsWith("play-")))t=backOf(cur);if(t==cur)t="home";
   HST.pop();if(HST[HST.length-1]!=t)HST.push(t);location.replace("#"+t);window.scrollTo(0,0)}
 if(FB){db.collection("courses").where("published","==",true).get().then(q=>{
-  if(!q.empty){REAL=true;C=q.docs.map(d=>{const x=d.data();return {id:d.id,cat:x.cat||"tech",km:x.km||"",en:x.en||"",tk:x.tk||"",te:x.te||"",teacherId:x.teacherId||"",r:x.rating||5,s:x.students||0,h:x.hours||0,f:!!x.featured,tr:!!x.trending,free:!!x.free,prices:x.prices||{},dk:x.dk||"",de:x.de||"",lessons:(x.lessons||[]).map(l=>({km:l.km||"",en:l.en||"",min:+l.min||0,video:l.video||""})),order:x.order||0,img:x.img||"",pv:x.pv!=null?+x.pv:0}}).sort((a,b)=>a.order-b.order);applyRatings();render()}
-}).catch(e=>console.warn(e));
+  CLOAD=false;REAL=true;{C=q.docs.map(d=>{const x=d.data();return {id:d.id,cat:x.cat||"tech",km:x.km||"",en:x.en||"",tk:x.tk||"",te:x.te||"",teacherId:x.teacherId||"",r:x.rating||5,s:x.students||0,h:x.hours||0,f:!!x.featured,tr:!!x.trending,free:!!x.free,prices:x.prices||{},dk:x.dk||"",de:x.de||"",lessons:(x.lessons||[]).map(l=>({km:l.km||"",en:l.en||"",min:+l.min||0,video:l.video||""})),order:x.order||0,img:x.img||"",pv:x.pv!=null?+x.pv:0}}).sort((a,b)=>a.order-b.order);try{localStorage.setItem("md_c",JSON.stringify(C))}catch(e){try{localStorage.removeItem("md_c")}catch(e2){}}applyRatings();render()}
+}).catch(e=>{console.warn(e);CLOAD=false;render()});
 db.collection("posts").where("published","==",true).get().then(q=>{if(!q.empty){POSTS2=q.docs.map(d=>Object.assign({id:d.id,real:1},d.data())).sort((a,b)=>tsMs(b.created)-tsMs(a.created));render()}}).catch(e=>console.warn(e));
 db.collection("reviews").get().then(q=>{REVS=q.docs.map(d=>Object.assign({id:d.id},d.data()));applyRatings();render()}).catch(e=>console.warn(e));
 db.collection("services").get().then(q=>{SVC=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>x.published!==false).sort((a,b)=>(a.order||0)-(b.order||0));if(SVC.length)render()}).catch(e=>console.warn(e));
 db.collection("teachers").get().then(q=>{TCH=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>x.published!==false).sort((a,b)=>(a.order||0)-(b.order||0));if(TCH.length)render()}).catch(e=>console.warn(e));
-db.collection("config").doc("public").get().then(d=>{if(d.exists){CFG=d.data()||{};BUNNY=CFG.bunnyLibraryId||"";applyBrand();applyCats();render()}}).catch(e=>console.warn(e));
+db.collection("config").doc("public").get().then(d=>{if(d.exists){CFG=d.data()||{};try{localStorage.setItem("md_cfg",JSON.stringify(CFG))}catch(e){try{localStorage.removeItem("md_cfg")}catch(e2){}}BUNNY=CFG.bunnyLibraryId||"";applyBrand();applyCats();render()}}).catch(e=>console.warn(e));
 auth.onAuthStateChanged(async u=>{
   if(!u){S.user=null;S.en={};S.fav=[];S.act={};S.pro={};PAID={};ORD=[];BLOCKED=false;ISADMIN=false;return render()}
   S.user={name:u.displayName||shownId(u.email),email:u.email};
