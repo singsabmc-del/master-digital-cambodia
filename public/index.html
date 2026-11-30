@@ -415,6 +415,7 @@ button.teach{width:100%;text-align:left;color:inherit}.teach .tav{object-fit:cov
 .sk .th{background:var(--card);animation:skp 1.2s ease-in-out infinite}.sk i{display:block;height:12px;border-radius:6px;background:var(--card);margin-top:10px;animation:skp 1.2s ease-in-out infinite}@keyframes skp{50%{opacity:.5}}
 .svpage .pvid.svhero{margin-top:0}.svvl .pvid{margin:0 0 12px}.svpb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:40px;height:40px;border-radius:50%;background:rgba(15,23,42,.6);display:grid;place-items:center;color:#fff}.svpb .i{width:18px;height:18px;fill:#fff;stroke:none}
 .price .off{font-size:11px;font-weight:700;color:#fff;background:#ef4444;border-radius:6px;padding:1px 5px;align-self:center}.price{flex-wrap:wrap;row-gap:2px}.plan b s{font-size:12px;font-weight:400;color:var(--mute)}.cta .pr .ctas{color:var(--mute);font-size:13px;margin:0 6px}.cta .pr .off{font-size:11px;font-weight:700;color:#fff;background:#ef4444;border-radius:6px;padding:1px 5px}.svpr s{font-size:15px}
+.introb{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);z-index:2;display:flex;align-items:center;gap:8px;background:rgba(15,23,42,.62);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);color:#fff;border-radius:999px;padding:10px 18px 10px 12px;font-weight:600;font-size:15px;border:1.5px solid rgba(255,255,255,.35)}.introb .i{width:22px;height:22px;fill:#fff;stroke:none;background:var(--pri);border-radius:50%;padding:5px;box-sizing:content-box}
 </style>
 
 </head>
@@ -640,7 +641,7 @@ course(id){
   if(tab=="cur")body=lessons(c,-1);
   if(tab=="rev")body=revHtml(c);
   const p=c.free?0:price(c,V._plan);
-  return `<div class="cpage"><div class="cmain"><div class="hero"><div class="th">${art(c,"h")}</div><button class="ib l" data-back aria-label="back">${ic("back")}</button><button class="ib r" data-fav="${c.id}" aria-label="fav" style="color:${S.fav.includes(c.id)?"var(--pri)":"#141417"}">${S.fav.includes(c.id)?ic("heart").replace('class="i ','class="i " style="fill:currentColor" '):ic("heart")}</button></div>
+  return `<div class="cpage"><div class="cmain"><div class="hero"><div class="th">${art(c,"h")}${c.intro&&BUNNY?`<button class="introb" data-intro="${esc(c.id)}">${ic("play")}<span>${S.lang=="km"?"វីដេអូណែនាំ":"Watch intro"}</span></button>`:""}</div><button class="ib l" data-back aria-label="back">${ic("back")}</button><button class="ib r" data-fav="${c.id}" aria-label="fav" style="color:${S.fav.includes(c.id)?"var(--pri)":"#141417"}">${S.fav.includes(c.id)?ic("heart").replace('class="i ','class="i " style="fill:currentColor" '):ic("heart")}</button></div>
   <div class="sheet-body pad dt" style="padding-bottom:90px"><span class="pill">${esc(nm(cat(c.cat)))}</span><h1>${esc(nm(c))}</h1><div class="meta"><span class="star">${ic("star")}${n(c.r)}</span><span>${n(k(c.s))} ${t("stu")}</span></div>
   ${(()=>{const x=tchOf(c);return `<${x?`button data-go="teacher-${esc(x.id)}"`:"div"} class="teach">${x&&x.photo?`<img class="ava tav" src="${esc(x.photo)}" alt="">`:`<div class="ava">${esc(tea(c).split(" ").pop().slice(0,1))}</div>`}<div style="flex:1;text-align:left"><small>${t("by")}</small><b>${esc(tea(c))}</b>${x&&(x.tk||x.te)?`<small>${esc(S.lang=="km"?x.tk||x.te:x.te||x.tk)}</small>`:""}</div>${x?ic("chev"):""}</${x?"button":"div"}>`})()}
   <div class="facts"><div><b>${n(lesOf(c).length)}</b><span>${t("les")}</span></div><div><b>${n(c.h)}</b><span>${t("hrs")}</span></div><div><b>${ic("award")}</b><span>${t("cert")}</span></div></div>${tabs}${body}</div></div>
@@ -832,7 +833,10 @@ const noticeOn=()=>!!(CFG.notice&&CFG.notice.on&&(CFG.notice.km||CFG.notice.en))
 const noticeTxt=()=>S.lang=="km"?(CFG.notice.km||CFG.notice.en):(CFG.notice.en||CFG.notice.km);
 function contactHtml(small){const c=CFG.contact||{},L=S.lang=="km";const tg=c.telegram?String(c.telegram).replace(/^@/,""):"";const rows=[c.phone&&[ic("phone"),c.phone,"tel:"+String(c.phone).replace(/[^\d+]/g,"")],tg&&[ic("send"),"@"+tg.replace(/^https?:\/\/t\.me\//,""),/^https?:/.test(tg)?tg:"https://t.me/"+tg],c.facebook&&[ic("globe"),"Facebook",/^https?:/.test(c.facebook)?c.facebook:"https://facebook.com/"+c.facebook],c.email&&[ic("mail"),c.email,"mailto:"+c.email]].filter(Boolean);
   if(!rows.length&&small)return "";return `${small?`<h3 style="margin:18px 0 4px;font-size:15px">${L?"ត្រូវការជំនួយ?":"Need help?"}</h3>`:""}<div class="contact">${rows.map(r=>`<a href="${esc(r[2])}" target="_blank" rel="noopener">${r[0]}<span>${esc(r[1])}</span></a>`).join("")||`<p class="meta">${L?"មិនទាន់មានព័ត៌មានទំនាក់ទំនង":"No contact info yet"}</p>`}</div>${!small&&c.hours?`<p class="meta">${esc(c.hours)}</p>`:""}${!small&&c.address?`<p class="meta">${esc(c.address)}</p>`:""}`}
-const pvOf=c=>{const n=lesOf(c).length,p=c&&c.pv!=null?+c.pv:0;return p>=0&&p<n?p:0};
+const pvOf=c=>{const n=lesOf(c).length,p=c&&c.pv!=null?+c.pv:0;return p==-1?-1:p>=0&&p<n?p:0};
+function introSheet(id){const c=byId(id),L=S.lang=="km";if(!c||!BUNNY||!c.intro)return;
+  sheet(`<h2>${L?"វីដេអូណែនាំវគ្គ":"Course intro"}</h2><p class="meta">${esc(nm(c))}</p><div class="pvid"><iframe src="https://iframe.mediadelivery.net/embed/${encodeURIComponent(BUNNY)}/${encodeURIComponent(c.intro)}?autoplay=true" allow="accelerometer;gyroscope;autoplay;encrypted-media;picture-in-picture" allowfullscreen></iframe></div>${hasAccess(c)&&S.en[id]?"":`<button class="btn w" style="margin-top:12px" data-pbuy>${c.free?t("enrollF"):t("enroll")}</button>`}`);
+  $("#sheet").onclick=ev=>{if(ev.target.closest("[data-pbuy]")){close();buy(id)}}}
 function previewSheet(id){const c=byId(id),L=S.lang=="km",l=lesOf(c)[pvOf(c)]||{};
   if(!BUNNY||!l.video)return toast(L?"មេរៀនសាកល្បងមិនទាន់មានវីដេអូ":"Preview video not available yet");
   sheet(`<h2>${L?"មើលសាកល្បង":"Free preview"}</h2><p class="meta">${esc(nm(c))} · ${esc(lt(l))}</p><div class="pvid"><iframe src="https://iframe.mediadelivery.net/embed/${encodeURIComponent(BUNNY)}/${encodeURIComponent(l.video)}?autoplay=true" allow="accelerometer;gyroscope;autoplay;encrypted-media;picture-in-picture" allowfullscreen></iframe></div>${hasAccess(c)&&S.en[id]?"":`<button class="btn w" style="margin-top:12px" data-pbuy>${c.free?t("enrollF"):t("enroll")}</button>`}`);
@@ -938,7 +942,7 @@ function loginSheet(next,mode){
 function qrArt(){let s=7,cells="";const r=()=>(s=s*16807%2147483647)/2147483647;for(let y=0;y<21;y++)for(let x=0;x<21;x++){const f=(x<7&&y<7)||(x>13&&y<7)||(x<7&&y>13);if(!f&&r()>.5)cells+=`<rect x="${x}" y="${y}" width="1" height="1"/>`}const fp=(x,y)=>`<rect x="${x}" y="${y}" width="7" height="7"/><rect x="${x+1}" y="${y+1}" width="5" height="5" fill="#fff"/><rect x="${x+2}" y="${y+2}" width="3" height="3"/>`;return `<svg class="qr" viewBox="0 0 21 21" shape-rendering="crispEdges" fill="#141417">${cells}${fp(0,0)}${fp(14,0)}${fp(0,14)}</svg><p class="note" style="margin-top:0">QR (demo)</p>`}
 
 document.addEventListener("click",ev=>{
-  const el=ev.target.closest("[data-fav],[data-go],[data-back],[data-cat],[data-pf],[data-lt],[data-ct],[data-plan],[data-buy],[data-les],[data-mark],[data-lang],[data-theme],[data-toast],[data-login],[data-logout],[data-reset],[data-chpw],[data-install],[data-insthide],[data-bell],[data-help],[data-orders],[data-editpro],[data-preview],[data-share],[data-teach],[data-rev],[data-certpdf],[data-certpng],[data-xm],[data-svbuy]");
+  const el=ev.target.closest("[data-fav],[data-go],[data-back],[data-cat],[data-pf],[data-lt],[data-ct],[data-plan],[data-buy],[data-les],[data-mark],[data-lang],[data-theme],[data-toast],[data-login],[data-logout],[data-reset],[data-chpw],[data-install],[data-insthide],[data-bell],[data-help],[data-orders],[data-editpro],[data-preview],[data-share],[data-teach],[data-rev],[data-certpdf],[data-certpng],[data-xm],[data-svbuy],[data-intro]");
   if(!el||el.closest("#sheet"))return;const d=el.dataset;
   if(d.fav){ev.stopPropagation();ev.preventDefault();const i=S.fav.indexOf(d.fav);if(i<0){S.fav.push(d.fav);toast(t("added"))}else{S.fav.splice(i,1);toast(t("removed"))}save();const y=scrollY;render();scrollTo(0,y);return}
   if(d.go!=null){if(d.go=="explore"&&el.classList.contains("search"))V._focus=1;if(d.go=="explore"){V._cat=""}V._ct="about";return go(d.go)}
@@ -961,6 +965,7 @@ document.addEventListener("click",ev=>{
   if(d.rev)return revSheet(d.rev);
   if(d.share!=null)return shareCert(d.share);
   if(d.svbuy!=null)return svBuy(d.svbuy);
+  if(d.intro!=null)return introSheet(d.intro);
   if(d.xm!=null){V._xm=d.xm;V._q="";if(location.hash.slice(1)!="explore")return go("explore");return render()}
   if(d.certpdf!=null)return certPdf(d.certpdf);
   if(d.certpng!=null)return certPng(d.certpng,el);
@@ -980,7 +985,7 @@ function goBack(){const cur=location.hash.slice(1)||"home",v=cur.split("-")[0];l
   if(!t||t==cur||(v=="play"&&t.startsWith("play-")))t=backOf(cur);if(t==cur)t="home";
   HST.pop();if(HST[HST.length-1]!=t)HST.push(t);location.replace("#"+t);window.scrollTo(0,0)}
 if(FB){db.collection("courses").where("published","==",true).get().then(q=>{
-  CLOAD=false;REAL=true;{C=q.docs.map(d=>{const x=d.data();return {id:d.id,cat:x.cat||"tech",km:x.km||"",en:x.en||"",tk:x.tk||"",te:x.te||"",teacherId:x.teacherId||"",r:x.rating||5,s:x.students||0,h:x.hours||0,f:!!x.featured,tr:!!x.trending,free:!!x.free,prices:x.prices||{},oprices:x.oprices||{},dk:x.dk||"",de:x.de||"",lessons:(x.lessons||[]).map(l=>({km:l.km||"",en:l.en||"",min:+l.min||0,video:l.video||""})),order:x.order||0,img:x.img||"",pv:x.pv!=null?+x.pv:0}}).sort((a,b)=>a.order-b.order);try{localStorage.setItem("md_c",JSON.stringify(C))}catch(e){try{localStorage.removeItem("md_c")}catch(e2){}}applyRatings();render()}
+  CLOAD=false;REAL=true;{C=q.docs.map(d=>{const x=d.data();return {id:d.id,cat:x.cat||"tech",km:x.km||"",en:x.en||"",tk:x.tk||"",te:x.te||"",teacherId:x.teacherId||"",r:x.rating||5,s:x.students||0,h:x.hours||0,f:!!x.featured,tr:!!x.trending,free:!!x.free,intro:x.intro||"",prices:x.prices||{},oprices:x.oprices||{},dk:x.dk||"",de:x.de||"",lessons:(x.lessons||[]).map(l=>({km:l.km||"",en:l.en||"",min:+l.min||0,video:l.video||""})),order:x.order||0,img:x.img||"",pv:x.pv!=null?+x.pv:0}}).sort((a,b)=>a.order-b.order);try{localStorage.setItem("md_c",JSON.stringify(C))}catch(e){try{localStorage.removeItem("md_c")}catch(e2){}}applyRatings();render()}
 }).catch(e=>{console.warn(e);CLOAD=false;render()});
 db.collection("posts").where("published","==",true).get().then(q=>{if(!q.empty){POSTS2=q.docs.map(d=>Object.assign({id:d.id,real:1},d.data())).sort((a,b)=>tsMs(b.created)-tsMs(a.created));render()}}).catch(e=>console.warn(e));
 db.collection("reviews").get().then(q=>{REVS=q.docs.map(d=>Object.assign({id:d.id},d.data()));applyRatings();render()}).catch(e=>console.warn(e));
