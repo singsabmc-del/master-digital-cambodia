@@ -24,7 +24,12 @@ service cloud.firestore {
         && request.resource.data.keys().hasOnly(['uid', 'name', 'phone', 'courseId', 'course', 'plan', 'amount', 'ref', 'status', 'created', 'hasSlip', 'method', 'khqr', 'kind', 'req'])
         && request.resource.data.get('khqr', '') is string && request.resource.data.get('khqr', '').size() <= 512
         && request.resource.data.get('kind', 'course') in ['course', 'service']
-        && request.resource.data.get('req', '') is string && request.resource.data.get('req', '').size() <= 500;
+        && request.resource.data.get('req', '') is string && request.resource.data.get('req', '').size() <= 500
+        // a payment proof is mandatory (except Bakong KHQR): a transaction reference, or a slip written in the same batch
+        && request.resource.data.get('ref', '') is string
+        && (request.resource.data.get('method', '') == 'bakong'
+            || request.resource.data.get('ref', '').size() > 0
+            || (request.resource.data.get('hasSlip', false) == true && existsAfter(/databases/$(database)/documents/slips/$(id))));
       // When an admin marks an order underpaid ("partial"), the student may send it back
       // to "pending" after paying the rest (topups +1, optional new reference).
       allow update: if isAdmin() || (signedIn() && resource.data.uid == request.auth.uid
