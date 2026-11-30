@@ -683,7 +683,7 @@ const TABS=[["home","home"],["explore","search"],["learn","book"],["news","news"
 let timer=null;
 function render(){
   clearInterval(timer);
-  const h=(location.hash.slice(1)||"home"),[v,...rest]=h.split("-"),arg=rest.join("-");
+  const h=(location.hash.slice(1)||"home"),[v0,...rest]=h.split("-"),arg=rest.join("-"),v=V[v0]&&v0[0]!="_"?v0:"home";
   let fn=V[v]||V.home;if(v!="play")V._vk=null;
   if(CLOAD&&!C.length&&["course","play","cert"].includes(v))fn=()=>`<div class="pad" style="padding-top:24px">${skel(2)}</div>`;
   const root=document.documentElement;if(S.theme=="auto")root.removeAttribute("data-theme");else root.setAttribute("data-theme",S.theme);
