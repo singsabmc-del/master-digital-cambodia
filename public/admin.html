@@ -290,6 +290,7 @@ details.set>:last-child{margin-bottom:14px}
 .g3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 10px}.cecol input{height:44px;padding:4px;width:100%}
 .ceim{display:flex;gap:8px;align-items:center;flex-wrap:wrap}.ceim img{height:52px;max-width:140px;object-fit:contain;border:1px solid var(--line);border-radius:8px;background:repeating-conic-gradient(#eee 0 25%,#fff 0 50%) 0 0/12px 12px}
 #cepv .cw{border-radius:6px}
+.gpv{border:1px solid var(--line);border-radius:12px;padding:12px 14px;background:#fff;font-family:Arial,sans-serif;max-width:600px}.gpv small{display:block;color:#202124;font-size:12px}.gpv b{display:block;color:#1a0dab;font-size:18px;font-weight:400;margin:4px 0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.gpv span{color:#4d5156;font-size:13px;line-height:1.5}
 </style>
 </head>
 <body>
@@ -455,6 +456,8 @@ function vpick(i){const lb=document.createElement("div");lb.className="lb";lb.in
     if(i=="sv"){const ta=$("#sv_video"),L=ta.value.split("\n").map(x=>x.trim()).filter(Boolean);if(!L.includes(v.guid))L.push(v.guid);ta.value=L.join("\n");lb.remove();return toast("បានបន្ថែមវីដេអូ · ចុច រក្សាទុក")}
     const f=k=>document.querySelector(`[data-l="${i}:${k}"]`);f("video").value=v.guid;const mn=f("min");if(mn&&!(+mn.value)&&v.length)mn.value=Math.max(1,Math.round(v.length/60));const km=f("km");if(km&&!km.value.trim()&&v.title)km.value=v.title.replace(/\.[a-z0-9]{2,4}$/i,"");
     lb.remove();toast("បានដាក់វីដេអូ · ចុច រក្សាទុក")}}
+const SEO0=["Master Digital – វគ្គសិក្សាអនឡាញ | Online Courses Cambodia", "Master Digital – រៀនជំនាញឌីជីថល និងវគ្គសិក្សាអនឡាញ ជាភាសាខ្មែរ ជាមួយគ្រូជំនាញ និងវិញ្ញាបនបត្រ។ Online courses in Cambodia: digital skills, design, business, languages and exam prep."];
+window.seoPv=function(){const t=$("#seo_title").value,d=$("#seo_desc").value;$("#seo_tn").textContent=t.length;$("#seo_dn").textContent=d.length;$("#seo_tn").style.color=t.length>60?"#d97706":"";$("#seo_dn").style.color=d.length>160?"#d97706":"";$("#seo_pt").textContent=t||SEO0[0];$("#seo_pd").textContent=d.length>160?d.slice(0,157)+"...":d};const seoPv=window.seoPv;
 const HSEC=[["ban", "ផ្ទាំងផ្សព្វផ្សាយ (Banner)"], ["tch", "គ្រូបង្រៀន"], ["cats", "ប្រភេទវគ្គសិក្សា"], ["cont", "បន្តការសិក្សា"], ["feat", "វគ្គសិក្សាពិសេស"], ["trend", "កំពុងពេញនិយម"], ["svc", "សេវាកម្ម"], ["why", "ស្ថិតិ (សិស្ស វគ្គ គ្រូ វិញ្ញាបនបត្រ)"], ["news", "ព័ត៌មាន"]];
 async function loadSvcs(){try{const q=await db.collection("services").get();A.svcs=q.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.order||0)-(b.order||0))}catch(e){A.svcs=[];toast(e.message)}}
 function viewSvcs(){if(A.svcs===undefined){A.svcs=null;loadSvcs().then(()=>{if(A.tab=="services")rerender()})}
@@ -672,6 +675,11 @@ function viewSettings(){
     <button class="btn" data-act="savecfg" data-id="notice">រក្សាទុក</button>`)
   +sec("news","ព័ត៌មាន (News)",`${(A.posts||[]).length} អត្ថបទ`,`<button class="btn w" data-act="pnew">${ic("plus")} សរសេរអត្ថបទថ្មី</button>${(A.posts||[]).map(x=>`<button class="item" data-act="pedit" data-id="${esc(x.id)}"><span style="flex:1"><b>${esc(x.km||x.en)}</b><span class="meta"><span>${fdate(x.created)}</span></span></span><span class="st ${x.published?"on":"off"}">${x.published?"បានផ្សាយ":"ព្រាង"}</span></button>`).join("")}<p class="meta" style="margin:8px 0 0">ពេលមានអត្ថបទបានផ្សាយ ១ ឬច្រើន App នឹងបង្ហាញតែអត្ថបទរបស់អ្នក (មិនបង្ហាញគំរូទៀត)។</p>`)
   +sec("home","ផ្នែកលើទំព័រដើម",(()=>{const h=c.home||{},off=HSEC.filter(x=>h[x[0]]===false).length;return off?"បិទ "+off+" ផ្នែក":"បង្ហាញទាំងអស់"})(),`<div class="help" style="margin-top:0">ជ្រើសផ្នែកដែលចង់បង្ហាញលើទំព័រដើមរបស់ App។ ផ្នែកដែលគ្មានវគ្គ (ឧ. មិនទាន់កំណត់វគ្គ "ពិសេស") នឹងលាក់ដោយស្វ័យប្រវត្តិ។</div>${HSEC.map(([k,l])=>`<label class="chk"><input type="checkbox" id="hs_${k}" ${(c.home||{})[k]===false?"":"checked"}> ${l}</label>`).join("")}<button class="btn" style="margin-top:8px" data-act="savecfg" data-id="home">រក្សាទុក</button>`)
+  +sec("seo","SEO · Google Search",(c.seo&&(c.seo.title||c.seo.desc))?"បានកែ":"លំនាំដើម",(()=>{const o=c.seo||{},ti=o.title||SEO0[0],de=o.desc||SEO0[1];return `<div class="help" style="margin-top:0">ចំណងជើង និងការពិពណ៌នា ដែលបង្ហាញក្នុងលទ្ធផលស្វែងរក Google។ Google ត្រូវការពេលពីរបីថ្ងៃ ដើម្បីបង្ហាញការកែប្រែ។</div>
+  <label class="fld"><span>Title (ចំណងជើង) · <b id="seo_tn">${ti.length}</b>/60</span><input id="seo_title" maxlength="90" value="${esc(ti)}" oninput="seoPv()"></label>
+  <label class="fld"><span>Meta description · <b id="seo_dn">${de.length}</b>/160</span><textarea id="seo_desc" rows="4" maxlength="320" oninput="seoPv()">${esc(de)}</textarea></label>
+  <p class="meta" style="margin:0 0 6px">មើលជាមុន (Google)</p><div class="gpv"><small>masterdigitalcambodia.com</small><b id="seo_pt">${esc(ti)}</b><span id="seo_pd">${esc(de.length>160?de.slice(0,157)+"...":de)}</span></div>
+  <div class="stack" style="margin-top:10px"><button class="btn" data-act="savecfg" data-id="seo">រក្សាទុក</button><button class="btn alt" data-act="seoreset">ប្រើលំនាំដើម</button></div>`})())
   +sec("bakong","Bakong KHQR",(c.bakong&&c.bakong.on&&c.bakong.acc)?"បានបើក · "+esc(c.bakong.acc):"មិនទាន់បើក",`
     <div class="help" style="margin-top:0">បង្កើត KHQR ដោយស្វ័យប្រវត្តិ សម្រាប់ការបញ្ជាទិញនីមួយៗ ដោយមានចំនួនទឹកប្រាក់ និងលេខវិក្កយបត្របំពេញស្រាប់។ សិស្សគ្រាន់តែស្កេន ហើយបង់ ដោយមិនបាច់វាយចំនួនទឹកប្រាក់។<br>Admin នៅតែអនុម័តដោយដៃ (មើល Slip) ដូចបច្ចុប្បន្ន។ <b>ការអនុម័តដោយស្វ័យប្រវត្តិ</b> ត្រូវការ Bakong API token និង Firebase Blaze plan (មើលខាងក្រោម)។</div>
     <label class="chk"><input type="checkbox" id="bk_on" ${c.bakong&&c.bakong.on?"checked":""}> បើក Bakong KHQR ក្នុងផ្ទាំងបង់ប្រាក់</label>
@@ -909,6 +917,7 @@ document.addEventListener("click",async ev=>{
   if(a=="vpick")return vpick(d.id);
   if(a=="vupclr"){A.vup=[];return vupPaint()}
   if(a=="vref"){A.vk=null;return rerender()}
+  if(a=="seoreset"){$("#seo_title").value=SEO0[0];$("#seo_desc").value=SEO0[1];seoPv();return toast("ចុច រក្សាទុក ដើម្បីប្រើលំនាំដើម")}
   if(a=="gosetbunny"){document.querySelectorAll(".lb").forEach(x=>x.remove());A.tab="settings";A.edit=null;A.pg=0;A.open="video";await bkey();render();const el=$("#bk_vkey")||$("#bl");if(el){el.scrollIntoView({block:"center"})}return}
   if(a=="savevkey"){const k=$("#bk_vkey").value.trim(),c=$("#bk_cdn").value.trim().replace(/^https?:\/\//,"").replace(/\/.*$/,"");if(c&&!/^[a-z0-9.-]+$/i.test(c))return toast("CDN Hostname មិនត្រឹមត្រូវ");const o={cdn:c,updated:FV.serverTimestamp()};if(k){if(!/^[A-Za-z0-9-]{20,80}$/.test(k))return toast("API Key មិនត្រឹមត្រូវ");o.key=k}else if(!(A.bk&&A.bk.key))return toast("សូមដាក់ API Key");
     try{await db.collection("adminonly").doc("bunny").set(o,{merge:true});A.bk=Object.assign({},A.bk||{},o);A.vk=null;toast("បានរក្សាទុក");rerender()}catch(e){toast(e.message)}return}
@@ -955,6 +964,7 @@ document.addEventListener("click",async ev=>{
   const v=id=>{const e=$("#"+id);return e?e.value.trim():""},ck=id=>{const e=$("#"+id);return !!(e&&e.checked)};
   try{
   if(a=="savecfg"){const k=d.id;
+    if(k=="seo"){const ti=v("seo_title").trim().slice(0,90),de=v("seo_desc").trim().slice(0,320);await saveCfg("seo",{title:ti==SEO0[0]?"":ti,desc:de==SEO0[1]?"":de});return rerender()}
     if(k=="home"){const o={};HSEC.forEach(([x])=>o[x]=ck("hs_"+x));await saveCfg("home",o);return rerender()}
     if(k=="bakong"){const acc=v("bk_acc"),name=v("bk_name"),on=ck("bk_on");if(on&&!/^[^@\s]+@[a-z0-9_]+$/i.test(acc))return toast("Bakong Account ID មិនត្រឹមត្រូវ (ឧ. yourname@aba)");if(on&&!/^[\x20-\x7e]{1,25}$/.test(name))return toast("ឈ្មោះត្រូវជាអក្សរឡាតាំង មិនលើស ២៥");
       const old=A.cfg.bakong||{};await saveCfg("bakong",{on,type:v("bk_type"),acc,name,city:v("bk_city")||"Phnom Penh",cur:v("bk_cur"),rate:+v("bk_rate")||4100,mid:v("bk_mid"),bank:v("bk_bank"),store:v("bk_store"),hasToken:!!old.hasToken});return rerender()}
