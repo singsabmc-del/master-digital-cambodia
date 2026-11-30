@@ -505,7 +505,7 @@ const expOf=id=>{const p=PAID[id];if(!p)return 0;if(p.exp)return +p.exp;const d=
 const isExpired=id=>{const x=expOf(id);return !!PAID[id]&&!!x&&x<Date.now()};
 const hasAccess=c=>!!c&&!BLOCKED&&(c.free||!FB||(!!PAID[c.id]&&!isExpired(c.id)));
 const pendOf=id=>ORD.find(o=>o.courseId==id&&(o.status=="pending"||o.status=="partial"));
-const prog=c=>{const e=S.en[c.id];return e?Math.min(100,Math.round(e.done.length/lesOf(c).length*100)):0};
+const prog=c=>{if(!c)return 0;const e=S.en[c.id];return e?Math.min(100,Math.round(e.done.length/lesOf(c).length*100)):0};
 
 function art(c,shape){
   if(c.img&&/^(data:image\/|https:)/.test(c.img))return `<img class="cimg" src="${esc(imgU(c.img))}" alt="" loading="lazy">`;
@@ -541,7 +541,7 @@ function topBar(title,back){return `<header class="top pad">${back?`<button clas
 const V={
 home(){
   const hs=k=>!(CFG.home&&CFG.home[k]===false),FT=C.filter(c=>c.f),TR=C.filter(c=>c.tr);
-  const ens=Object.keys(S.en).map(byId).filter(c=>prog(c)<100);const last=ens[0];
+  const ens=Object.keys(S.en).map(byId).filter(c=>c&&prog(c)<100);const last=ens[0];
   return `<header class="top pad"><img class="brand" src="/mark.png" alt="Master Digital"><div class="hello"><small>${t("hi")}${S.user?", "+esc(S.user.name):""}</small><b>${t("goal")}</b></div><button class="ib" data-bell aria-label="bell">${ic("bell")}${unread()?`<span class="dot"></span>`:""}</button></header>
   <div class="pad"><button class="search" data-go="explore">${ic("search")}<span>${t("ph")}</span></button>${instBanner()}${noticeOn()?`<button class="notice" data-bell>${ic("bell")}<span>${esc(noticeTxt())}</span></button>`:""}
   ${hs("ban")&&bans().length?`<div class="sec"><div class="hs" id="ban">${bans().map((b,i)=>`<button class="banner" data-go="${b.go}">${banArt(b,i)}<div class="bt"><b>${esc(b[S.lang])}</b><span>${esc(S.lang=="km"?b.skm:b.sen)}</span></div><span class="go">${t("cont2")} →</span></button>`).join("")}</div><div class="dots" id="dots">${bans().map((b,i)=>`<i class="${i?"":"on"}"></i>`).join("")}</div></div>`:""}
@@ -569,7 +569,7 @@ explore(arg){
   ${list.length?`<div class="grid2">${list.map(card).join("")}</div>`:CLOAD?skel(6):`<div class="empty">${emptyArt()}<p>${t("none")}</p></div>`}</div>`;
 },
 learn(){
-  const ids=Object.keys(S.en);const ip=ids.map(byId).filter(c=>prog(c)<100),fn=ids.map(byId).filter(c=>prog(c)==100);
+  const ids=Object.keys(S.en).filter(id=>byId(id));const ip=ids.map(byId).filter(c=>prog(c)<100),fn=ids.map(byId).filter(c=>prog(c)==100);
   const tab=V._lt||"ip",list=tab=="ip"?ip:fn;
   return `${topBar(t("learn"))}<div class="pad">${ids.length?`<div class="tabs"><button class="${tab=="ip"?"on":""}" data-lt="ip">${t("inprog")} (${n(ip.length)})</button><button class="${tab=="fn"?"on":""}" data-lt="fn">${t("fin")} (${n(fn.length)})</button></div>
   ${list.map(c=>`<button class="row" data-go="play-${c.id}"><div class="th">${art(c,"l")}</div><div style="flex:1"><h3>${esc(nm(c))}</h3><div class="meta">${esc(tea(c))}</div><div class="bar"><i style="width:${prog(c)}%;${prog(c)==100?"background:var(--mint)":""}"></i></div><div class="meta" style="margin-top:4px">${n(prog(c))}% · ${n(S.en[c.id].done.length)}/${n(lesOf(c).length)} ${t("les")}</div></div></button>`).join("")||`<div class="empty"><p>${t("none")}</p></div>`}`
@@ -577,7 +577,7 @@ learn(){
 },
 news(){const PS=PSTS();return `${topBar(t("news"))}<div class="pad"><p style="margin:0 0 8px;color:var(--mute)">${t("pdesc")}</p>${PS.length?`<div class="rows">${PS.map(post).join("")}</div>`:`<div class="empty">${emptyArt()}<p>${t("none")}</p></div>`}</div>`},
 me(){
-  const ids=Object.keys(S.en),fin=ids.filter(id=>prog(byId(id))==100);
+  const ids=Object.keys(S.en).filter(id=>byId(id)),fin=ids.filter(id=>prog(byId(id))==100);
   return `${topBar(t("me"))}<div class="pad narrow">${S.user?`<div class="prof"><div class="ava">${esc(S.user.name.slice(0,1))}</div><div><b>${esc(S.user.name)}</b><small>${esc(shownId(S.user.email))}</small></div></div>`:`<div class="prof"><div style="flex:1"><b>${t("welcome")}</b><small>${t("wsub")}</small></div><button class="btn alt" style="height:44px;background:#fff;color:#141417" data-login>${t("login")}</button></div>`}
   ${S.user?`<button class="portal-go" data-go="portal"><span class="pg-i">${ic("grid")}</span><span style="flex:1"><b>${t("portal")}</b><small>${t("portalS")}</small></span>${ic("chev")}</button>`:""}<div class="stats" style="grid-template-columns:repeat(3,minmax(0,1fr));margin:14px 0"><div class="st" style="background:var(--card);color:var(--ink)"><b>${n(ids.length)}</b><span style="color:var(--mute)">${t("sCourses")}</span></div><div class="st"><b>${n(fin.length)}</b><span style="color:var(--mute)">${t("fin")}</span></div><div class="st"><b>${n(S.fav.length)}</b><span>${t("fav")}</span></div></div>
   <div class="list"><button class="li" data-go="favs">${ic("heart")}<span>${t("fav")}</span><span class="v">${n(S.fav.length)}</span>${ic("chev")}</button><button class="li" data-go="certs">${ic("award")}<span>${t("certs")}</span><span class="v">${n(fin.length)}</span>${ic("chev")}</button>${ORD.length?`<button class="li" data-orders>${ic("card")}<span>${S.lang=="km"?"ការបញ្ជាទិញរបស់ខ្ញុំ":"My orders"}</span><span class="v">${n(ORD.length)}</span>${ic("chev")}</button>`:""}<button class="li" data-teach>${ic("teach")}<span>${t("teachme")}</span>${ic("chev")}</button></div>
@@ -631,7 +631,7 @@ teacher(id){
   ${cs.length?`<div class="sh" style="margin-top:20px"><h2>${L?"វគ្គសិក្សារបស់គ្រូ":"Courses"}</h2></div><div class="grid2">${cs.map(card).join("")}</div>`:""}</div>`;
 },
 favs(){const l=C.filter(c=>S.fav.includes(c.id));return `${topBar(t("fav"),1)}<div class="pad">${l.length?`<div class="grid2">${l.map(card).join("")}</div>`:`<div class="empty">${emptyArt()}<p>${t("none")}</p></div>`}</div>`},
-certs(){const l=Object.keys(S.en).map(byId).filter(c=>prog(c)==100);return `${topBar(t("certs"),1)}<div class="pad">${l.map(c=>`<button class="row" data-go="cert-${c.id}"><div class="th">${art(c,"z")}</div><div style="flex:1"><h3>${esc(nm(c))}</h3><div class="meta">${ic("award")} ${t("vcert")}</div></div></button>`).join("")||`<div class="empty">${emptyArt()}<p>${t("none")}</p></div>`}</div>`},
+certs(){const l=Object.keys(S.en).map(byId).filter(c=>c&&prog(c)==100);return `${topBar(t("certs"),1)}<div class="pad">${l.map(c=>`<button class="row" data-go="cert-${c.id}"><div class="th">${art(c,"z")}</div><div style="flex:1"><h3>${esc(nm(c))}</h3><div class="meta">${ic("award")} ${t("vcert")}</div></div></button>`).join("")||`<div class="empty">${emptyArt()}<p>${t("none")}</p></div>`}</div>`},
 course(id){
   const c=byId(id);if(!c)return V.home();const e=S.en[id],tab=V._ct||"about";
   if(!V._plan||V._planFor!=id){V._plan=bestPlan(c);V._planFor=id}
