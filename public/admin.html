@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#0f172a">
-<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="icon" href="/favicon.ico?v=2" sizes="any"><link rel="icon" type="image/png" sizes="96x96" href="/favicon.png?v=2">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
 
 <title>Master Digital Admin</title>
@@ -316,6 +316,7 @@ const SAMPLE={C:[
 {id:"c12",cat:"tech",km:"មូលដ្ឋានសុវត្ថិភាពអ៊ីនធឺណិត",en:"Cyber Security Fundamentals",t:"c",r:4.7,s:1030,h:18,tr:1,mul:1.2},
 {id:"c13",cat:"design",km:"កាត់តវីដេអូ និងបង្កើតមាតិកា",en:"Video Editing for Creators",t:"d",r:4.8,s:1560,h:11,mul:.9},
 {id:"c14",cat:"exam",km:"គីមីវិទ្យា ត្រៀមប្រឡងបាក់ឌុប",en:"Grade 12 Chemistry Prep",t:"e",r:4.6,s:3300,h:24,free:1}],TEA:{a:["កញ្ញា លី ម៉ារីណា","Ms. Ly Marina"],b:["លោក ហេង វិសាល","Mr. Heng Visal"],c:["លោក ស៊ុន ដារ៉ា","Mr. Sun Dara"],d:["កញ្ញា ចាន់ សុភា","Ms. Chan Sophea"],e:["លោក គឹម សុខា","Mr. Kim Sokha"],f:["កញ្ញា ទេព ស្រីនីត","Ms. Tep Sreynith"]},PL:{m1:9,m3:19,m6:29,y1:39,life:59},LES:{km:["ការណែនាំអំពីវគ្គសិក្សា","មូលដ្ឋានគ្រឹះដែលត្រូវដឹង","ឧបករណ៍ និងការរៀបចំ","អនុវត្តជាក់ស្តែង ផ្នែកទី១","អនុវត្តជាក់ស្តែង ផ្នែកទី២","គម្រោងតូចមួយ","កិច្ចការ និងតេស្តចុងក្រោយ"],en:["Course introduction","The essentials","Tools and setup","Hands-on practice, part 1","Hands-on practice, part 2","Mini project","Assignment and final quiz"]},DUR:[6,14,11,18,21,25,15]};
+function setFav(u){if(!u)return;document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]').forEach(l=>{l.href=u;l.removeAttribute("sizes");l.removeAttribute("type")})}
 function applyTheme(){let m="auto";try{m=localStorage.getItem("md-admin-theme")||"auto"}catch(e){}if(m=="auto")document.documentElement.removeAttribute("data-theme");else document.documentElement.setAttribute("data-theme",m)}
 applyTheme();
 firebase.initializeApp(firebaseConfig);
@@ -808,7 +809,7 @@ async function loadCourses(){const s=await db.collection("courses").get();A.cour
 async function loadUsers(){try{const s=await db.collection("users").get();A.users=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>((b.created&&b.created.seconds)||0)-((a.created&&a.created.seconds)||0))}catch(e){A.users=[];toast(e.message)}}
 async function loadOrders(){try{const s=await db.collection("orders").get();A.orders=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>((b.created&&b.created.seconds)||0)-((a.created&&a.created.seconds)||0))}catch(e){A.orders=[];toast(e.message)}}
 async function loadAdmins(){try{const s=await db.collection("admins").get();A.admins=s.docs.map(d=>Object.assign({id:d.id},d.data()))}catch(e){A.admins=[]}}
-async function loadCfg(){const c=await db.collection("config").doc("public").get();A.cfg=c.exists?c.data():{};A.bunny=A.cfg.bunnyLibraryId||"";applyBrand();applyCats()}
+async function loadCfg(){const c=await db.collection("config").doc("public").get();A.cfg=c.exists?c.data():{};setFav((A.cfg.brand||{}).mark);A.bunny=A.cfg.bunnyLibraryId||"";applyBrand();applyCats()}
 const FV=firebase.firestore.FieldValue;
 function readBanners(){const B=JSON.parse(JSON.stringify(A.cfg.banners||[]));document.querySelectorAll("[data-b]").forEach(el=>{const [i,f]=el.dataset.b.split(":");B[+i][f]=el.value.trim()});return B}
 const BNAME=()=>(A.cfg&&A.cfg.brand&&A.cfg.brand.name)||"Master Digital";
