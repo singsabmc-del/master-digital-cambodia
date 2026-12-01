@@ -819,8 +819,15 @@ async function loadTeachers(){try{const s=await db.collection("teachers").get();
 async function loadReviews(){try{const s=await db.collection("reviews").get();A.reviews=s.docs.map(d=>Object.assign({id:d.id},d.data()))}catch(e){A.reviews=[]}}
 async function loadPosts(){try{const s=await db.collection("posts").get();A.posts=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>((b.created&&b.created.seconds)||0)-((a.created&&a.created.seconds)||0))}catch(e){A.posts=[]}}
 async function loadCourses(){const s=await db.collection("courses").get();A.courses=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>(a.order||0)-(b.order||0))}
-async function loadUsers(){try{const s=await db.collection("users").get();A.users=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>((b.created&&b.created.seconds)||0)-((a.created&&a.created.seconds)||0))}catch(e){A.users=[];toast(e.message)}}
-async function loadOrders(){try{const s=await db.collection("orders").get();A.orders=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>((b.created&&b.created.seconds)||0)-((a.created&&a.created.seconds)||0))}catch(e){A.orders=[];toast(e.message)}}
+async function loadUsers(){if(ALV.length)return A._pu;try{const s=await db.collection("users").get();A.users=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>((b.created&&b.created.seconds)||0)-((a.created&&a.created.seconds)||0))}catch(e){A.users=[];toast(e.message)}}
+/* Live orders + students: listeners deliver only changed docs. The screen refreshes on its own
+   only on read-only tabs and never while a form or popup is open, so edits are never lost. */
+let ALV=[],ALT=0;
+function aLiveRender(){clearTimeout(ALT);ALT=setTimeout(()=>{const a=document.activeElement;if(!["dash","orders","students","reports"].includes(A.tab)||A.edit||document.querySelector(".lb,.modal.on,#sheet.on,main form,.main form")||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))){A.livePend=1;return}A.livePend=0;const y=scrollY;rerender();scrollTo(0,y)},500)}
+function aLive(){ALV.forEach(f=>{try{f()}catch(e){}});ALV=[];if(!db.collection("orders").onSnapshot)return;let f1=1,f2=1,r1,r2;A._po=new Promise(r=>r1=r);A._pu=new Promise(r=>r2=r);
+  ALV.push(db.collection("orders").onSnapshot(s=>{const old=A.orders?A.orders.length:0;A.orders=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>((b.created&&b.created.seconds)||0)-((a.created&&a.created.seconds)||0));if(f1){f1=0;r1();return}const added=s.docChanges?s.docChanges().filter(c=>c.type=="added").length:0;if(added&&A.orders.length>old)toast("🛒 មានការបញ្ជាទិញថ្មី");aLiveRender()},e=>{console.warn(e);r1()}));
+  ALV.push(db.collection("users").onSnapshot(s=>{A.users=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>((b.created&&b.created.seconds)||0)-((a.created&&a.created.seconds)||0));if(f2){f2=0;r2();return}aLiveRender()},e=>{console.warn(e);r2()}))}
+async function loadOrders(){if(ALV.length)return A._po;try{const s=await db.collection("orders").get();A.orders=s.docs.map(d=>Object.assign({id:d.id},d.data())).sort((a,b)=>((b.created&&b.created.seconds)||0)-((a.created&&a.created.seconds)||0))}catch(e){A.orders=[];toast(e.message)}}
 async function loadAdmins(){try{const s=await db.collection("admins").get();A.admins=s.docs.map(d=>Object.assign({id:d.id},d.data()))}catch(e){A.admins=[]}}
 async function loadCfg(){const c=await db.collection("config").doc("public").get();A.cfg=c.exists?c.data():{};setFav((A.cfg.brand||{}).mark);A.bunny=A.cfg.bunnyLibraryId||"";applyBrand();applyCats()}
 const FV=firebase.firestore.FieldValue;
@@ -1019,7 +1026,7 @@ auth.onAuthStateChanged(async u=>{
   A.user=u;A.admin=false;A.edit=null;A.tedit=null;A.users=null;A.stu=null;
   if(u){$("#app").innerHTML=`${top("Master Digital Admin","កំពុងផ្ទុក...")}`;
     try{const d=await db.collection("admins").doc(u.uid).get();A.admin=d.exists}catch(e){A.admin=false}
-    if(A.admin){try{await Promise.all([loadCourses(),loadCfg(),loadUsers(),loadOrders(),loadAdmins(),loadTeachers(),loadReviews(),loadPosts()])}catch(e){toast(e.message)}restoreHash()}}
+    if(A.admin){aLive();try{await Promise.all([loadCourses(),loadCfg(),loadUsers(),loadOrders(),loadAdmins(),loadTeachers(),loadReviews(),loadPosts()])}catch(e){toast(e.message)}restoreHash()}}
   render();
 });
 }

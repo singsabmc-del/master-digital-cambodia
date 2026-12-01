@@ -830,9 +830,20 @@ setInterval(()=>{if(!S.user||!V._vk||document.visibilityState!="visible"||!locat
   const [id,ci]=V._vk.split(":"),e=S.en[id],c=byId(id);if(!e||!c||!hasAccess(c))return;
   const lim=Math.max(30,3*(+((lesOf(c)[+ci]||{}).min)||0))*60;if((V._vs||0)>=lim)return;
   V._vs=(V._vs||0)+15;e.sec=(e.sec||0)+15;e.ls=e.ls||{};e.ls[ci]=(e.ls[ci]||0)+15;e.last=Date.now();if(++WT_DIRTY>=4){WT_DIRTY=0;save()}},15000);
+/* Live data: Firestore listeners send only the documents that changed (1 read per changed doc),
+   so the app stays fresh without polling. Re-render is debounced and held while a video plays or
+   the user is typing, so a background update never interrupts them. */
+let LRT=0,LRP=0,LIVEU=[];
+function liveRender(){clearTimeout(LRT);LRT=setTimeout(()=>{const a=document.activeElement;
+  if(location.hash.startsWith("#play-")||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))){LRP=1;return}
+  LRP=0;const y=scrollY;render();scrollTo(0,y)},400)}
+function live(ref,ok,bad){if(ref.onSnapshot)return ref.onSnapshot(ok,e=>{console.warn(e);if(bad)bad(e)});return ref.get().then(ok).catch(e=>{console.warn(e);if(bad)bad(e)})}
+function liveMine(u){LIVEU.forEach(f=>{try{f()}catch(e){}});LIVEU=[];if(!u)return;const du=db.collection("users").doc(u.uid);if(!du.onSnapshot)return;
+  LIVEU.push(du.onSnapshot(d=>{if(!d.exists)return;const x=d.data(),b=JSON.stringify([PAID,BLOCKED]);PAID=x.paid||{};BLOCKED=!!x.blocked;if(JSON.stringify([PAID,BLOCKED])!=b)liveRender()},e=>console.warn(e)));
+  LIVEU.push(db.collection("orders").where("uid","==",u.uid).onSnapshot(q=>{const n=q.docs.map(x=>Object.assign({id:x.id},x.data())).sort((a,b)=>tsMs(b.created)-tsMs(a.created));const ch=JSON.stringify(n.map(o=>[o.id,o.status,o.topups||0]))!=JSON.stringify(ORD.map(o=>[o.id,o.status,o.topups||0]));ORD=n;if(ch)liveRender()},e=>console.warn(e)))}
 async function refreshMine(){if(!FB||!auth.currentUser)return;const u=auth.currentUser;try{const [d,q]=await Promise.all([db.collection("users").doc(u.uid).get(),db.collection("orders").where("uid","==",u.uid).get()]);if(d.exists){const x=d.data();PAID=x.paid||{};BLOCKED=!!x.blocked}ORD=q.docs.map(x=>Object.assign({id:x.id},x.data())).sort((a,b)=>tsMs(b.created)-tsMs(a.created));if(!$("#sheet").classList.contains("on"))render()}catch(e){}}
 const flushWT=()=>{if(WT_DIRTY){WT_DIRTY=0;save()}};
-addEventListener("visibilitychange",()=>{if(document.visibilityState=="hidden")flushWT();else refreshMine()});addEventListener("pagehide",flushWT);addEventListener("hashchange",flushWT);
+addEventListener("visibilitychange",()=>{if(document.visibilityState=="hidden")flushWT();else{if(!LIVEU.length)refreshMine();if(LRP)liveRender()}});addEventListener("pagehide",flushWT);addEventListener("hashchange",flushWT);
 const fmtDur=(sec,L)=>{const m=Math.round((sec||0)/60),h=Math.floor(m/60);return L?(h?n(h)+" ម៉ោង ":"")+n(m%60)+" នាទី":(h?h+"h ":"")+(m%60)+"m"};
 const seenKey=()=>"md-seen-"+((auth&&auth.currentUser&&auth.currentUser.uid)||"");
 const seenAt=()=>{try{return +localStorage.getItem(seenKey())||0}catch(e){return 0}};
@@ -989,26 +1000,26 @@ document.addEventListener("click",ev=>{
   if(el.hasAttribute("data-reset")){try{localStorage.removeItem("saray")}catch(e){}location.hash="home";location.reload()}
 });
 const HST=[location.hash.slice(1)||"home"];
-addEventListener("hashchange",()=>{const h=location.hash.slice(1)||"home";if(HST[HST.length-1]!=h){if(HST.length>1&&HST[HST.length-2]==h)HST.pop();else{HST.push(h);if(HST.length>50)HST.shift()}}close();render()});
+addEventListener("hashchange",()=>{LRP=0;const h=location.hash.slice(1)||"home";if(HST[HST.length-1]!=h){if(HST.length>1&&HST[HST.length-2]==h)HST.pop();else{HST.push(h);if(HST.length>50)HST.shift()}}close();render()});
 function backOf(h){const [v,...r]=h.split("-"),id=r.join("-");return v=="play"?"course-"+id:v=="cert"?"certs":["certs","favs","portal"].includes(v)?"me":v=="post"?"news":["course","cat","teacher","service"].includes(v)?"explore":"home"}
 function goBack(){const cur=location.hash.slice(1)||"home",v=cur.split("-")[0];let t=HST.length>1?HST[HST.length-2]:"";
   if(!t||t==cur||(v=="play"&&t.startsWith("play-")))t=backOf(cur);if(t==cur)t="home";
   HST.pop();if(HST[HST.length-1]!=t)HST.push(t);location.replace("#"+t);window.scrollTo(0,0)}
-if(FB){db.collection("courses").where("published","==",true).get().then(q=>{
-  CLOAD=false;REAL=true;{C=q.docs.map(d=>{const x=d.data();return {id:d.id,cat:x.cat||"tech",km:x.km||"",en:x.en||"",tk:x.tk||"",te:x.te||"",teacherId:x.teacherId||"",r:x.rating||5,s:x.students||0,h:x.hours||0,f:!!x.featured,tr:!!x.trending,free:!!x.free,intro:x.intro||"",prices:x.prices||{},oprices:x.oprices||{},dk:x.dk||"",de:x.de||"",lessons:(x.lessons||[]).map(l=>({km:l.km||"",en:l.en||"",min:+l.min||0,video:l.video||""})),order:x.order||0,img:x.img||"",pv:x.pv!=null?+x.pv:0}}).sort((a,b)=>a.order-b.order);try{localStorage.setItem("md_c",JSON.stringify(C))}catch(e){try{localStorage.removeItem("md_c")}catch(e2){}}applyRatings();render()}
-}).catch(e=>{console.warn(e);CLOAD=false;render()});
-db.collection("posts").where("published","==",true).get().then(q=>{if(!q.empty){POSTS2=q.docs.map(d=>Object.assign({id:d.id,real:1},d.data())).sort((a,b)=>tsMs(b.created)-tsMs(a.created));render()}}).catch(e=>console.warn(e));
+if(FB){live(db.collection("courses").where("published","==",true),q=>{const first=CLOAD;
+  CLOAD=false;REAL=true;{C=q.docs.map(d=>{const x=d.data();return {id:d.id,cat:x.cat||"tech",km:x.km||"",en:x.en||"",tk:x.tk||"",te:x.te||"",teacherId:x.teacherId||"",r:x.rating||5,s:x.students||0,h:x.hours||0,f:!!x.featured,tr:!!x.trending,free:!!x.free,intro:x.intro||"",prices:x.prices||{},oprices:x.oprices||{},dk:x.dk||"",de:x.de||"",lessons:(x.lessons||[]).map(l=>({km:l.km||"",en:l.en||"",min:+l.min||0,video:l.video||""})),order:x.order||0,img:x.img||"",pv:x.pv!=null?+x.pv:0}}).sort((a,b)=>a.order-b.order);try{localStorage.setItem("md_c",JSON.stringify(C))}catch(e){try{localStorage.removeItem("md_c")}catch(e2){}}applyRatings();if(first)render();else liveRender()}
+},e=>{CLOAD=false;render()});
+live(db.collection("posts").where("published","==",true),q=>{if(!q.empty||POSTS2){POSTS2=q.docs.map(d=>Object.assign({id:d.id,real:1},d.data())).sort((a,b)=>tsMs(b.created)-tsMs(a.created));liveRender()}});
 db.collection("reviews").get().then(q=>{REVS=q.docs.map(d=>Object.assign({id:d.id},d.data()));applyRatings();render()}).catch(e=>console.warn(e));
-db.collection("services").get().then(q=>{SVC=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>x.published!==false).sort((a,b)=>(a.order||0)-(b.order||0));if(SVC.length)render()}).catch(e=>console.warn(e));
-db.collection("teachers").get().then(q=>{TCH=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>x.published!==false).sort((a,b)=>(a.order||0)-(b.order||0));if(TCH.length)render()}).catch(e=>console.warn(e));
-db.collection("config").doc("public").get().then(d=>{if(d.exists){CFG=d.data()||{};try{localStorage.setItem("md_cfg",JSON.stringify(CFG))}catch(e){try{localStorage.removeItem("md_cfg")}catch(e2){}}BUNNY=CFG.bunnyLibraryId||"";applyBrand();applyCats();render()}}).catch(e=>console.warn(e));
+live(db.collection("services"),q=>{const had=SVC.length;SVC=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>x.published!==false).sort((a,b)=>(a.order||0)-(b.order||0));if(SVC.length||had)liveRender()});
+live(db.collection("teachers"),q=>{const had=TCH.length;TCH=q.docs.map(d=>Object.assign({id:d.id},d.data())).filter(x=>x.published!==false).sort((a,b)=>(a.order||0)-(b.order||0));if(TCH.length||had)liveRender()});
+let cfg1=1;live(db.collection("config").doc("public"),d=>{if(d.exists){CFG=d.data()||{};try{localStorage.setItem("md_cfg",JSON.stringify(CFG))}catch(e){try{localStorage.removeItem("md_cfg")}catch(e2){}}BUNNY=CFG.bunnyLibraryId||"";applyBrand();applyCats();if(cfg1){cfg1=0;render()}else liveRender()}});
 auth.onAuthStateChanged(async u=>{
-  if(!u){S.user=null;S.en={};S.fav=[];S.act={};S.pro={};PAID={};ORD=[];BLOCKED=false;ISADMIN=false;return render()}
+  if(!u){liveMine(null);S.user=null;S.en={};S.fav=[];S.act={};S.pro={};PAID={};ORD=[];BLOCKED=false;ISADMIN=false;return render()}
   S.user={name:u.displayName||shownId(u.email),email:u.email};
   try{const d=await db.collection("users").doc(u.uid).get();if(d.exists){const x=d.data();S.en=x.en||{};S.fav=x.fav||[];S.act=x.act||{};S.pro=x.pro||{};S.since=x.created||x.updated||null;PAID=x.paid||{};BLOCKED=!!x.blocked;if(x.name)S.user.name=x.name}else{await db.collection("users").doc(u.uid).set({created:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}).catch(()=>{});save();tgSend(`🆕 សិស្សថ្មីបានចុះឈ្មោះ\nឈ្មោះ: ${(S.user&&S.user.name)||u.displayName||"-"}\nទូរសព្ទ: ${shownId(u.email)}\n👉 ${location.origin}/admin#students`,"signup")}}catch(e){toast(e.message)}
   try{const q=await db.collection("orders").where("uid","==",u.uid).get();ORD=q.docs.map(x=>Object.assign({id:x.id},x.data())).sort((a,b)=>((b.created&&b.created.seconds)||0)-((a.created&&a.created.seconds)||0))}catch(e){console.warn(e)}
   try{ISADMIN=(await db.collection("admins").doc(u.uid).get()).exists}catch(e){}
-  render()})}
+  liveMine(u);render()})}
 render();
 }
 </script>
