@@ -688,13 +688,15 @@ function render(){
   if(CLOAD&&!C.length&&["course","play","cert"].includes(v))fn=()=>`<div class="pad" style="padding-top:24px">${skel(2)}</div>`;
   const root=document.documentElement;if(S.theme=="auto")root.removeAttribute("data-theme");else root.setAttribute("data-theme",S.theme);
   root.lang=S.lang;
-  if(CFG.maintenance&&CFG.maintenance.on&&!ISADMIN){document.body.classList.add("sub");$("#nav").innerHTML="";$("#view").innerHTML=`<div class="maint"><img src="${BR("/mark.png")}" alt=""><h1>${S.lang=="km"?"កំពុងថែទាំប្រព័ន្ធ":"Under maintenance"}</h1><p>${esc(CFG.maintenance.msg||"")}</p>${contactHtml(1)}</div>`;return}
-  $("#view").innerHTML=BR(`<div class="view">${BLOCKED?`<div class="blocked pad">${S.lang=="km"?"គណនីរបស់អ្នកត្រូវបានផ្អាក។ សូមទាក់ទង Admin។":"Your account is suspended. Please contact the admin."}</div>`:""}${fn(arg)}</div>`);
+  if(CFG.maintenance&&CFG.maintenance.on&&!ISADMIN){document.body.classList.add("sub");$("#nav").innerHTML="";$("#nav")._h=null;$("#view")._h=null;$("#view").innerHTML=`<div class="maint"><img src="${BR("/mark.png")}" alt=""><h1>${S.lang=="km"?"កំពុងថែទាំប្រព័ន្ធ":"Under maintenance"}</h1><p>${esc(CFG.maintenance.msg||"")}</p>${contactHtml(1)}</div>`;return}
+  const vh=BR(`<div class="view">${BLOCKED?`<div class="blocked pad">${S.lang=="km"?"គណនីរបស់អ្នកត្រូវបានផ្អាក។ សូមទាក់ទង Admin។":"Your account is suspended. Please contact the admin."}</div>`:""}${fn(arg)}</div>`);
+  /* skip the DOM swap when nothing visible changed (live updates, repeated renders) so the page never flickers */
+  const vw=$("#view"),same=vh===vw._h;if(!same){vw.innerHTML=vh;vw._h=vh}
   const tab=TABS.find(x=>x[0]==v)?v:null;
   document.body.classList.toggle("sub",!tab);$("#app").style.paddingBottom=tab?"":"0";
-  $("#nav").innerHTML=BR(`<img class="navlogo lgl" src="/logo.png" alt="Master Digital"><img class="navlogo lgd" src="/logo-dark.png" alt="Master Digital">`)+TABS.map(([id,i])=>`<button class="${tab==id?"on":""}" data-go="${id}"><span class="nb">${ic(i)}</span>${t(id)}</button>`).join("");
+  const nvh=BR(`<img class="navlogo lgl" src="/logo.png" alt="Master Digital"><img class="navlogo lgd" src="/logo-dark.png" alt="Master Digital">`)+TABS.map(([id,i])=>`<button class="${tab==id?"on":""}" data-go="${id}"><span class="nb">${ic(i)}</span>${t(id)}</button>`).join("");const nv=$("#nav");if(nv._h!==nvh){nv.innerHTML=nvh;nv._h=nvh}
   const q=$("#q");if(q){q.oninput=()=>{V._q=q.value;const pos=q.selectionStart;render();const q2=$("#q");q2.focus();try{q2.setSelectionRange(pos,pos)}catch(e){}};if(V._focus){q.focus();V._focus=0}}
-  const ban=$("#ban");if(ban){ban.onscroll=()=>{const i=Math.round(ban.scrollLeft/(ban.firstElementChild.offsetWidth+12));document.querySelectorAll("#dots i").forEach((d,j)=>d.classList.toggle("on",i==j))};let bi=0;timer=setInterval(()=>{bi=(bi+1)%bans().length;ban.scrollTo({left:bi*(ban.firstElementChild.offsetWidth+12),behavior:"smooth"})},4500)}
+  const ban=$("#ban");if(ban){ban.onscroll=()=>{const i=Math.round(ban.scrollLeft/(ban.firstElementChild.offsetWidth+12));document.querySelectorAll("#dots i").forEach((d,j)=>d.classList.toggle("on",i==j))};timer=setInterval(()=>{const w=ban.firstElementChild.offsetWidth+12,bi=(Math.round(ban.scrollLeft/w)+1)%bans().length;ban.scrollTo({left:bi*(ban.firstElementChild.offsetWidth+12),behavior:"smooth"})},4500)}
   const pp=$("#pp");if(pp){let on=0,sec=0;const max=((lesOf(byId(V._curFor))[V._cur]||{}).min||1)*60;pp.onclick=()=>{on=!on;pp.innerHTML=ic(on?"pause":"play");clearInterval(timer);if(on)timer=setInterval(()=>{sec=Math.min(max,sec+15);$("#tm").textContent=Math.floor(sec/60)+":"+String(sec%60).padStart(2,"0");$("#tk").style.width=(sec/max*100)+"%"},250)}}
 }
 function go(h){if(location.hash.slice(1)==h)render();else location.hash=h;window.scrollTo(0,0)}
@@ -1000,7 +1002,7 @@ document.addEventListener("click",ev=>{
   if(el.hasAttribute("data-reset")){try{localStorage.removeItem("saray")}catch(e){}location.hash="home";location.reload()}
 });
 const HST=[location.hash.slice(1)||"home"];
-addEventListener("hashchange",()=>{LRP=0;const h=location.hash.slice(1)||"home";if(HST[HST.length-1]!=h){if(HST.length>1&&HST[HST.length-2]==h)HST.pop();else{HST.push(h);if(HST.length>50)HST.shift()}}close();render()});
+addEventListener("hashchange",()=>{LRP=0;$("#view")._h=null;const h=location.hash.slice(1)||"home";if(HST[HST.length-1]!=h){if(HST.length>1&&HST[HST.length-2]==h)HST.pop();else{HST.push(h);if(HST.length>50)HST.shift()}}close();render()});
 function backOf(h){const [v,...r]=h.split("-"),id=r.join("-");return v=="play"?"course-"+id:v=="cert"?"certs":["certs","favs","portal"].includes(v)?"me":v=="post"?"news":["course","cat","teacher","service"].includes(v)?"explore":"home"}
 function goBack(){const cur=location.hash.slice(1)||"home",v=cur.split("-")[0];let t=HST.length>1?HST[HST.length-2]:"";
   if(!t||t==cur||(v=="play"&&t.startsWith("play-")))t=backOf(cur);if(t==cur)t="home";
