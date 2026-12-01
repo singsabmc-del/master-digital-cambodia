@@ -666,6 +666,10 @@ function viewSettings(){
     <button class="btn" data-act="savecfg" data-id="notice">រក្សាទុក</button>`)
   +sec("news","ព័ត៌មាន (News)",`${(A.posts||[]).length} អត្ថបទ`,`<button class="btn w" data-act="pnew">${ic("plus")} សរសេរអត្ថបទថ្មី</button>${(A.posts||[]).map(x=>`<button class="item" data-act="pedit" data-id="${esc(x.id)}"><span style="flex:1"><b>${esc(x.km||x.en)}</b><span class="meta"><span>${fdate(x.created)}</span></span></span><span class="st ${x.published?"on":"off"}">${x.published?"បានផ្សាយ":"ព្រាង"}</span></button>`).join("")}<p class="meta" style="margin:8px 0 0">ពេលមានអត្ថបទបានផ្សាយ ១ ឬច្រើន App នឹងបង្ហាញតែអត្ថបទរបស់អ្នក (មិនបង្ហាញគំរូទៀត)។</p>`)
   +sec("home","ផ្នែកលើទំព័រដើម",(()=>{const h=c.home||{},off=HSEC.filter(x=>h[x[0]]===false).length;return off?"បិទ "+off+" ផ្នែក":"បង្ហាញទាំងអស់"})(),`<div class="help" style="margin-top:0">ជ្រើសផ្នែកដែលចង់បង្ហាញលើទំព័រដើមរបស់ App។ ផ្នែកដែលគ្មានវគ្គ (ឧ. មិនទាន់កំណត់វគ្គ "ពិសេស") នឹងលាក់ដោយស្វ័យប្រវត្តិ។</div>${HSEC.map(([k,l])=>`<label class="chk"><input type="checkbox" id="hs_${k}" ${(c.home||{})[k]===false?"":"checked"}> ${l}</label>`).join("")}<button class="btn" style="margin-top:8px" data-act="savecfg" data-id="home">រក្សាទុក</button>`)
+  +sec("greet","សារស្វាគមន៍លើទំព័រដើម",esc(((c.greet||{}).km)||"តោះរៀនអ្វីថ្មីថ្ងៃនេះ!"),`<div class="help" style="margin-top:0">អក្សរធំ នៅក្រោម "សួស្តី, ឈ្មោះសិស្ស" លើទំព័រដើម។ ទុកទទេ = ប្រើអក្សរលំនាំដើម។</div>
+  <label class="fld"><span>ខ្មែរ</span><input id="gr_km" maxlength="80" value="${esc((c.greet||{}).km||"")}" placeholder="តោះរៀនអ្វីថ្មីថ្ងៃនេះ!"></label>
+  <label class="fld"><span>English</span><input id="gr_en" maxlength="80" value="${esc((c.greet||{}).en||"")}" placeholder="Let's learn something new today!"></label>
+  <button class="btn" data-act="savecfg" data-id="greet">រក្សាទុក</button>`)
   +sec("seo","SEO · Google Search",(c.seo&&(c.seo.title||c.seo.desc))?"បានកែ":"លំនាំដើម",(()=>{const o=c.seo||{},ti=o.title||SEO0[0],de=o.desc||SEO0[1];return `<div class="help" style="margin-top:0">ចំណងជើង និងការពិពណ៌នា ដែលបង្ហាញក្នុងលទ្ធផលស្វែងរក Google។ Google ត្រូវការពេលពីរបីថ្ងៃ ដើម្បីបង្ហាញការកែប្រែ។</div>
   <label class="fld"><span>Title (ចំណងជើង) · <b id="seo_tn">${ti.length}</b>/60</span><input id="seo_title" maxlength="90" value="${esc(ti)}" oninput="seoPv()"></label>
   <label class="fld"><span>Meta description · <b id="seo_dn">${de.length}</b>/160</span><textarea id="seo_desc" rows="4" maxlength="320" oninput="seoPv()">${esc(de)}</textarea></label>
@@ -963,6 +967,7 @@ document.addEventListener("click",async ev=>{
   const v=id=>{const e=$("#"+id);return e?e.value.trim():""},ck=id=>{const e=$("#"+id);return !!(e&&e.checked)};
   try{
   if(a=="savecfg"){const k=d.id;
+    if(k=="greet"){await saveCfg("greet",{km:v("gr_km").trim().slice(0,80),en:v("gr_en").trim().slice(0,80)});return rerender()}
     if(k=="seo"){const ti=v("seo_title").trim().slice(0,90),de=v("seo_desc").trim().slice(0,320);await saveCfg("seo",{title:ti==SEO0[0]?"":ti,desc:de==SEO0[1]?"":de});return rerender()}
     if(k=="home"){const o={};HSEC.forEach(([x])=>o[x]=ck("hs_"+x));await saveCfg("home",o);return rerender()}
     if(k=="bakong"){const acc=v("bk_acc"),name=v("bk_name"),on=ck("bk_on");if(on&&!/^[^@\s]+@[a-z0-9_]+$/i.test(acc))return toast("Bakong Account ID មិនត្រឹមត្រូវ (ឧ. yourname@aba)");if(on&&!/^[\x20-\x7e]{1,25}$/.test(name))return toast("ឈ្មោះត្រូវជាអក្សរឡាតាំង មិនលើស ២៥");
