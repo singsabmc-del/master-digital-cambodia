@@ -258,8 +258,26 @@ body{background:var(--field)}
 .nav button:hover{background:var(--card)}
 .nav button.on{background:var(--pri2)}
 .nav .nb{width:auto;height:auto;background:none!important}
-.search{max-width:640px}
-.hs .banner{width:calc(50% - 6px);height:230px}
+.search{max-width:none}
+.top .brand{display:none}
+.top .hello b{font-size:24px}
+.hs .banner{width:calc(50% - 6px);height:250px}
+#ban .banner:only-child{width:100%;height:300px}
+#ban .banner:only-child .bt{left:44px;top:44px}#ban .banner:only-child .bt b{font-size:34px}#ban .banner:only-child .bt span{font-size:16px;margin-top:8px}#ban .banner:only-child .go{left:44px;bottom:40px;padding:10px 20px;font-size:15px}
+.dots i:only-child{display:none}
+.hs.fgrid:not(#ban){grid-template-columns:repeat(auto-fit,minmax(460px,1fr))}
+.fgrid .cc{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-content:start;column-gap:24px;row-gap:6px;padding:14px;border:1px solid var(--line);border-radius:24px;background:var(--bg);transition:box-shadow .2s,transform .2s}
+.fgrid .cc:only-child{grid-template-columns:440px minmax(0,1fr);column-gap:32px;padding:16px}.fgrid .cc:only-child h3{font-size:24px;margin-top:14px}
+.fgrid .cc>.th{grid-row:1/span 5;grid-column:1;margin:0}
+.fgrid .cc>*:not(.th){grid-column:2}
+.fgrid .cc h3{font-size:20px;margin:8px 0 4px;-webkit-line-clamp:3}
+.fgrid .cc .price{margin-top:8px}
+.fgrid .cc .price b{font-size:24px}
+.cc .th>img,.cc .th>svg{transition:transform .35s}
+.cc:hover .th>img,.cc:hover .th>svg{transform:scale(1.04)}
+.cc:hover h3{color:var(--pri)}
+.fgrid .cc:hover{box-shadow:0 12px 32px rgba(15,23,42,.08);transform:translateY(-2px)}
+.sheet:not(.on){visibility:hidden;transition:transform .25s,opacity .25s,visibility 0s .25s}
 .banner .bt b{font-size:24px}
 .hs:not(#ban){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:20px;overflow:visible}
 .cc{width:auto}
@@ -269,7 +287,8 @@ body{background:var(--field)}
 .grid2{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:26px 20px}
 .rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px}
 .rows>.row,.rows>.post{border-top:1px solid var(--line)}
-.cont{max-width:680px}
+.cont{max-width:none;padding:16px 20px}
+.lrows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px}.lrows>.empty{grid-column:1/-1}
 .sec{margin-top:36px}
 .narrow{max-width:760px}
 .inst{max-width:680px}
@@ -333,7 +352,7 @@ button.teach{width:100%;text-align:left;color:inherit}.teach .tav{object-fit:cov
 .thero{text-align:center;padding:8px 0 4px}.thero img,.thero .tini{width:128px;height:128px;border-radius:50%;object-fit:cover;margin:0 auto 12px;display:block;box-shadow:0 10px 30px rgba(15,23,42,.15)}.thero .tini{display:grid;font-size:48px}
 .thero h1{font-size:22px;margin:0}.thero p{color:var(--mute);margin:4px 0 0}
 .tlinks{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.tlinks a{padding:8px 14px;border-radius:99px;background:var(--pri2);color:var(--pri);font-weight:600;font-size:14px;text-decoration:none}
-@media(min-width:900px){.trow{margin:0;padding:0;flex-wrap:wrap}.trow button{width:140px}}
+@media(min-width:900px){.trow{margin:0;padding:0;flex-wrap:wrap;gap:16px}.trow button{width:160px;padding:18px 10px}.trow img,.trow .tini{width:88px;height:88px}}
 .newdot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#ef4444;vertical-align:middle}
 .ord .os svg.i{width:16px;height:16px}
 .pvid{position:relative;aspect-ratio:16/9;border-radius:16px;overflow:hidden;background:#000;margin-top:8px}.pvid iframe{position:absolute;inset:0;width:100%;height:100%;border:0}
@@ -550,7 +569,7 @@ home(){
   ${hs("cats")?`<div class="sec"><div class="sh"><h2>${t("cats")}</h2><button data-go="explore">${t("all")}</button></div><div class="cats">${CATS.map(x=>`<button class="cat" data-go="cat-${x.id}"><span class="ci" style="background:linear-gradient(135deg,${x.c[0]},${x.c[1]})">${ic(catIc(x))}</span>${esc(nm(x))}</button>`).join("")}</div></div>`:""}
   ${hs("cont")&&last?`<div class="sec"><div class="sh"><h2>${t("cont")}</h2><button data-go="learn">${t("all")}</button></div><button class="cont" data-go="play-${last.id}"><div class="th">${art(last,"c")}</div><div style="flex:1"><b>${esc(nm(last))}</b><small>${n(S.en[last.id].done.length)}/${n(lesOf(last).length)} ${t("les")} · ${n(prog(last))}%</small><div class="bar"><i style="width:${prog(last)}%"></i></div></div><span class="pl">${ic("play")}</span></button></div>`:""}
   ${CLOAD&&!C.length?`<div class="sec">${skel(4)}</div>`:""}
-  ${hs("feat")&&FT.length?`<div class="sec"><div class="sh"><h2>${t("feat")}</h2><button data-go="explore">${t("all")}</button></div><div class="hs">${FT.map(card).join("")}</div></div>`:""}
+  ${hs("feat")&&FT.length?`<div class="sec"><div class="sh"><h2>${t("feat")}</h2><button data-go="explore">${t("all")}</button></div><div class="hs fgrid">${FT.map(card).join("")}</div></div>`:""}
   ${hs("trend")&&TR.length?`<div class="sec"><div class="sh"><h2>${t("trend")}</h2><button data-go="explore">${t("all")}</button></div><div class="grid2">${TR.map(card).join("")}</div></div>`:""}
   ${hs("svc")&&SVC.length?`<div class="sec"><div class="sh"><h2>${S.lang=="km"?"សេវាកម្ម":"Services"}</h2><button data-xm="svc">${t("all")}</button></div><div class="hs">${SVC.map(svCard).join("")}</div></div>`:""}
   ${hs("why")?`<div class="sec"><div class="sh"><h2>${t("why")}</h2></div><div class="stats"><div class="st"><b>${n("18,700")}+</b><span>${t("sStu")}</span></div><div class="st"><b>${n(120)}+</b><span>${t("sCourses")}</span></div><div class="st"><b>${n(80)}+</b><span>${t("sTeach")}</span></div><div class="st"><b>${n("6,400")}+</b><span>${t("sCert")}</span></div></div></div>`:""}
@@ -573,7 +592,7 @@ learn(){
   const ids=Object.keys(S.en).filter(id=>byId(id));const ip=ids.map(byId).filter(c=>prog(c)<100),fn=ids.map(byId).filter(c=>prog(c)==100);
   const tab=V._lt||"ip",list=tab=="ip"?ip:fn;
   return `${topBar(t("learn"))}<div class="pad">${ids.length?`<div class="tabs"><button class="${tab=="ip"?"on":""}" data-lt="ip">${t("inprog")} (${n(ip.length)})</button><button class="${tab=="fn"?"on":""}" data-lt="fn">${t("fin")} (${n(fn.length)})</button></div>
-  ${list.map(c=>`<button class="row" data-go="play-${c.id}"><div class="th">${art(c,"l")}</div><div style="flex:1"><h3>${esc(nm(c))}</h3><div class="meta">${esc(tea(c))}</div><div class="bar"><i style="width:${prog(c)}%;${prog(c)==100?"background:var(--mint)":""}"></i></div><div class="meta" style="margin-top:4px">${n(prog(c))}% · ${n(S.en[c.id].done.length)}/${n(lesOf(c).length)} ${t("les")}</div></div></button>`).join("")||`<div class="empty"><p>${t("none")}</p></div>`}`
+  <div class="lrows">${list.map(c=>`<button class="row" data-go="play-${c.id}"><div class="th">${art(c,"l")}</div><div style="flex:1"><h3>${esc(nm(c))}</h3><div class="meta">${esc(tea(c))}</div><div class="bar"><i style="width:${prog(c)}%;${prog(c)==100?"background:var(--mint)":""}"></i></div><div class="meta" style="margin-top:4px">${n(prog(c))}% · ${n(S.en[c.id].done.length)}/${n(lesOf(c).length)} ${t("les")}</div></div></button>`).join("")||`<div class="empty"><p>${t("none")}</p></div>`}</div>`
   :`<div class="empty">${emptyArt()}<p>${t("noL")}</p><button class="btn" data-go="explore">${t("browse")}</button></div>`}</div>`;
 },
 news(){const PS=PSTS();return `${topBar(t("news"))}<div class="pad"><p style="margin:0 0 8px;color:var(--mute)">${t("pdesc")}</p>${PS.length?`<div class="rows">${PS.map(post).join("")}</div>`:`<div class="empty">${emptyArt()}<p>${t("none")}</p></div>`}</div>`},
