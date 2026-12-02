@@ -675,7 +675,7 @@ play(id){
   let cur=V._cur!=null&&V._curFor==id?V._cur:(()=>{for(let i=0;i<lesOf(c).length;i++)if(!e.done.includes(i))return i;return 0})();V._cur=cur;V._curFor=id;
   const LS=lesOf(c);if(cur>=LS.length)cur=V._cur=0;
   if(V._vk!=id+":"+cur){V._vk=id+":"+cur;V._vs=0;if(S.user&&hasAccess(c)){e.views=(e.views||0)+1;e.lv=e.lv||{};e.lv[cur]=(e.lv[cur]||0)+1;e.last=Date.now();save()}}const ls=LS[cur],vid=BUNNY&&ls.video;const pc=prog(c),R=24,L=2*Math.PI*R,isDone=e.done.includes(cur);
-  return `<div class="ppage"><div class="pmain"><div class="player"><button class="ib" data-back aria-label="back">${ic("back")}</button>${vid?`<iframe src="https://iframe.mediadelivery.net/embed/${encodeURIComponent(BUNNY)}/${encodeURIComponent(ls.video)}?autoplay=false&preload=true" loading="lazy" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="accelerometer;gyroscope;autoplay;encrypted-media;picture-in-picture" allowfullscreen></iframe>`:`<div class="ct"><button class="big" id="pp" aria-label="play">${ic("play")}</button></div><div class="ptl"><span id="tm">0:00</span><div class="trk"><i id="tk"></i></div><span>${hms(lsec(ls))}</span></div>`}</div>
+  return `<div class="ppage"><div class="pmain"><div class="player"><button class="ib" data-back aria-label="back">${ic("back")}</button>${vid?`<iframe src="https://iframe.mediadelivery.net/embed/${encodeURIComponent(BUNNY)}/${encodeURIComponent(ls.video)}?autoplay=true&preload=true" id="pvf" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="accelerometer;gyroscope;autoplay;encrypted-media;picture-in-picture" allowfullscreen></iframe>`:`<div class="ct"><button class="big" id="pp" aria-label="play">${ic("play")}</button></div><div class="ptl"><span id="tm">0:00</span><div class="trk"><i id="tk"></i></div><span>${hms(lsec(ls))}</span></div>`}</div>
   <div class="pad pinfo" style="padding-top:16px"><small style="color:var(--pri);font-weight:600">${t("now")} · ${t("lesson")} ${n(cur+1)}</small><h1 style="font-size:20px;line-height:1.35;margin:2px 0 4px">${esc(lt(ls))}</h1><div class="meta">${esc(nm(c))}</div>
   <div class="prog"><svg class="ring" viewBox="0 0 56 56"><circle cx="28" cy="28" r="${R}" fill="none" stroke="var(--line)" stroke-width="6"/><circle cx="28" cy="28" r="${R}" fill="none" stroke="${pc==100?"var(--mint)":"var(--pri)"}" stroke-width="6" stroke-linecap="${pc?"round":"butt"}" stroke-dasharray="${L*pc/100} ${L}" transform="rotate(-90 28 28)"/><text x="28" y="33" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">${n(pc)}%</text></svg><div style="flex:1"><b>${t("prog")}</b><div class="meta">${n(e.done.length)}/${n(LS.length)} ${t("les")} · ${e.plan=="life"||e.plan=="free"?t("forever"):t("expires")+" "+fmtDate(e.at+({m1:30,m3:90,m6:180,y1:365}[e.plan]||0)*864e5)}</div></div>${pc==100?`<button class="btn" style="height:44px;padding:0 14px" data-go="cert-${c.id}">${ic("award")}</button>`:""}</div></div>
   <div class="cta pad"><button class="btn w ${isDone?"alt":""}" data-mark="${cur}">${isDone?t("undone"):ic("check")+" "+t("done")}</button></div></div><aside class="plist pad">${lessons(c,cur)}</aside></div>`;
@@ -1036,6 +1036,18 @@ document.addEventListener("click",ev=>{
   if(el.hasAttribute("data-reset")){try{localStorage.removeItem("saray")}catch(e){}location.hash="home";location.reload()}
 });
 const HST=[location.hash.slice(1)||"home"];
+/* Autoplay next lesson: the Bunny player speaks the player.js postMessage protocol.
+   On "ready" we subscribe to "ended"; when a lesson ends it is marked done and the next lesson starts. */
+let APT=0;
+addEventListener("message",ev=>{if(!/(^|\.)mediadelivery\.net$/.test((ev.origin||"").replace(/^https?:\/\//,"")))return;
+  let m=ev.data;if(typeof m=="string"){try{m=JSON.parse(m)}catch(e){return}}if(!m||m.context!="player.js")return;
+  if(m.event=="ready"){try{ev.source.postMessage(JSON.stringify({context:"player.js",version:"0.0.11",method:"addEventListener",value:"ended",listener:"md-ended"}),ev.origin)}catch(e){}return}
+  if(m.event!="ended"||!location.hash.startsWith("#play-"))return;
+  const id=location.hash.slice(6),c=byId(id),e=S.en[id];if(!c||!e)return;const LS=lesOf(c),i=V._curFor==id?V._cur:null;if(i==null)return;
+  if(!e.done.includes(i)){e.done.push(i);if(!e.fin&&e.done.length>=LS.length)e.fin=Date.now();const dk=dayKey(Date.now());S.act=S.act||{};S.act[dk]=(S.act[dk]||0)+1;save()}
+  const L=S.lang=="km";clearTimeout(APT);
+  if(i+1<LS.length){toast(L?"កំពុងចាក់មេរៀនបន្ទាប់...":"Playing next lesson...");APT=setTimeout(()=>{if(location.hash=="#play-"+id&&V._cur==i){V._cur=i+1;render();scrollTo(0,0)}},1500)}
+  else{render();toast(prog(c)==100?t("cert")+" ✓":(L?"បានមើលចប់មេរៀនចុងក្រោយ":"Last lesson finished"))}});
 /* Video fullscreen turns the phone sideways; leaving fullscreen frees rotation again. */
 ["fullscreenchange","webkitfullscreenchange"].forEach(ev=>document.addEventListener(ev,()=>{const o=screen.orientation;if(!o||!o.lock)return;
   if(document.fullscreenElement||document.webkitFullscreenElement)o.lock("landscape").catch(()=>{});else{try{o.unlock()}catch(e){}}}));
