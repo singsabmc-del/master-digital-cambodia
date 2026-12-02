@@ -680,6 +680,14 @@ play(id){
   <div class="prog"><svg class="ring" viewBox="0 0 56 56"><circle cx="28" cy="28" r="${R}" fill="none" stroke="var(--line)" stroke-width="6"/><circle cx="28" cy="28" r="${R}" fill="none" stroke="${pc==100?"var(--mint)":"var(--pri)"}" stroke-width="6" stroke-linecap="${pc?"round":"butt"}" stroke-dasharray="${L*pc/100} ${L}" transform="rotate(-90 28 28)"/><text x="28" y="33" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">${n(pc)}%</text></svg><div style="flex:1"><b>${t("prog")}</b><div class="meta">${n(e.done.length)}/${n(LS.length)} ${t("les")} · ${e.plan=="life"||e.plan=="free"?t("forever"):t("expires")+" "+fmtDate(e.at+({m1:30,m3:90,m6:180,y1:365}[e.plan]||0)*864e5)}</div></div>${pc==100?`<button class="btn" style="height:44px;padding:0 14px" data-go="cert-${c.id}">${ic("award")}</button>`:""}</div></div>
   <div class="cta pad"><button class="btn w ${isDone?"alt":""}" data-mark="${cur}">${isDone?t("undone"):ic("check")+" "+t("done")}</button></div></div><aside class="plist pad">${lessons(c,cur)}</aside></div>`;
 },
+watch(arg){ // intro video or a free-preview lesson, shown in the same player layout as a lesson
+  const [id,pi]=(arg||"").split("~"),c=byId(id);if(!c)return V.home();const L=S.lang=="km",LS=lesOf(c),isI=pi==null||pi==="";
+  const l=isI?null:LS[+pi],g=isI?c.intro:l&&isPv(c,+pi)&&l.video;if(!BUNNY||!g)return V.course(id);
+  const e=S.en[id],own=e&&hasAccess(c),p=c.free?0:price(c,bestPlan(c)),o=c.free?0:oprice(c,bestPlan(c));
+  return `<div class="ppage"><div class="pmain"><div class="player"><button class="ib" data-back aria-label="back">${ic("back")}</button><iframe src="https://iframe.mediadelivery.net/embed/${encodeURIComponent(BUNNY)}/${encodeURIComponent(g)}?autoplay=true&preload=true" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="accelerometer;gyroscope;autoplay;encrypted-media;picture-in-picture" allowfullscreen></iframe></div>
+  <div class="pad pinfo" style="padding-top:16px"><small style="color:var(--pri);font-weight:600">${isI?(L?"វីដេអូណែនាំវគ្គ":"Course intro"):(L?"មើលសាកល្បង":"Free preview")+" · "+t("lesson")+" "+n(+pi+1)}</small><h1 style="font-size:20px;line-height:1.35;margin:2px 0 4px">${esc(isI?nm(c):lt(l))}</h1><div class="meta">${isI?esc(tea(c)):esc(nm(c))}</div></div>
+  <div class="cta pad">${own?`<button class="btn w" data-go="play-${c.id}">${ic("play")} ${prog(c)?t("go"):t("start")}</button>`:`<div class="pr"><small>${c.free?"":t(bestPlan(c))}</small><b>${c.free?t("free"):"$"+p}</b>${o?`<s class="ctas">$${o}</s>${offB(o,p)}`:""}</div><button class="btn" data-buy="${c.id}">${c.free?t("enrollF"):t("enroll")}</button>`}</div></div><aside class="plist pad">${lessons(c,-1,isI?"intro":+pi)}</aside></div>`;
+},
 cert(id){
   const c=byId(id);const e=S.en[id];if(!c||!e)return V.home();const L=S.lang=="km";
   if(!e.fin&&prog(c)==100){e.fin=Date.now();setTimeout(save,0)}
@@ -695,9 +703,9 @@ post(id){
 V.cat=id=>V.explore(id);
 function post(p){return `<button class="post" data-go="post-${p.id}"><div class="th">${art({id:p.id,cat:p.cat},"q")}</div><div><h3>${esc(nm(p))}</h3><div class="meta">${ic("clock")} ${fmtDate(p.real?tsMs(p.created):Date.now()-p.d*864e5)}</div></div></button>`}
 const lsec=l=>+l.dur||(+l.min||0)*60;const ctot=c=>{const L=c&&c.lessons&&c.lessons.length?c.lessons:null;return L?L.reduce((a,l)=>a+lsec(l),0):Math.round((+c.h||0)*3600)};const hms=s=>{s=Math.max(0,Math.round(+s||0));return [Math.floor(s/3600),Math.floor(s%3600/60),s%60].map(x=>String(x).padStart(2,"0")).join(":")};
-function lessons(c,cur){
+function lessons(c,cur,wk){
   const e=hasAccess(c)?S.en[c.id]:null;
-  const LS=lesOf(c),L0=S.lang=="km",iv=cur==-1&&c.intro&&BUNNY?`<button class="les intro" data-intro="${esc(c.id)}"><span class="n">${ic("play")}</span><span class="lt">${L0?"វីដេអូណែនាំវគ្គ":"Course intro"}<small>${L0?"មើលឥតគិតថ្លៃ":"Watch free"}</small></span>${ic("play","lk")}</button>`:"";return iv+LS.map((L,i)=>{const l=lt(L);const sh=L.sec?(()=>{let k=i+1;while(k<LS.length&&!LS[k].sec)k++;const g=LS.slice(i,k),mm=g.reduce((a,x)=>a+lsec(x),0);return `<div class="lsec"><b>${esc(L.sec)}</b><small>${n(g.length)} ${t("les")}${mm?" · "+hms(mm):""}</small></div>`})():"";const ok=e&&e.done.includes(i),pvi=isPv(c,i),open=e||pvi;return sh+`<button class="les ${ok?"ok":""} ${i==cur?"cur":""}" ${e?`data-les="${i}"`:open?`data-preview="${esc(c.id)}" data-pi="${i}"`:`data-toast="locked"`}><span class="n">${ok?ic("check"):n(i+1)}</span><span class="lt">${esc(l)}<small><span class="dur">${hms(lsec(L))}</span>${!e&&pvi?` · <b class="pvtag">${S.lang=="km"?"មើលសាកល្បងឥតគិតថ្លៃ":"Free preview"}</b>`:""}</small></span>${open?ic(i==cur?"pause":"play","lk"):ic("lock","lk")}</button>`}).join("");
+  const LS=lesOf(c),L0=S.lang=="km",iv=cur==-1&&c.intro&&BUNNY?`<button class="les intro ${wk=="intro"?"cur":""}" data-intro="${esc(c.id)}"><span class="n">${ic("play")}</span><span class="lt">${L0?"វីដេអូណែនាំវគ្គ":"Course intro"}<small>${L0?"មើលឥតគិតថ្លៃ":"Watch free"}</small></span>${ic("play","lk")}</button>`:"";return iv+LS.map((L,i)=>{const l=lt(L);const sh=L.sec?(()=>{let k=i+1;while(k<LS.length&&!LS[k].sec)k++;const g=LS.slice(i,k),mm=g.reduce((a,x)=>a+lsec(x),0);return `<div class="lsec"><b>${esc(L.sec)}</b><small>${n(g.length)} ${t("les")}${mm?" · "+hms(mm):""}</small></div>`})():"";const ok=e&&e.done.includes(i),pvi=isPv(c,i),open=e||pvi;return sh+`<button class="les ${ok?"ok":""} ${i==cur||wk===i?"cur":""}" ${e?`data-les="${i}"`:open?`data-preview="${esc(c.id)}" data-pi="${i}"`:`data-toast="locked"`}><span class="n">${ok?ic("check"):n(i+1)}</span><span class="lt">${esc(l)}<small><span class="dur">${hms(lsec(L))}</span>${!e&&pvi?` · <b class="pvtag">${S.lang=="km"?"មើលសាកល្បងឥតគិតថ្លៃ":"Free preview"}</b>`:""}</small></span>${open?ic(i==cur?"pause":"play","lk"):ic("lock","lk")}</button>`}).join("");
 }
 function fmtDate(ms){const d=new Date(ms);const mk=["មករា","កុម្ភៈ","មីនា","មេសា","ឧសភា","មិថុនា","កក្កដា","សីហា","កញ្ញា","តុលា","វិច្ឆិកា","ធ្នូ"];return S.lang=="km"?n(d.getDate())+" "+mk[d.getMonth()]+" "+n(d.getFullYear()):d.toLocaleDateString("en-GB",{day:"numeric",month:"short",year:"numeric"})}
 function emptyArt(){return `<svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="54" fill="var(--pri2)"/><rect x="34" y="30" width="52" height="64" rx="8" fill="var(--bg)" stroke="var(--pri)" stroke-width="3"/><path d="M44 48h32M44 60h24M44 72h28" stroke="var(--pri)" stroke-width="3" stroke-linecap="round" opacity=".5"/><circle cx="82" cy="82" r="13" fill="var(--pri)"/><path d="M77 82h10" stroke="#fff" stroke-width="3" stroke-linecap="round"/></svg>`}
@@ -708,7 +716,7 @@ function render(){
   clearInterval(timer);
   const h=(location.hash.slice(1)||"home"),[v0,...rest]=h.split("-"),arg=rest.join("-"),v=V[v0]&&v0[0]!="_"?v0:"home";
   let fn=V[v]||V.home;if(v!="play")V._vk=null;
-  if(CLOAD&&!C.length&&["course","play","cert"].includes(v))fn=()=>`<div class="pad" style="padding-top:24px">${skel(2)}</div>`;
+  if(CLOAD&&!C.length&&["course","play","cert","watch"].includes(v))fn=()=>`<div class="pad" style="padding-top:24px">${skel(2)}</div>`;
   const root=document.documentElement;if(S.theme=="auto")root.removeAttribute("data-theme");else root.setAttribute("data-theme",S.theme);
   root.lang=S.lang;
   if(CFG.maintenance&&CFG.maintenance.on&&!ISADMIN){document.body.classList.add("sub");$("#nav").innerHTML="";$("#nav")._h=null;$("#view")._h=null;$("#view").innerHTML=`<div class="maint"><img src="${BR("/mark.png")}" alt=""><h1>${S.lang=="km"?"កំពុងថែទាំប្រព័ន្ធ":"Under maintenance"}</h1><p>${esc(CFG.maintenance.msg||"")}</p>${contactHtml(1)}</div>`;return}
@@ -860,7 +868,7 @@ setInterval(()=>{if(!S.user||!V._vk||document.visibilityState!="visible"||!locat
    the user is typing, so a background update never interrupts them. */
 let LRT=0,LRP=0,LIVEU=[];
 function liveRender(){clearTimeout(LRT);LRT=setTimeout(()=>{const a=document.activeElement;
-  if(location.hash.startsWith("#play-")||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))){LRP=1;return}
+  if(location.hash.startsWith("#play-")||location.hash.startsWith("#watch-")||(a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName))){LRP=1;return}
   LRP=0;const y=scrollY;render();scrollTo(0,y)},400)}
 function live(ref,ok,bad){if(ref.onSnapshot)return ref.onSnapshot(ok,e=>{console.warn(e);if(bad)bad(e)});return ref.get().then(ok).catch(e=>{console.warn(e);if(bad)bad(e)})}
 function liveMine(u){LIVEU.forEach(f=>{try{f()}catch(e){}});LIVEU=[];if(!u)return;const du=db.collection("users").doc(u.uid);if(!du.onSnapshot)return;
@@ -882,11 +890,12 @@ function contactHtml(small){const c=CFG.contact||{},L=S.lang=="km";const tg=c.te
 const pvOf=c=>{const n=lesOf(c).length,p=c&&c.pv!=null?+c.pv:0;return p==-1?-1:p>=0&&p<n?p:0};
 /* free-preview lessons: per-lesson pv flags when present, else the single legacy c.pv index */
 const isPv=(c,i)=>{const L=lesOf(c);return L.some(l=>"pv" in l)?!!(L[i]&&L[i].pv):i==pvOf(c)};
-function introSheet(id){const c=byId(id),L=S.lang=="km";if(!c||!BUNNY||!c.intro)return;
+function introSheet(id){const c=byId(id),L=S.lang=="km";if(!c||!BUNNY||!c.intro)return;return go("watch-"+id);
   sheet(`<h2>${L?"វីដេអូណែនាំវគ្គ":"Course intro"}</h2><p class="meta">${esc(nm(c))}</p><div class="pvid"><iframe src="https://iframe.mediadelivery.net/embed/${encodeURIComponent(BUNNY)}/${encodeURIComponent(c.intro)}?autoplay=true" allow="accelerometer;gyroscope;autoplay;encrypted-media;picture-in-picture" allowfullscreen></iframe></div>${hasAccess(c)&&S.en[id]?"":`<button class="btn w" style="margin-top:12px" data-pbuy>${c.free?t("enrollF"):t("enroll")}</button>`}`);
   $("#sheet").onclick=ev=>{if(ev.target.closest("[data-pbuy]")){close();buy(id)}}}
 function previewSheet(id,pi){const c=byId(id),L=S.lang=="km",l=lesOf(c)[pi!=null&&pi!==""?+pi:pvOf(c)]||{};
   if(!BUNNY||!l.video)return toast(L?"មេរៀនសាកល្បងមិនទាន់មានវីដេអូ":"Preview video not available yet");
+  return go("watch-"+id+"~"+(pi!=null&&pi!==""?+pi:pvOf(c)));
   sheet(`<h2>${L?"មើលសាកល្បង":"Free preview"}</h2><p class="meta">${esc(nm(c))} · ${esc(lt(l))}</p><div class="pvid"><iframe src="https://iframe.mediadelivery.net/embed/${encodeURIComponent(BUNNY)}/${encodeURIComponent(l.video)}?autoplay=true" allow="accelerometer;gyroscope;autoplay;encrypted-media;picture-in-picture" allowfullscreen></iframe></div>${hasAccess(c)&&S.en[id]?"":`<button class="btn w" style="margin-top:12px" data-pbuy>${c.free?t("enrollF"):t("enroll")}</button>`}`);
   $("#sheet").onclick=ev=>{if(ev.target.closest("[data-pbuy]")){close();buy(id)}}}
 function teachSheet(){const L=S.lang=="km";sheet(`<h2>${t("teachme")}</h2><p>${L?"ចង់បង្រៀនជាមួយយើង? សូមទាក់ទងក្រុមការងារ ដោយប្រាប់ឈ្មោះ ជំនាញ និងប្រធានបទដែលចង់បង្រៀន។":"Want to teach with us? Contact our team with your name, skills and the topic you want to teach."}</p>${contactHtml(0)}`);$("#sheet").onclick=null}
@@ -1031,9 +1040,9 @@ const HST=[location.hash.slice(1)||"home"];
 ["fullscreenchange","webkitfullscreenchange"].forEach(ev=>document.addEventListener(ev,()=>{const o=screen.orientation;if(!o||!o.lock)return;
   if(document.fullscreenElement||document.webkitFullscreenElement)o.lock("landscape").catch(()=>{});else{try{o.unlock()}catch(e){}}}));
 addEventListener("hashchange",()=>{LRP=0;$("#view")._h=null;const h=location.hash.slice(1)||"home";if(HST[HST.length-1]!=h){if(HST.length>1&&HST[HST.length-2]==h)HST.pop();else{HST.push(h);if(HST.length>50)HST.shift()}}close();render()});
-function backOf(h){const [v,...r]=h.split("-"),id=r.join("-");return v=="play"?"course-"+id:v=="cert"?"certs":["certs","favs","portal"].includes(v)?"me":v=="post"?"news":["course","cat","teacher","service"].includes(v)?"explore":"home"}
+function backOf(h){const [v,...r]=h.split("-"),id=r.join("-");return v=="play"?"course-"+id:v=="watch"?"course-"+id.split("~")[0]:v=="cert"?"certs":["certs","favs","portal"].includes(v)?"me":v=="post"?"news":["course","cat","teacher","service"].includes(v)?"explore":"home"}
 function goBack(){const cur=location.hash.slice(1)||"home",v=cur.split("-")[0];let t=HST.length>1?HST[HST.length-2]:"";
-  if(!t||t==cur||(v=="play"&&t.startsWith("play-")))t=backOf(cur);if(t==cur)t="home";
+  if(!t||t==cur||(v=="play"&&t.startsWith("play-"))||(v=="watch"&&t.startsWith("watch-")))t=backOf(cur);if(t==cur)t="home";
   HST.pop();if(HST[HST.length-1]!=t)HST.push(t);location.replace("#"+t);window.scrollTo(0,0)}
 if(FB){live(db.collection("courses").where("published","==",true),q=>{const first=CLOAD;
   CLOAD=false;REAL=true;{C=q.docs.map(d=>{const x=d.data();return {id:d.id,cat:x.cat||"tech",km:x.km||"",en:x.en||"",tk:x.tk||"",te:x.te||"",teacherId:x.teacherId||"",r:x.rating||5,s:x.students||0,h:x.hours||0,f:!!x.featured,tr:!!x.trending,ai:!!x.ai,free:!!x.free,intro:x.intro||"",prices:x.prices||{},oprices:x.oprices||{},dk:x.dk||"",de:x.de||"",lessons:(x.lessons||[]).map(l=>({km:l.km||"",en:l.en||"",min:+l.min||0,dur:+l.dur||0,video:l.video||"",sec:l.sec||"",...("pv" in l?{pv:!!l.pv}:{})})),order:x.order||0,img:x.img||"",pv:x.pv!=null?+x.pv:0}}).sort((a,b)=>a.order-b.order);try{localStorage.setItem("md_c",JSON.stringify(C))}catch(e){try{localStorage.removeItem("md_c")}catch(e2){}}applyRatings();if(first)render();else liveRender()}
