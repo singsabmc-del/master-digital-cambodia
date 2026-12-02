@@ -1024,6 +1024,9 @@ document.addEventListener("click",ev=>{
   if(el.hasAttribute("data-reset")){try{localStorage.removeItem("saray")}catch(e){}location.hash="home";location.reload()}
 });
 const HST=[location.hash.slice(1)||"home"];
+/* Video fullscreen turns the phone sideways; leaving fullscreen frees rotation again. */
+["fullscreenchange","webkitfullscreenchange"].forEach(ev=>document.addEventListener(ev,()=>{const o=screen.orientation;if(!o||!o.lock)return;
+  if(document.fullscreenElement||document.webkitFullscreenElement)o.lock("landscape").catch(()=>{});else{try{o.unlock()}catch(e){}}}));
 addEventListener("hashchange",()=>{LRP=0;$("#view")._h=null;const h=location.hash.slice(1)||"home";if(HST[HST.length-1]!=h){if(HST.length>1&&HST[HST.length-2]==h)HST.pop();else{HST.push(h);if(HST.length>50)HST.shift()}}close();render()});
 function backOf(h){const [v,...r]=h.split("-"),id=r.join("-");return v=="play"?"course-"+id:v=="cert"?"certs":["certs","favs","portal"].includes(v)?"me":v=="post"?"news":["course","cat","teacher","service"].includes(v)?"explore":"home"}
 function goBack(){const cur=location.hash.slice(1)||"home",v=cur.split("-")[0];let t=HST.length>1?HST[HST.length-2]:"";
