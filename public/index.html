@@ -591,7 +591,7 @@ explore(arg){
   ${list.length?`<div class="grid2">${list.map(card).join("")}</div>`:CLOAD?skel(6):`<div class="empty">${emptyArt()}<p>${t("none")}</p></div>`}</div>`;
 },
 learn(){
-  const ids=Object.keys(S.en).filter(id=>byId(id));const ip=ids.map(byId).filter(c=>prog(c)<100),fn=ids.map(byId).filter(c=>prog(c)==100);
+  const ids=Object.keys(S.en).filter(id=>{const c=byId(id);return c&&(c.free||!FB||PAID[id])});const ip=ids.map(byId).filter(c=>prog(c)<100),fn=ids.map(byId).filter(c=>prog(c)==100);
   const L=S.lang=="km",bt=Object.keys(PAID||{}).map(byId).filter(c=>c&&!c.free).sort((a,b)=>((PAID[b.id]||{}).at||0)-((PAID[a.id]||{}).at||0));
   const tab=V._lt||"ip",list=tab=="ip"?ip:fn;
   const brow=c=>{const e=S.en[c.id],x=isExpired(c.id);return `<button class="row" data-go="${e&&!x?"play":"course"}-${c.id}"><div class="th">${art(c,"l")}</div><div style="flex:1"><h3>${esc(nm(c))}</h3><div class="meta">${esc(tea(c))}</div>${e?`<div class="bar"><i style="width:${prog(c)}%;${prog(c)==100?"background:var(--mint)":""}"></i></div>`:""}<div class="meta" style="margin-top:4px">${x?`<span style="color:#d97706">${L?"ផុតកំណត់":"Expired"}</span>`:`<span>${t((PAID[c.id]||{}).plan||"life")}</span>`} · ${e?`${n(prog(c))}% · ${n(e.done.length)}/${n(lesOf(c).length)} ${t("les")}`:(L?"មិនទាន់ចាប់ផ្ដើម":"Not started")}</div></div></button>`};
