@@ -284,7 +284,7 @@ body{background:var(--field)}
 .cc{width:auto}
 .cats{grid-template-columns:repeat(8,minmax(0,1fr))}
 .cat .ci{width:64px;height:64px}
-.stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+.stats{grid-template-columns:repeat(2,minmax(0,1fr))}
 .grid2{grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:26px 20px}
 .rows{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:36px}
 .rows>.row,.rows>.post{border-top:1px solid var(--line)}
@@ -584,7 +584,7 @@ home(){
   ${hs("feat")&&FT.length?`<div class="sec"><div class="sh"><h2>${t("feat")}</h2><button data-go="explore">${t("all")}</button></div><div class="hs fgrid">${FT.map(card).join("")}</div></div>`:""}
   ${hs("svc")&&SVS().length?`<div class="sec"><div class="sh"><h2>${S.lang=="km"?"សេវាកម្ម":"Services"}</h2><button data-xm="svc">${t("all")}</button></div><div class="hs">${SVS().map(svCard).join("")}</div></div>`:""}
   ${hs("book")&&BKS().length?`<div class="sec"><div class="sh"><h2>${S.lang=="km"?"សៀវភៅ":"Books"}</h2><button data-xm="book">${t("all")}</button></div><div class="hs bkrow">${BKS().map(bkCard).join("")}</div></div>`:""}
-  ${hs("why")?`<div class="sec"><div class="sh"><h2>${t("why")}</h2></div><div class="stats"><div class="st"><b>${n("18,700")}+</b><span>${t("sStu")}</span></div><div class="st"><b>${n(120)}+</b><span>${t("sCourses")}</span></div><div class="st"><b>${n(80)}+</b><span>${t("sTeach")}</span></div><div class="st"><b>${n("6,400")}+</b><span>${t("sCert")}</span></div></div></div>`:""}
+  ${hs("why")?`<div class="sec"><div class="sh"><h2>${t("why")}</h2></div><div class="stats"><div class="st"><b>${n("18,700")}+</b><span>${t("sStu")}</span></div><div class="st"><b>${n("6,400")}+</b><span>${t("sCert")}</span></div></div></div>`:""}
   ${hs("news")&&PSTS().length?`<div class="sec"><div class="sh"><h2>${t("news")}</h2><button data-go="news">${t("all")}</button></div><div class="rows">${PSTS().slice(0,2).map(post).join("")}</div></div>`:""}
   ${REAL||FB?"":`<p class="note">${t("sample")}</p>`}</div>`;
 },
