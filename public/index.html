@@ -440,6 +440,7 @@ button.teach{width:100%;text-align:left;color:inherit}.teach .tav{object-fit:cov
 .dur{font-variant-numeric:tabular-nums;letter-spacing:.2px}
 .les.intro .n{background:var(--pri);color:#fff}.les.intro .n .i{fill:#fff;stroke:none;width:16px;height:16px}.les.intro .lt{font-weight:600}.les.intro .lt small{font-weight:400}.les.intro+.lsec{margin-top:12px}
 @media(min-width:900px) and (prefers-color-scheme:dark){:root:not([data-theme=light]) .nav .navlogo.lgl{display:none}:root:not([data-theme=light]) .nav .navlogo.lgd{display:block}}
+.xtabs.x3{grid-template-columns:repeat(3,minmax(0,1fr))}.xtabs.x3 button{gap:6px;font-size:14px}
 </style>
 
 </head>
@@ -546,6 +547,7 @@ const priceH=c=>{if(c.free)return `<div class="price"><b class="fr">${t("free")}
 const svNm=x=>S.lang=="km"?(x.km||x.en):(x.en||x.km);
 const svIfr=g=>`<div class="pvid svhero"><iframe src="https://iframe.mediadelivery.net/embed/${encodeURIComponent(BUNNY)}/${encodeURIComponent(g)}?autoplay=false&preload=false" loading="lazy" allow="accelerometer;gyroscope;autoplay;encrypted-media;picture-in-picture" allowfullscreen></iframe></div>`;
 const svPr=(x,cl="")=>{const a=+x.amount||0,f=+x.full||0,tx=x.price||(a>0?"$"+fm(a):"");if(!tx)return "";return `<div class="price svp ${cl}"><b>${esc(tx)}</b>${f>a&&a>0?`<s>$${fm(f)}</s>${offB(f,a)}`:""}</div>`};
+const SVS=()=>SVC.filter(x=>x.kind!="book"),BKS=()=>SVC.filter(x=>x.kind=="book");
 const svCard=x=>`<button class="cc svc" data-go="service-${esc(x.id)}"><div class="th">${x.img?`<img class="cimg" src="${esc(imgU(x.img))}" alt="" loading="lazy">`:`<div class="svph">${ic("bag")}</div>`}${(x.videos||[]).length?`<span class="svpb">${ic("play")}</span>`:""}</div><h3>${esc(svNm(x))}</h3>${svPr(x)||`<div class="meta"><span>${S.lang=="km"?"តម្លៃតាមការព្រមព្រៀង":"Price on request"}</span></div>`}</button>`;
 const svTg=x=>{const v=x.tg||(CFG.contact||{}).telegram||"";return !v?"":/^https?:/.test(v)?v:"https://t.me/"+String(v).replace(/^@/,"").replace(/^t\.me\//,"")};
 const svPh=x=>String(x.phone||(CFG.contact||{}).phone||"").replace(/[^\d+]/g,"");
@@ -575,20 +577,21 @@ home(){
   ${hs("trend")&&TR.length?`<div class="sec"><div class="sh"><h2>${t("trend")}</h2><button data-go="explore">${t("all")}</button></div><div class="grid2">${TR.map(card).join("")}</div></div>`:""}
   ${hs("ai")&&AI.length?`<div class="sec"><div class="sh"><h2>${S.lang=="km"?"វគ្គសិក្សា AI":"AI Courses"}</h2><button data-go="explore">${t("all")}</button></div><div class="grid2">${AI.map(card).join("")}</div></div>`:""}
   ${hs("feat")&&FT.length?`<div class="sec"><div class="sh"><h2>${t("feat")}</h2><button data-go="explore">${t("all")}</button></div><div class="hs fgrid">${FT.map(card).join("")}</div></div>`:""}
-  ${hs("svc")&&SVC.length?`<div class="sec"><div class="sh"><h2>${S.lang=="km"?"សេវាកម្ម":"Services"}</h2><button data-xm="svc">${t("all")}</button></div><div class="hs">${SVC.map(svCard).join("")}</div></div>`:""}
+  ${hs("svc")&&SVS().length?`<div class="sec"><div class="sh"><h2>${S.lang=="km"?"សេវាកម្ម":"Services"}</h2><button data-xm="svc">${t("all")}</button></div><div class="hs">${SVS().map(svCard).join("")}</div></div>`:""}
+  ${hs("book")&&BKS().length?`<div class="sec"><div class="sh"><h2>${S.lang=="km"?"សៀវភៅ":"Books"}</h2><button data-xm="book">${t("all")}</button></div><div class="hs">${BKS().map(svCard).join("")}</div></div>`:""}
   ${hs("why")?`<div class="sec"><div class="sh"><h2>${t("why")}</h2></div><div class="stats"><div class="st"><b>${n("18,700")}+</b><span>${t("sStu")}</span></div><div class="st"><b>${n(120)}+</b><span>${t("sCourses")}</span></div><div class="st"><b>${n(80)}+</b><span>${t("sTeach")}</span></div><div class="st"><b>${n("6,400")}+</b><span>${t("sCert")}</span></div></div></div>`:""}
   ${hs("news")&&PSTS().length?`<div class="sec"><div class="sh"><h2>${t("news")}</h2><button data-go="news">${t("all")}</button></div><div class="rows">${PSTS().slice(0,2).map(post).join("")}</div></div>`:""}
   ${REAL||FB?"":`<p class="note">${t("sample")}</p>`}</div>`;
 },
 explore(arg){
-  const q=(V._q||"").toLowerCase(),cf=arg||V._cat||"",pf=V._pf||"any",L=S.lang=="km",xm=!arg&&SVC.length&&V._xm=="svc"?"svc":"crs";
-  const xtabs=!arg&&SVC.length?`<div class="xtabs"><button class="${xm=="crs"?"on":""}" data-xm="crs">${ic("book")} ${L?"វគ្គសិក្សា":"Courses"}</button><button class="${xm=="svc"?"on":""}" data-xm="svc">${ic("bag")} ${L?"សេវាកម្ម":"Services"}</button></div>`:"";
-  if(xm=="svc"){const sl=SVC.filter(x=>!q||((x.km||"")+" "+(x.en||"")+" "+(x.dk||"")).toLowerCase().includes(q));
-    return `${topBar(t("explore"),0)}<div class="pad">${xtabs}<label class="search">${ic("search")}<input id="q" type="search" placeholder="${L?"ស្វែងរកសេវាកម្ម...":"Search services..."}" value="${esc(V._q||"")}"></label>
-    <div style="margin:16px 0 12px"><b style="font-size:15px">${n(sl.length)} ${L?"សេវាកម្ម":"services"}</b></div>${sl.length?`<div class="grid2">${sl.map(svCard).join("")}</div>`:`<div class="empty">${emptyArt()}<p>${t("none")}</p></div>`}</div>`}
+  const q=(V._q||"").toLowerCase(),cf=arg||V._cat||"",pf=V._pf||"any",L=S.lang=="km",xm=!arg&&["svc","book"].includes(V._xm)?V._xm:"crs";
+  const xtabs=!arg?`<div class="xtabs x3"><button class="${xm=="crs"?"on":""}" data-xm="crs">${ic("play")} ${L?"វគ្គសិក្សា":"Courses"}</button><button class="${xm=="svc"?"on":""}" data-xm="svc">${ic("bag")} ${L?"សេវាកម្ម":"Services"}</button><button class="${xm=="book"?"on":""}" data-xm="book">${ic("book")} ${L?"សៀវភៅ":"Books"}</button></div>`:"";
+  if(xm!="crs"){const bk=xm=="book",sl=(bk?BKS():SVS()).filter(x=>!q||((x.km||"")+" "+(x.en||"")+" "+(x.dk||"")).toLowerCase().includes(q));
+    return `${topBar(t("explore"),0)}<div class="pad">${xtabs}<label class="search">${ic("search")}<input id="q" type="search" placeholder="${bk?(L?"ស្វែងរកសៀវភៅ...":"Search books..."):(L?"ស្វែងរកសេវាកម្ម...":"Search services...")}" value="${esc(V._q||"")}"></label>
+    <div style="margin:16px 0 12px"><b style="font-size:15px">${n(sl.length)} ${bk?(L?"សៀវភៅ":"books"):(L?"សេវាកម្ម":"services")}</b></div>${sl.length?`<div class="grid2">${sl.map(svCard).join("")}</div>`:`<div class="empty">${emptyArt()}<p>${t("none")}</p></div>`}</div>`}
   const list=C.filter(c=>(!cf||c.cat==cf)&&(pf=="any"||(pf=="free"?c.free:!c.free))&&(!q||(c.km+c.en+(c.tk!=null?c.tk+" "+(c.te||""):TEA[c.t].join(" "))).toLowerCase().includes(q)));
   return `${topBar(t("explore"),!!arg)}<div class="pad">${xtabs}<label class="search">${ic("search")}<input id="q" type="search" placeholder="${t("ph")}" value="${esc(V._q||"")}"></label>
-  <div class="chips" style="margin-top:14px"><button class="chip ${cf?"":"on"}" data-cat="">${t("any")}</button>${CATS.map(x=>`<button class="chip ${cf==x.id?"on":""}" data-cat="${x.id}">${esc(nm(x))}</button>`).join("")}</div>
+
   <div style="display:flex;justify-content:space-between;align-items:center;margin:16px 0 12px;gap:12px"><b style="font-size:15px">${n(list.length)} ${t("sCourses")}</b><div class="seg">${["any","free","paid"].map(p=>`<button class="${pf==p?"on":""}" data-pf="${p}">${t(p)}</button>`).join("")}</div></div>
   ${list.length?`<div class="grid2">${list.map(card).join("")}</div>`:CLOAD?skel(6):`<div class="empty">${emptyArt()}<p>${t("none")}</p></div>`}</div>`;
 },
@@ -637,7 +640,7 @@ portal(){
 service(id){
   const x=SVC.find(y=>y.id==id);if(!x)return SVC.length?V.explore():`${topBar("",1)}<div class="pad"><p class="meta">${S.lang=="km"?"កំពុងផ្ទុក...":"Loading..."}</p></div>`;const L=S.lang=="km";
   const ds=L?(x.dk||x.de):(x.de||x.dk),inc=String(x.inc||"").split("\n").map(v=>v.trim()).filter(Boolean),tg=svTg(x),ph=svPh(x),vids=BUNNY?(x.videos||[]).filter(Boolean):[];
-  return `${topBar(L?"សេវាកម្ម":"Service",1)}<div class="pad narrow svpage">${vids.length?svIfr(vids[0]):x.img?`<img class="svhero" src="${esc(imgU(x.img))}" alt="">`:""}<h1>${esc(svNm(x))}</h1>${svPr(x,"svpr")}
+  return `${topBar(x.kind=="book"?(L?"សៀវភៅ":"Book"):(L?"សេវាកម្ម":"Service"),1)}<div class="pad narrow svpage">${vids.length?svIfr(vids[0]):x.img?`<img class="svhero" src="${esc(imgU(x.img))}" alt="">`:""}<h1>${esc(svNm(x))}</h1>${svPr(x,"svpr")}
   ${ds?`<p style="white-space:pre-line;margin:12px 0">${esc(ds)}</p>`:""}
   ${vids.length>1?`<div class="sh" style="margin-top:16px"><h2>${L?"វីដេអូបន្ថែម":"More videos"}</h2></div><div class="svvl">${vids.slice(1).map(svIfr).join("")}</div>`:""}
   ${inc.length?`<div class="sh" style="margin-top:16px"><h2>${L?"អ្វីដែលអ្នកទទួលបាន":"What you get"}</h2></div><ul class="svinc">${inc.map(v=>`<li>${ic("check")}<span>${esc(v)}</span></li>`).join("")}</ul>`:""}
