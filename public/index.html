@@ -443,6 +443,7 @@ button.teach{width:100%;text-align:left;color:inherit}.teach .tav{object-fit:cov
 .xtabs.x3{grid-template-columns:repeat(3,minmax(0,1fr))}.xtabs.x3 button{gap:6px;font-size:14px}
 .hs.bkrow{align-items:flex-start}.cc.bk{width:150px}.bkc{aspect-ratio:3/4;border-radius:12px;overflow:hidden;background:var(--card);box-shadow:0 8px 20px rgba(15,23,42,.14);position:relative}.bkc img{width:100%;height:100%;object-fit:cover;display:block}.bkc .svph{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute)}.cc.bk h3{margin-top:12px}.bkby{margin:2px 0 4px;font-size:12.5px}.bkby b{color:var(--pri);font-weight:600}.grid2 .cc.bk{width:auto}.svhero.bkh{aspect-ratio:3/4;width:min(62%,260px);margin:4px auto 18px;box-shadow:0 12px 30px rgba(15,23,42,.18);border-radius:14px}
 @media(min-width:900px){.hs.bkrow:not(#ban){grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}.hs.bkrow .cc.bk{width:auto}.grid2.bkg{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))}}
+.cc.bk.bkl{width:220px}.bkl .bkc{aspect-ratio:4/3}.grid2 .cc.bk.bkl{width:auto}.svhero.bkh.bkhl{aspect-ratio:4/3;width:min(92%,420px)}
 </style>
 
 </head>
@@ -548,10 +549,10 @@ const fm=v=>(+v).toFixed(2).replace(/\.00$/,"");
 const priceH=c=>{if(c.free)return `<div class="price"><b class="fr">${t("free")}</b></div>`;const bp=bestPlan(c),v=price(c,bp),o=oprice(c,bp);return `<div class="price"><b>$${v}</b>${o?`<s>$${o}</s>${offB(o,v)}`:c.prices?"":`<s>$${Math.round(price(c,"life")*1.6)}</s>`}</div>`};
 const svNm=x=>S.lang=="km"?(x.km||x.en):(x.en||x.km);
 const svIfr=g=>`<div class="pvid svhero"><iframe src="https://iframe.mediadelivery.net/embed/${encodeURIComponent(BUNNY)}/${encodeURIComponent(g)}?autoplay=false&preload=false" loading="lazy" allow="accelerometer;gyroscope;autoplay;encrypted-media;picture-in-picture" allowfullscreen></iframe></div>`;
-const svPr=(x,cl="")=>{const a=+x.amount||0,f=+x.full||0,tx=x.price||(a>0?"$"+fm(a):"");if(!tx)return "";return `<div class="price svp ${cl}"><b>${esc(tx)}</b>${f>a&&a>0?`<s>$${fm(f)}</s>${offB(f,a)}`:""}</div>`};
+const svPr=(x,cl="")=>{const a=+x.amount||0,f=+x.full||0,tx=(/^\d+(\.\d+)?$/.test((x.price||"").trim())?"$"+x.price.trim():x.price)||(a>0?"$"+fm(a):"");if(!tx)return "";return `<div class="price svp ${cl}"><b>${esc(tx)}</b>${f>a&&a>0?`<s>$${fm(f)}</s>${offB(f,a)}`:""}</div>`};
 const SVS=()=>SVC.filter(x=>x.kind!="book"),BKS=()=>SVC.filter(x=>x.kind=="book");
 const bkBy=x=>x.author?`<div class="meta bkby">${S.lang=="km"?"និពន្ធដោយ":"By"} <b>${esc(x.author)}</b></div>`:"";
-const bkCard=x=>`<button class="cc bk" data-go="service-${esc(x.id)}"><div class="bkc">${x.img?`<img src="${esc(imgU(x.img))}" alt="" loading="lazy">`:`<div class="svph">${ic("book")}</div>`}</div><h3>${esc(svNm(x))}</h3>${bkBy(x)}${svPr(x)||`<div class="meta"><span>${S.lang=="km"?"តម្លៃតាមការព្រមព្រៀង":"Price on request"}</span></div>`}</button>`;
+const bkCard=x=>`<button class="cc bk ${x.orient=="l"?"bkl":""}" data-go="service-${esc(x.id)}"><div class="bkc">${x.img?`<img src="${esc(imgU(x.img))}" alt="" loading="lazy">`:`<div class="svph">${ic("book")}</div>`}</div><h3>${esc(svNm(x))}</h3>${bkBy(x)}${svPr(x)||`<div class="meta"><span>${S.lang=="km"?"តម្លៃតាមការព្រមព្រៀង":"Price on request"}</span></div>`}</button>`;
 const svCard=x=>`<button class="cc svc" data-go="service-${esc(x.id)}"><div class="th">${x.img?`<img class="cimg" src="${esc(imgU(x.img))}" alt="" loading="lazy">`:`<div class="svph">${ic("bag")}</div>`}${(x.videos||[]).length?`<span class="svpb">${ic("play")}</span>`:""}</div><h3>${esc(svNm(x))}</h3>${svPr(x)||`<div class="meta"><span>${S.lang=="km"?"តម្លៃតាមការព្រមព្រៀង":"Price on request"}</span></div>`}</button>`;
 const svTg=x=>{const v=x.tg||(CFG.contact||{}).telegram||"";return !v?"":/^https?:/.test(v)?v:"https://t.me/"+String(v).replace(/^@/,"").replace(/^t\.me\//,"")};
 const svPh=x=>String(x.phone||(CFG.contact||{}).phone||"").replace(/[^\d+]/g,"");
@@ -644,7 +645,7 @@ portal(){
 service(id){
   const x=SVC.find(y=>y.id==id);if(!x)return SVC.length?V.explore():`${topBar("",1)}<div class="pad"><p class="meta">${S.lang=="km"?"កំពុងផ្ទុក...":"Loading..."}</p></div>`;const L=S.lang=="km";
   const ds=L?(x.dk||x.de):(x.de||x.dk),inc=String(x.inc||"").split("\n").map(v=>v.trim()).filter(Boolean),tg=svTg(x),ph=svPh(x),vids=BUNNY?(x.videos||[]).filter(Boolean):[];
-  return `${topBar(x.kind=="book"?(L?"សៀវភៅ":"Book"):(L?"សេវាកម្ម":"Service"),1)}<div class="pad narrow svpage">${vids.length?svIfr(vids[0]):x.img?`<img class="svhero ${x.kind=="book"?"bkh":""}" src="${esc(imgU(x.img))}" alt="">`:""}<h1>${esc(svNm(x))}</h1>${x.kind=="book"?bkBy(x):""}${svPr(x,"svpr")}
+  return `${topBar(x.kind=="book"?(L?"សៀវភៅ":"Book"):(L?"សេវាកម្ម":"Service"),1)}<div class="pad narrow svpage">${vids.length?svIfr(vids[0]):x.img?`<img class="svhero ${x.kind=="book"?(x.orient=="l"?"bkh bkhl":"bkh"):""}" src="${esc(imgU(x.img))}" alt="">`:""}<h1>${esc(svNm(x))}</h1>${x.kind=="book"?bkBy(x):""}${svPr(x,"svpr")}
   ${ds?`<p style="white-space:pre-line;margin:12px 0">${esc(ds)}</p>`:""}
   ${vids.length>1?`<div class="sh" style="margin-top:16px"><h2>${L?"វីដេអូបន្ថែម":"More videos"}</h2></div><div class="svvl">${vids.slice(1).map(svIfr).join("")}</div>`:""}
   ${inc.length?`<div class="sh" style="margin-top:16px"><h2>${L?"អ្វីដែលអ្នកទទួលបាន":"What you get"}</h2></div><ul class="svinc">${inc.map(v=>`<li>${ic("check")}<span>${esc(v)}</span></li>`).join("")}</ul>`:""}
