@@ -672,6 +672,7 @@ course(id){
   const tabs=`<div class="tabs">${["about","cur","rev"].map(x=>`<button class="${tab==x?"on":""}" data-ct="${x}">${t(x)}</button>`).join("")}</div>`;
   let body="";
   if(tab=="about")body=`<p style="margin:0 0 14px;white-space:pre-line">${c.dk?esc(S.lang=="km"?c.dk:(c.de||c.dk)):S.lang=="km"?`វគ្គសិក្សានេះនាំអ្នកពីមូលដ្ឋានគ្រឹះ រហូតដល់អាចអនុវត្តជាក់ស្តែងបាន តាមរយៈវីដេអូខ្លីៗ កិច្ចការ និងគម្រោងតូចៗ។ អ្នកអាចរៀនតាមល្បឿនផ្ទាល់ខ្លួន លើទូរស័ព្ទ ឬកុំព្យូទ័រ ហើយទទួលបានវិញ្ញាបនបត្រពេលបញ្ចប់។`:`This course takes you from the basics to real practice through short videos, assignments and small projects. Learn at your own pace on phone or computer and earn a certificate when you finish.`}</p>
+  ${tgJoinCard(c)}
   ${c.free?"":`<div class="sh"><h2>${t("plan")}</h2></div><div class="plans">${plansOf(c).map(p=>`<button class="plan ${V._plan==p?"on":""}" data-plan="${p}"><b>$${price(c,p)}${oprice(c,p)?` <s>$${oprice(c,p)}</s>`:""}</b><span>${t(p)}</span></button>`).join("")}</div>`}`;
   if(tab=="cur")body=lessons(c,-1);
   if(tab=="rev")body=revHtml(c);
@@ -689,7 +690,7 @@ play(id){
   if(V._vk!=id+":"+cur){V._vk=id+":"+cur;V._vs=0;if(S.user&&hasAccess(c)){e.views=(e.views||0)+1;e.lv=e.lv||{};e.lv[cur]=(e.lv[cur]||0)+1;e.last=Date.now();save()}}const ls=LS[cur],vid=BUNNY&&ls.video;const pc=prog(c),R=24,L=2*Math.PI*R,isDone=e.done.includes(cur);
   return `<div class="ppage"><div class="pmain"><div class="player"><button class="ib" data-back aria-label="back">${ic("back")}</button>${vid?`<iframe src="https://iframe.mediadelivery.net/embed/${encodeURIComponent(BUNNY)}/${encodeURIComponent(ls.video)}?autoplay=true&preload=true" id="pvf" style="position:absolute;inset:0;width:100%;height:100%;border:0" allow="accelerometer;gyroscope;autoplay;encrypted-media;picture-in-picture" allowfullscreen></iframe>`:`<div class="ct"><button class="big" id="pp" aria-label="play">${ic("play")}</button></div><div class="ptl"><span id="tm">0:00</span><div class="trk"><i id="tk"></i></div><span>${hms(lsec(ls))}</span></div>`}</div>
   <div class="pad pinfo" style="padding-top:16px"><small style="color:var(--pri);font-weight:600">${t("now")} · ${t("lesson")} ${n(cur+1)}</small><h1 style="font-size:20px;line-height:1.35;margin:2px 0 4px">${esc(lt(ls))}</h1><div class="meta">${esc(nm(c))}</div>
-  <div class="prog"><svg class="ring" viewBox="0 0 56 56"><circle cx="28" cy="28" r="${R}" fill="none" stroke="var(--line)" stroke-width="6"/><circle cx="28" cy="28" r="${R}" fill="none" stroke="${pc==100?"var(--mint)":"var(--pri)"}" stroke-width="6" stroke-linecap="${pc?"round":"butt"}" stroke-dasharray="${L*pc/100} ${L}" transform="rotate(-90 28 28)"/><text x="28" y="33" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">${n(pc)}%</text></svg><div style="flex:1"><b>${t("prog")}</b><div class="meta">${n(e.done.length)}/${n(LS.length)} ${t("les")} · ${e.plan=="life"||e.plan=="free"?t("forever"):t("expires")+" "+fmtDate(e.at+({m1:30,m3:90,m6:180,y1:365}[e.plan]||0)*864e5)}</div></div>${pc==100?`<button class="btn" style="height:44px;padding:0 14px" data-go="cert-${c.id}">${ic("award")}</button>`:""}</div></div>
+  <div class="prog"><svg class="ring" viewBox="0 0 56 56"><circle cx="28" cy="28" r="${R}" fill="none" stroke="var(--line)" stroke-width="6"/><circle cx="28" cy="28" r="${R}" fill="none" stroke="${pc==100?"var(--mint)":"var(--pri)"}" stroke-width="6" stroke-linecap="${pc?"round":"butt"}" stroke-dasharray="${L*pc/100} ${L}" transform="rotate(-90 28 28)"/><text x="28" y="33" text-anchor="middle" font-size="13" font-weight="700" fill="currentColor">${n(pc)}%</text></svg><div style="flex:1"><b>${t("prog")}</b><div class="meta">${n(e.done.length)}/${n(LS.length)} ${t("les")} · ${e.plan=="life"||e.plan=="free"?t("forever"):t("expires")+" "+fmtDate(e.at+({m1:30,m3:90,m6:180,y1:365}[e.plan]||0)*864e5)}</div></div>${pc==100?`<button class="btn" style="height:44px;padding:0 14px" data-go="cert-${c.id}">${ic("award")}</button>`:""}</div>${tgJoinCard(c,true)}</div>
   <div class="cta pad"><button class="btn w ${isDone?"alt":""}" data-mark="${cur}">${isDone?t("undone"):ic("check")+" "+t("done")}</button></div></div><aside class="plist pad">${lessons(c,cur)}</aside></div>`;
 },
 watch(arg){ // intro video or a free-preview lesson, shown in the same player layout as a lesson
@@ -777,7 +778,11 @@ function buy(id){
   if(!S.user)return loginSheet(()=>buy(id));
   if(BLOCKED)return toast(L?"គណនីរបស់អ្នកត្រូវបានផ្អាក សូមទាក់ទងយើង":"Your account is suspended");
   if(isExpired(id))V._renew=1;
-  if(c.free||hasAccess(c)){if(!S.en[id])S.en[id]={plan:c.free?"free":(PAID[id]||{}).plan||"",done:[],at:Date.now()};save();return c.free?success(c):(close(),V._cur=null,go("play-"+id))}
+  if(c.free||hasAccess(c)){const isNew=!S.en[id];if(isNew)S.en[id]={plan:c.free?"free":(PAID[id]||{}).plan||"",done:[],at:Date.now()};
+    if(c.free&&isNew){save();(async()=>{let lk="";try{lk=await tgCreateInvite(c,S.user.name||"");if(lk){S.en[id].tgLink=lk;save()}}catch(e){}
+      tgCourseAlert(c,`🎓 សិស្សថ្មីចុះឈ្មោះវគ្គឥតគិតថ្លៃ\nវគ្គ: ${nm(c)}\nសិស្ស: ${S.user.name||"-"} · ${shownId(S.user.email)||""}${lk?"\n✈️ តំណចូល Group: បានបង្កើត":""}\n👉 ${location.origin}/admin#students`,"order").catch(()=>{});
+      success(c)})();return}
+    save();return c.free?success(c):(close(),V._cur=null,go("play-"+id))}
   if(pendOf(id))return ordersSheet();
   const p=price(c,V._plan),pay=CFG.pay||{},oref=db.collection("orders").doc();
   sheet(`<h2>${t("pay")}</h2><div class="meta">${esc(nm(c))}</div>
@@ -791,13 +796,33 @@ function buy(id){
   $("#sheet").onclick=async ev=>{const cp=ev.target.closest("[data-copy]");if(cp){try{await navigator.clipboard.writeText(cp.dataset.copy)}catch(e){}return toast(L?"បានចម្លង":"Copied")}
     const bt=ev.target.closest("[data-confirm]");if(!bt)return;if(noProof(L))return;bt.disabled=true;
     const o={uid:auth.currentUser.uid,name:S.user.name,phone:shownId(S.user.email),courseId:id,course:nm(c),plan:V._plan,amount:p,ref:$("#oref").value.trim().slice(0,80),status:"pending",created:firebase.firestore.FieldValue.serverTimestamp()};if(V._slip)o.hasSlip=true;if(payMethod())o.method=payMethod();if(o.method=="bakong"&&V._khqr)o.khqr=V._khqr;
-    try{const r=oref,b=db.batch();b.set(r,o);if(V._slip)b.set(db.collection("slips").doc(r.id),{uid:o.uid,img:V._slip,created:firebase.firestore.FieldValue.serverTimestamp()});await b.commit();tgSend(`🛒 ការបញ្ជាទិញថ្មី\nវគ្គ: ${o.course}\nសិស្ស: ${o.name||"-"} · ${o.phone||""}\nតម្លៃ: $${o.amount} (${t(o.plan)||o.plan||""})${o.method?"\nវិធី: "+({khqr:"KHQR",bank:"គណនីធនាគារ",bakong:"Bakong KHQR"}[o.method]||o.method):""}${o.ref?"\nRef: "+o.ref:""}\nSlip: ${V._slip?"មាន ✅":"គ្មាន"}\n👉 ${location.origin}/admin#orders`,"order");V._slip="";ORD.unshift(Object.assign({id:r.id},o,{created:{seconds:Date.now()/1000}}));
-      sheet(`<div style="text-align:center"><div class="okc">${ic("check")}</div><h2>${L?"បានផ្ញើសំណើរួចហើយ":"Request sent"}</h2><p class="meta" style="justify-content:center;margin:4px 0 18px">${L?"Admin នឹងពិនិត្យ និងបើកវគ្គឱ្យអ្នកឆាប់ៗ":"An admin will check and unlock it soon"}</p><button class="btn w" data-closesheet>${L?"យល់ហើយ":"OK"}</button></div>`);
+    try{const r=oref,b=db.batch();b.set(r,o);if(V._slip)b.set(db.collection("slips").doc(r.id),{uid:o.uid,img:V._slip,created:firebase.firestore.FieldValue.serverTimestamp()});await b.commit();tgCourseAlert(c,`🛒 ការបញ្ជាទិញថ្មី\nវគ្គ: ${o.course}\nសិស្ស: ${o.name||"-"} · ${o.phone||""}\nតម្លៃ: $${o.amount} (${t(o.plan)||o.plan||""})${o.method?"\nវិធី: "+({khqr:"KHQR",bank:"គណនីធនាគារ",bakong:"Bakong KHQR"}[o.method]||o.method):""}${o.ref?"\nRef: "+o.ref:""}\nSlip: ${V._slip?"មាន ✅":"គ្មាន"}\n👉 ${location.origin}/admin#orders`,"order");V._slip="";ORD.unshift(Object.assign({id:r.id},o,{created:{seconds:Date.now()/1000}}));
+      sheet(`<div style="text-align:center"><div class="okc">${ic("check")}</div><h2>${L?"បានផ្ញើសំណើរួចហើយ":"Request sent"}</h2><p class="meta" style="justify-content:center;margin:4px 0 18px">${L?(c.tgChatId||c.tgInvite?"Admin នឹងពិនិត្យ និងបើកវគ្គឱ្យអ្នកឆាប់ៗ រួមទាំងតំណចូល Group Telegram":"Admin នឹងពិនិត្យ និងបើកវគ្គឱ្យអ្នកឆាប់ៗ"):(c.tgChatId||c.tgInvite?"An admin will verify and unlock the course and your Telegram group link":"An admin will check and unlock it soon")}</p><button class="btn w" data-closesheet>${L?"យល់ហើយ":"OK"}</button></div>`);
       $("#sheet").onclick=e2=>{if(e2.target.closest("[data-closesheet]"))close()};render()}
     catch(e){bt.disabled=false;toast(e.message)}};
 }
-function tgSend(text,ev){try{const t=(typeof CFG!="undefined"?CFG:A.cfg).telegram||{};if(!t.token||!t.chatId||(ev&&t.events&&t.events[ev]===false))return Promise.resolve(false);
-  const body=new URLSearchParams({chat_id:t.chatId,text,disable_web_page_preview:"true"});return fetch("https://api.telegram.org/bot"+t.token+"/sendMessage",{method:"POST",body}).then(r=>r.json()).then(j=>j.ok?true:Promise.reject(new Error(j.description||"Telegram error"))).catch(e=>{if(ev)return fetch("https://api.telegram.org/bot"+t.token+"/sendMessage",{method:"POST",body,mode:"no-cors"}).then(()=>true,()=>false);throw e})}catch(e){return Promise.resolve(false)}}
+const safeTgUrl=u=>{const s=String(u||"").trim();return /^https:\/\/t\.me\/[A-Za-z0-9_+/-]+$/i.test(s)?s:""};
+function tgLinkFor(c){if(!c||!hasAccess(c))return "";
+  const p=PAID[c.id]||{},e=S.en[c.id]||{},ord=ORD.find(o=>o.courseId==c.id&&o.status=="approved"&&safeTgUrl(o.tgLink));
+  return safeTgUrl(p.tgLink)||safeTgUrl(e.tgLink)||(ord?safeTgUrl(ord.tgLink):"")||safeTgUrl(c.tgInvite)}
+function tgJoinCard(c,compact){const lk=tgLinkFor(c);if(!lk)return "";const L=S.lang=="km";
+  if(compact)return `<a class="btn w" style="margin:-4px 0 14px;background:#229ed9;color:#fff;text-decoration:none" href="${esc(lk)}" target="_blank" rel="noopener">${ic("send")} ${L?"ចូល Group Telegram វគ្គនេះ":"Join course Telegram group"}</a>`;
+  return `<div style="display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:16px;background:var(--card);border:1px solid var(--line);margin:0 0 16px"><div style="width:40px;height:40px;border-radius:12px;background:#229ed9;color:#fff;display:grid;place-items:center;flex:none">${ic("send")}</div><div style="flex:1;min-width:0"><b style="display:block;font-size:14px">${L?"Group Telegram វគ្គសិក្សា":"Course Telegram group"}</b><small style="color:var(--mute);font-size:12px">${L?"ចូលសួរសំណួរ និងទទួលព័ត៌មានថ្មីៗ":"Join for Q&A and updates"}</small></div><a class="btn" style="height:38px;padding:0 14px;background:#229ed9;color:#fff;font-size:13px;text-decoration:none" href="${esc(lk)}" target="_blank" rel="noopener">${L?"ចូល Group":"Join"}</a></div>`}
+function tgSendChat(chatId,text,ev){try{const t=(typeof CFG!="undefined"?CFG:A.cfg).telegram||{};if(!t.token||!chatId||(ev&&t.events&&t.events[ev]===false))return Promise.resolve(false);
+  const body=new URLSearchParams({chat_id:String(chatId),text,disable_web_page_preview:"true"});return fetch("https://api.telegram.org/bot"+t.token+"/sendMessage",{method:"POST",body}).then(r=>r.json()).then(j=>j.ok?true:Promise.reject(new Error(j.description||"Telegram error"))).catch(e=>{if(ev)return fetch("https://api.telegram.org/bot"+t.token+"/sendMessage",{method:"POST",body,mode:"no-cors"}).then(()=>true,()=>false);throw e})}catch(e){return Promise.resolve(false)}}
+function tgSend(text,ev){const t=(typeof CFG!="undefined"?CFG:A.cfg).telegram||{};return tgSendChat(t.chatId,text,ev)}
+function tgCourseAlert(course,text,ev){try{const gChat=((CFG||{}).telegram||{}).chatId||"",jobs=[];
+  if(gChat)jobs.push(tgSendChat(gChat,text,ev).catch(()=>false));
+  if(course&&course.tgChatId&&String(course.tgChatId).trim()!==String(gChat).trim())jobs.push(tgSendChat(course.tgChatId.trim(),text,ev).catch(()=>false));
+  return Promise.all(jobs)}catch(e){return Promise.resolve([])}}
+async function tgCreateInvite(course,studentName){if(!course)return "";const fb=safeTgUrl(course.tgInvite);
+  if(course.tgAutoJoin===false||!course.tgChatId)return fb;
+  const tok=((CFG||{}).telegram||{}).token;if(!tok)return fb;
+  try{const body=new URLSearchParams({chat_id:String(course.tgChatId).trim(),member_limit:"1",name:String(studentName||"Student").slice(0,32)});
+    const r=await fetch("https://api.telegram.org/bot"+tok+"/createChatInviteLink",{method:"POST",body});
+    const j=await r.json();if(j&&j.ok&&j.result&&safeTgUrl(j.result.invite_link))return j.result.invite_link;
+  }catch(e){console.warn("tgCreateInvite:",e)}
+  return fb}
 function noProof(L){const r=$("#oref");if((r&&r.value.trim())||V._slip||payMethod()=="bakong")return false;const sh=$("#sheet");sh.querySelectorAll(".pfreq").forEach(x=>x.classList.add("on"));if(r){r.classList.add("err");r.oninput=()=>r.classList.remove("err")}const sb=sh.querySelector(".slipbox");if(sb)sb.classList.add("err");if(r)r.focus();
   toast(L?"សូមបញ្ចូលលេខយោងប្រតិបត្តិការ ឬភ្ជាប់រូប Slip ជាមុនសិន":"Please enter the transaction reference or attach the slip first");return true}
 function bindSlip(L){
@@ -837,11 +862,11 @@ function topupSheet(oid){const L=S.lang=="km",o=ORD.find(x=>x.id==oid);if(!o)ret
   $("#sheet").onclick=async ev=>{const cp=ev.target.closest("[data-copy]");if(cp){try{await navigator.clipboard.writeText(cp.dataset.copy)}catch(e){}return toast(L?"បានចម្លង":"Copied")}
     const bt=ev.target.closest("[data-confirm]");if(!bt)return;const ref=$("#oref").value.trim().slice(0,80);if(noProof(L))return;bt.disabled=true;
     const n=(+o.topups||0)+1,up={status:"pending",topups:n,topRef:ref};if(payMethod()=="bakong"&&V._khqr)up.khqr=V._khqr;
-    try{const b=db.batch();b.update(db.collection("orders").doc(o.id),up);if(V._slip)b.set(db.collection("slips").doc(o.id+"_"+n),{uid:auth.currentUser.uid,img:V._slip,created:firebase.firestore.FieldValue.serverTimestamp()});await b.commit();tgSend(`💵 សិស្សបង់បន្ថែម\nវគ្គ: ${o.course||""}\nសិស្ស: ${o.name||"-"} · ${o.phone||""}\nបានទទួលមុន: $${o.paid||0} · ខ្វះ: $${due}${ref?"\nRef: "+ref:""}\nSlip: ${V._slip?"មាន ✅":"គ្មាន"}\n👉 ${location.origin}/admin#orders`,"order");V._slip="";Object.assign(o,up);
+    try{const b=db.batch();b.update(db.collection("orders").doc(o.id),up);if(V._slip)b.set(db.collection("slips").doc(o.id+"_"+n),{uid:auth.currentUser.uid,img:V._slip,created:firebase.firestore.FieldValue.serverTimestamp()});await b.commit();tgCourseAlert(c,`💵 សិស្សបង់បន្ថែម\nវគ្គ: ${o.course||""}\nសិស្ស: ${o.name||"-"} · ${o.phone||""}\nបានទទួលមុន: $${o.paid||0} · ខ្វះ: $${due}${ref?"\nRef: "+ref:""}\nSlip: ${V._slip?"មាន ✅":"គ្មាន"}\n👉 ${location.origin}/admin#orders`,"order");V._slip="";Object.assign(o,up);
       sheet(`<div style="text-align:center"><div class="okc">${ic("check")}</div><h2>${L?"បានផ្ញើរួចហើយ":"Sent"}</h2><p class="meta" style="justify-content:center;margin:4px 0 18px">${L?"Admin នឹងពិនិត្យ និងបើកវគ្គឱ្យអ្នកឆាប់ៗ":"An admin will check and unlock it soon"}</p><button class="btn w" data-closesheet>${L?"យល់ហើយ":"OK"}</button></div>`);
       $("#sheet").onclick=e2=>{if(e2.target.closest("[data-closesheet]"))close()};render()}catch(e){bt.disabled=false;toast(e.message)}}}
 function ordersSheet(){const L=S.lang=="km",st={pending:L?"រង់ចាំ":"Pending",approved:L?"បានអនុម័ត":"Approved",rejected:L?"បានបដិសេធ":"Rejected",partial:L?"បង់មិនគ្រប់":"Underpaid"};
-  sheet(`<h2>${L?"ការបញ្ជាទិញរបស់ខ្ញុំ":"My orders"}</h2>${ORD.map(o=>{const c=byId(o.courseId);return `<div class="ord"><div style="flex:1"><b>${esc(c?nm(c):o.course||"")}</b><small>$${esc(o.amount)} · ${esc(t(o.plan)||"")}${o.created&&o.created.seconds?" · "+fmtDate(o.created.seconds*1000):""}</small>${o.status=="partial"?`<small class="owe">${L?"បានទទួល":"Received"} $${esc(o.paid||0)} · ${L?"នៅខ្វះ":"Remaining"} $${Math.round(((+o.amount||0)-(+o.paid||0))*100)/100}</small>`:""}${o.over>0?`<small class="owe" style="color:#0b7a55">${o.refunded?(L?"បានសងលុយលើសវិញ $":"Overpayment refunded $")+esc(o.over):(L?"អ្នកបានបង់លើស $":"You overpaid $")+esc(o.over)+(L?" · យើងនឹងទាក់ទងសងវិញ":" · we will refund you")}</small>`:""}${o.note&&o.status!="approved"&&o.status!="pending"?`<small class="onote">${esc(o.note)}</small>`:""}${o.status=="partial"?`<button class="btn" style="height:38px;margin-top:8px;padding:0 14px" data-topup="${esc(o.id)}">${L?"បង់បន្ថែម":"Pay the rest"}</button>`:""}</div><span class="os ${esc(o.status)}">${st[o.status]||esc(o.status)}</span></div>`}).join("")||`<p class="meta">${t("none")}</p>`}${contactHtml(1)}`);$("#sheet").onclick=ev=>{const tp=ev.target.closest("[data-topup]");if(tp)topupSheet(tp.dataset.topup)}}
+  sheet(`<h2>${L?"ការបញ្ជាទិញរបស់ខ្ញុំ":"My orders"}</h2>${ORD.map(o=>{const c=byId(o.courseId),tgl=o.status=="approved"?(safeTgUrl(o.tgLink)||tgLinkFor(c)):"";return `<div class="ord"><div style="flex:1"><b>${esc(c?nm(c):o.course||"")}</b><small>$${esc(o.amount)} · ${esc(t(o.plan)||"")}${o.created&&o.created.seconds?" · "+fmtDate(o.created.seconds*1000):""}</small>${o.status=="partial"?`<small class="owe">${L?"បានទទួល":"Received"} $${esc(o.paid||0)} · ${L?"នៅខ្វះ":"Remaining"} $${Math.round(((+o.amount||0)-(+o.paid||0))*100)/100}</small>`:""}${o.over>0?`<small class="owe" style="color:#0b7a55">${o.refunded?(L?"បានសងលុយលើសវិញ $":"Overpayment refunded $")+esc(o.over):(L?"អ្នកបានបង់លើស $":"You overpaid $")+esc(o.over)+(L?" · យើងនឹងទាក់ទងសងវិញ":" · we will refund you")}</small>`:""}${o.note&&o.status!="approved"&&o.status!="pending"?`<small class="onote">${esc(o.note)}</small>`:""}${o.status=="partial"?`<button class="btn" style="height:38px;margin-top:8px;padding:0 14px" data-topup="${esc(o.id)}">${L?"បង់បន្ថែម":"Pay the rest"}</button>`:""}${tgl?`<a class="btn" style="height:38px;margin-top:8px;padding:0 14px;background:#229ed9;color:#fff;font-size:13px;text-decoration:none" href="${esc(tgl)}" target="_blank" rel="noopener">${ic("send")} ${L?"ចូល Group Telegram":"Join Telegram group"}</a>`:""}</div><span class="os ${esc(o.status)}">${st[o.status]||esc(o.status)}</span></div>`}).join("")||`<p class="meta">${t("none")}</p>`}${contactHtml(1)}`);$("#sheet").onclick=ev=>{const tp=ev.target.closest("[data-topup]");if(tp)topupSheet(tp.dataset.topup)}}
 /* Brand from admin settings: name, logos and colours */
 const BRD=()=>CFG.brand||{};
 /* Data-URL images (from Admin uploads) are turned into short blob: URLs once, so each
@@ -856,7 +881,39 @@ const BR=h=>{const b=BRD();if(!b.name&&!b.mark&&!b.logo&&!b.logoDark)return h;co
   if(b.name&&b.name!="Master Digital")h=h.split("Master Digital").join(esc(b.name));return h};
 function setFav(u){if(!u)return;document.querySelectorAll('link[rel="icon"],link[rel="apple-touch-icon"]').forEach(l=>{l.href=u;l.removeAttribute("sizes");l.removeAttribute("type")})}
 function applySeo(){const o=CFG.seo||{},m=(sel,v)=>{const e=document.querySelector(sel);if(e&&v)e.setAttribute("content",v)};if(o.title){document.title=o.title;m('meta[property="og:title"]',o.title);m('meta[name="twitter:title"]',o.title)}if(o.desc){m('meta[name="description"]',o.desc);m('meta[property="og:description"]',o.desc);m('meta[name="twitter:description"]',o.desc)}}
-function applyBrand(){const b=BRD();setFav(b.mark);applySeo();if(b.name&&b.name!="Master Digital")document.title=document.title.replace(/^Master Digital/,b.name);let st=document.getElementById("brandcss");if(!st){st=document.createElement("style");st.id="brandcss";document.head.appendChild(st)}
+let _mKey="",_mBlob=null;
+function syncInstallIcon(b){const ver=b.iconVer||"",mk=b.mark||"",name=(b.name&&b.name.trim())||"Master Digital",pri=/^#[0-9a-f]{6}$/i.test(b.pri||"")?b.pri:"#2563eb";
+  const mt=document.querySelector('meta[name="theme-color"]');if(mt)mt.setAttribute("content",pri);
+  const at=document.querySelector('meta[name="apple-mobile-web-app-title"]');if(at)at.setAttribute("content",name);
+  const key=name+"|"+pri+"|"+ver+"|"+(mk?mk.length+mk.slice(-24):"");
+  if(key===_mKey)return;_mKey=key;
+  const link=document.querySelector('link[rel="manifest"]');
+  const vq=ver?"?v="+encodeURIComponent(ver):"";
+  if(link)link.setAttribute("href","/manifest.webmanifest"+vq);
+  if(!mk){return}
+  // Generate crisp opaque 180x180 PNG for iOS Safari apple-touch-icon + client-side Blob fallback manifest for pure static hosting.
+  const im=new Image();im.onload=()=>{
+    try{
+      const mkPng=(sz,pad,bg)=>{const cv=document.createElement("canvas");cv.width=sz;cv.height=sz;const x=cv.getContext("2d");if(bg){x.fillStyle=bg;x.fillRect(0,0,sz,sz)}const box=sz*(1-pad*2),sc=Math.min(box/im.width,box/im.height),w=Math.round(im.width*sc),h=Math.round(im.height*sc);x.drawImage(im,(sz-w)/2,(sz-h)/2,w,h);return cv.toDataURL("image/png")};
+      const appleUrl=mkPng(180,.08,"#ffffff");
+      document.querySelectorAll('link[rel="apple-touch-icon"]').forEach(l=>{l.href=appleUrl;l.setAttribute("sizes","180x180")});
+      const favUrl=mkPng(96,0,"");
+      document.querySelectorAll('link[rel="icon"]').forEach(l=>{l.href=favUrl;l.setAttribute("type","image/png")});
+      // Probe whether server.js returned the synced manifest; if not (e.g. static Firebase Hosting), attach a dynamic Blob manifest.
+      fetch("/manifest.webmanifest"+vq,{cache:"no-store"}).then(r=>r.ok?r.json():null).then(m=>{
+        if(m&&m.name===name&&Array.isArray(m.icons)&&m.icons.some(i=>String(i.src).includes("/app-icon/")))return;
+        const i192=mkPng(192,0,""),i512=mkPng(512,0,""),m192=mkPng(192,.14,"#ffffff"),m512=mkPng(512,.14,"#ffffff");
+        const sn=name.length<=12?name:name.toLowerCase()=="master digital"?"Master Digital":(name.slice(0,12).replace(/\s+\S*$/,"").trim()||name.slice(0,12).trim());
+        const bm={id:"/",name,short_name:sn,description:"រៀនវគ្គសិក្សាអនឡាញ ជាមួយវិញ្ញាបនបត្រ",lang:"km",start_url:"/?source=pwa",scope:"/",display:"standalone",orientation:"any",background_color:"#f8fafc",theme_color:pri,icons:[{src:i192,sizes:"192x192",type:"image/png",purpose:"any"},{src:i512,sizes:"512x512",type:"image/png",purpose:"any"},{src:m192,sizes:"192x192",type:"image/png",purpose:"maskable"},{src:m512,sizes:"512x512",type:"image/png",purpose:"maskable"}]};
+        if(_mBlob)URL.revokeObjectURL(_mBlob);
+        _mBlob=URL.createObjectURL(new Blob([JSON.stringify(bm)],{type:"application/manifest+json"}));
+        if(link)link.setAttribute("href",_mBlob);
+      }).catch(()=>{});
+    }catch(e){}
+  };
+  im.src=imgU(mk);
+}
+function applyBrand(){const b=BRD();setFav(b.mark);syncInstallIcon(b);applySeo();if(b.name&&b.name!="Master Digital")document.title=document.title.replace(/^Master Digital/,b.name);let st=document.getElementById("brandcss");if(!st){st=document.createElement("style");st.id="brandcss";document.head.appendChild(st)}
   const hx=c=>/^#[0-9a-f]{6}$/i.test(c||"");const mix=(c,w,a)=>{const p=x=>parseInt(c.substr(x,2),16),q=x=>parseInt(w.substr(x,2),16);return "#"+[1,3,5].map(i=>Math.round(p(i)*(1-a)+q(i)*a).toString(16).padStart(2,"0")).join("")};
   let css="";if(hx(b.pri))css+=`:root{--pri:${b.pri};--pri2:${mix(b.pri,"#ffffff",.84)}}@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--pri2:${mix(b.pri,"#0b1220",.72)}}}:root[data-theme=dark]{--pri2:${mix(b.pri,"#0b1220",.72)}}`;
   if(hx(b.sec))css+=`:root{--sec:${b.sec}}`;if(hx(b.acc))css+=`:root{--sky:${b.acc}}`;st.textContent=css}
@@ -955,7 +1012,7 @@ function bellSheet(){const L=S.lang=="km",up=updates().slice(0,10),sa=seenAt();
   ${!noticeOn()&&!up.length?`<p class="meta">${L?"មិនមានការជូនដំណឹងថ្មីទេ":"No notifications"}</p>`:""}`);
   try{localStorage.setItem(seenKey(),Date.now())}catch(e){}
   $("#sheet").onclick=ev=>{const g=ev.target.closest("[data-go]");if(g){close();V._cur=null;go(g.dataset.go)}else{const tp=ev.target.closest("[data-topup]");if(tp)topupSheet(tp.dataset.topup);else if(ev.target.closest("[data-help]"))helpSheet()}};render()}
-function success(c){sheet(`<div style="text-align:center"><div class="okc">${ic("check")}</div><h2>${t("succ")}</h2><p class="meta" style="justify-content:center;margin:4px 0 18px">${esc(nm(c))}</p><button class="btn w" data-start="${c.id}">${ic("play")} ${t("start")}</button></div>`);$("#sheet").onclick=ev=>{if(ev.target.closest("[data-start]")){close();V._cur=null;go("play-"+c.id)}}}
+function success(c){const lk=tgLinkFor(c),L=S.lang=="km";sheet(`<div style="text-align:center"><div class="okc">${ic("check")}</div><h2>${t("succ")}</h2><p class="meta" style="justify-content:center;margin:4px 0 18px">${esc(nm(c))}</p>${lk?`<a class="btn w" style="margin-bottom:10px;background:#229ed9;color:#fff;text-decoration:none" href="${esc(lk)}" target="_blank" rel="noopener">${ic("send")} ${L?"ចូល Group Telegram វគ្គនេះ":"Join course Telegram group"}</a>`:""}<button class="btn w ${lk?"alt":""}" data-start="${c.id}">${ic("play")} ${t("start")}</button></div>`);$("#sheet").onclick=ev=>{if(ev.target.closest("[data-start]")){close();V._cur=null;go("play-"+c.id)}}}
 /* Phone + password: a Cambodian phone number maps to a private login id <855digits>@phone.saray.app under Email/Password auth. */
 const PDOM="@phone.saray.app";
 const normPhone=v=>{let d=String(v||"").replace(/\D/g,"");if(d.startsWith("855"))d=d.slice(3);if(d.startsWith("0"))d=d.slice(1);return d.length>=8&&d.length<=9?"855"+d:""};
@@ -1069,7 +1126,7 @@ function goBack(){const cur=location.hash.slice(1)||"home",v=cur.split("-")[0];l
   if(!t||t==cur||(v=="play"&&t.startsWith("play-"))||(v=="watch"&&t.startsWith("watch-")))t=backOf(cur);if(t==cur)t="home";
   HST.pop();if(HST[HST.length-1]!=t)HST.push(t);location.replace("#"+t);window.scrollTo(0,0)}
 if(FB){live(db.collection("courses").where("published","==",true),q=>{const first=CLOAD;
-  CLOAD=false;REAL=true;{C=q.docs.map(d=>{const x=d.data();return {id:d.id,cat:x.cat||"tech",km:x.km||"",en:x.en||"",tk:x.tk||"",te:x.te||"",teacherId:x.teacherId||"",r:x.rating||5,s:x.students||0,h:x.hours||0,f:!!x.featured,tr:!!x.trending,ai:!!x.ai,free:!!x.free,intro:x.intro||"",prices:x.prices||{},oprices:x.oprices||{},dk:x.dk||"",de:x.de||"",lessons:(x.lessons||[]).map(l=>({km:l.km||"",en:l.en||"",min:+l.min||0,dur:+l.dur||0,video:l.video||"",sec:l.sec||"",...("pv" in l?{pv:!!l.pv}:{})})),order:x.order||0,img:x.img||"",pv:x.pv!=null?+x.pv:0}}).sort((a,b)=>a.order-b.order);try{localStorage.setItem("md_c",JSON.stringify(C))}catch(e){try{localStorage.removeItem("md_c")}catch(e2){}}applyRatings();if(first)render();else liveRender()}
+  CLOAD=false;REAL=true;{C=q.docs.map(d=>{const x=d.data();return {id:d.id,cat:x.cat||"tech",km:x.km||"",en:x.en||"",tk:x.tk||"",te:x.te||"",teacherId:x.teacherId||"",r:x.rating||5,s:x.students||0,h:x.hours||0,f:!!x.featured,tr:!!x.trending,ai:!!x.ai,free:!!x.free,intro:x.intro||"",prices:x.prices||{},oprices:x.oprices||{},dk:x.dk||"",de:x.de||"",tgChatId:x.tgChatId||"",tgInvite:x.tgInvite||"",tgAutoJoin:x.tgAutoJoin!==false,lessons:(x.lessons||[]).map(l=>({km:l.km||"",en:l.en||"",min:+l.min||0,dur:+l.dur||0,video:l.video||"",sec:l.sec||"",...("pv" in l?{pv:!!l.pv}:{})})),order:x.order||0,img:x.img||"",pv:x.pv!=null?+x.pv:0}}).sort((a,b)=>a.order-b.order);try{localStorage.setItem("md_c",JSON.stringify(C))}catch(e){try{localStorage.removeItem("md_c")}catch(e2){}}applyRatings();if(first)render();else liveRender()}
 },e=>{CLOAD=false;render()});
 live(db.collection("posts").where("published","==",true),q=>{if(!q.empty||POSTS2){POSTS2=q.docs.map(d=>Object.assign({id:d.id,real:1},d.data())).sort((a,b)=>tsMs(b.created)-tsMs(a.created));liveRender()}});
 db.collection("reviews").get().then(q=>{REVS=q.docs.map(d=>Object.assign({id:d.id},d.data()));applyRatings();render()}).catch(e=>console.warn(e));
