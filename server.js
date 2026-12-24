@@ -1,5 +1,7 @@
+import crypto from 'node:crypto';
 import express from 'express';
 import path from 'node:path';
+import sharp from 'sharp';
 import { fileURLToPath } from 'node:url';
 
 const __filename = fileURLToPath(import.meta.url);
@@ -14,13 +16,19 @@ const host = '0.0.0.0';
 const FIREBASE_PROJECT_ID = process.env.FIREBASE_PROJECT_ID || 'saray-cc979';
 const CONFIG_DOC_URL = `https://firestore.googleapis.com/v1/projects/${encodeURIComponent(FIREBASE_PROJECT_ID)}/databases/(default)/documents/config/public`;
 
-// Cache public branding fetched from Firestore for quick manifest/icon responses.
+// Cache public branding fetched from Firestore and rendered icons for quick responses.
 const CACHE_TTL_MS = 60_000;
 const SYNC_COOLDOWN_MS = 3_000;
+const SHARP_OPTS = { limitInputPixels: 16_000_000 };
+const WHITE_BG = { r: 255, g: 255, b: 255, alpha: 1 };
+const CLEAR_BG = { r: 0, g: 0, b: 0, alpha: 0 };
+
 let brandCache = null;
 let brandCacheAt = 0;
 let lastForceSyncAt = 0;
 let inflightBrand = null;
+let renderedCacheVer = '';
+const renderedIcons = new Map();
 
 function readFsValue(v) {
   if (!v || typeof v !== 'object') return undefined;
@@ -48,20 +56,17 @@ function parseRasterDataUrl(dataUrl) {
   return { mime, buf };
 }
 
-// Extract PNG width/height from IHDR when available so manifest sizes are accurate.
-function getPngSize(buf) {
-  if (!buf || buf.length < 24) return null;
-  const sig = buf.subarray(0, 8);
-  const pngSig = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
-  if (!sig.equals(pngSig)) return null;
-  const w = buf.readUInt32BE(16);
-  const h = buf.readUInt32BE(20);
-  if (!w || !h || w > 4096 || h > 4096) return null;
-  return { w, h };
-}
-
 function getSafeHexColor(val, fallback) {
   return typeof val === 'string' && /^#[0-9a-f]{6}$/i.test(val) ? val : fallback;
+}
+
+function computeIconVer(rawVer, mark, iconMask) {
+  if (Number(rawVer) > 0) return String(Math.floor(Number(rawVer)));
+  if (!mark && !iconMask) return '';
+  const hash = crypto.createHash('sha1');
+  if (mark) hash.update(mark.buf);
+  if (iconMask) hash.update(iconMask.buf);
+  return hash.digest('hex').slice(0, 12);
 }
 
 function buildBrandSnapshot(rawBrand) {
@@ -76,7 +81,7 @@ function buildBrandSnapshot(rawBrand) {
   const themeColor = getSafeHexColor(b.pri, '#2563eb');
   const mark = parseRasterDataUrl(b.mark);
   const iconMask = parseRasterDataUrl(b.iconMask);
-  const iconVer = Number(b.iconVer) > 0 ? String(Math.floor(Number(b.iconVer))) : mark ? String(mark.buf.length) : '';
+  const iconVer = computeIconVer(b.iconVer, mark, iconMask);
   return { name, shortName, themeColor, mark, iconMask, iconVer };
 }
 
@@ -96,7 +101,12 @@ async function getBrand(force = false) {
       if (!res.ok) throw new Error(`Firestore HTTP ${res.status}`);
       const json = await res.json();
       const rawBrand = readFsValue(json?.fields?.brand);
-      brandCache = buildBrandSnapshot(rawBrand);
+      const next = buildBrandSnapshot(rawBrand);
+      if (next.iconVer !== renderedCacheVer) {
+        renderedIcons.clear();
+        renderedCacheVer = next.iconVer;
+      }
+      brandCache = next;
       brandCacheAt = Date.now();
       return brandCache;
     } catch {
@@ -113,11 +123,90 @@ async function getBrand(force = false) {
   return inflightBrand;
 }
 
-function sendDynamicIcon(res, parsed, maxAge = 300) {
-  res.setHeader('Content-Type', parsed.mime);
+// Render exact square PNG dimensions with safe padding so Chromium/iOS manifest checks always pass.
+async function renderSquarePng(sourceBuf, size, padRatio, background) {
+  const inner = Math.max(1, Math.round(size * (1 - padRatio * 2)));
+  const fg = await sharp(sourceBuf, SHARP_OPTS)
+    .resize(inner, inner, { fit: 'contain', background: CLEAR_BG })
+    .png()
+    .toBuffer();
+  return sharp({
+    create: { width: size, height: size, channels: 4, background: background || CLEAR_BG },
+  })
+    .composite([{ input: fg, gravity: 'centre' }])
+    .png({ compressionLevel: 9 })
+    .toBuffer();
+}
+
+function buildIco(entries) {
+  const header = Buffer.alloc(6);
+  header.writeUInt16LE(0, 0);
+  header.writeUInt16LE(1, 2);
+  header.writeUInt16LE(entries.length, 4);
+  const dir = Buffer.alloc(16 * entries.length);
+  let offset = 6 + dir.length;
+  entries.forEach((e, i) => {
+    const p = i * 16;
+    dir.writeUInt8(e.size >= 256 ? 0 : e.size, p);
+    dir.writeUInt8(e.size >= 256 ? 0 : e.size, p + 1);
+    dir.writeUInt8(0, p + 2);
+    dir.writeUInt8(0, p + 3);
+    dir.writeUInt16LE(1, p + 4);
+    dir.writeUInt16LE(32, p + 6);
+    dir.writeUInt32LE(e.png.length, p + 8);
+    dir.writeUInt32LE(offset, p + 12);
+    offset += e.png.length;
+  });
+  return Buffer.concat([header, dir, ...entries.map((e) => e.png)]);
+}
+
+async function getRenderedIcon(brand, variant) {
+  if (!brand.mark && !brand.iconMask) return null;
+  const cacheKey = `${brand.iconVer}:${variant}`;
+  if (renderedIcons.has(cacheKey)) return renderedIcons.get(cacheKey);
+
+  try {
+    let result = null;
+    const anySrc = brand.mark?.buf;
+    const maskSrc = brand.iconMask?.buf;
+
+    if (variant === 'ico' && anySrc) {
+      const ico32 = await renderSquarePng(anySrc, 32, 0.04, null);
+      const ico48 = await renderSquarePng(anySrc, 48, 0.04, null);
+      result = { mime: 'image/x-icon', buf: buildIco([{ size: 32, png: ico32 }, { size: 48, png: ico48 }]) };
+    } else if (variant === '192' && anySrc) {
+      result = { mime: 'image/png', buf: await renderSquarePng(anySrc, 192, 0, null) };
+    } else if (variant === '512' && anySrc) {
+      result = { mime: 'image/png', buf: await renderSquarePng(anySrc, 512, 0, null) };
+    } else if (variant === 'mark' && anySrc) {
+      result = { mime: 'image/png', buf: await renderSquarePng(anySrc, 256, 0, null) };
+    } else if (variant === 'favicon' && anySrc) {
+      result = { mime: 'image/png', buf: await renderSquarePng(anySrc, 96, 0.04, null) };
+    } else if (variant === 'apple' && (maskSrc || anySrc)) {
+      const buf = maskSrc
+        ? await renderSquarePng(maskSrc, 180, 0, WHITE_BG)
+        : await renderSquarePng(anySrc, 180, 0.08, WHITE_BG);
+      result = { mime: 'image/png', buf };
+    } else if ((variant === 'maskable-192' || variant === 'maskable-512') && (maskSrc || anySrc)) {
+      const sz = variant === 'maskable-192' ? 192 : 512;
+      const buf = maskSrc
+        ? await renderSquarePng(maskSrc, sz, 0, WHITE_BG)
+        : await renderSquarePng(anySrc, sz, 0.14, WHITE_BG);
+      result = { mime: 'image/png', buf };
+    }
+
+    if (result) renderedIcons.set(cacheKey, result);
+    return result;
+  } catch {
+    return null;
+  }
+}
+
+function sendRenderedIcon(res, icon, maxAge = 300) {
+  res.setHeader('Content-Type', icon.mime);
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('Cache-Control', `public, max-age=${maxAge}`);
-  return res.send(parsed.buf);
+  return res.send(icon.buf);
 }
 
 // Endpoint triggered by Admin after saving branding to refresh the cached public config immediately.
@@ -137,35 +226,23 @@ app.get('/sw.js', (_req, res) => {
   res.sendFile(path.join(publicDir, 'sw.js'));
 });
 
-// Dynamic PWA manifest synced with config/public.brand.
+// Dynamic PWA manifest synced with config/public.brand with guaranteed exact icon dimensions.
 app.get('/manifest.webmanifest', async (_req, res) => {
   const brand = await getBrand(false);
-  const vq = brand.iconVer ? `?v=${encodeURIComponent(brand.iconVer)}` : '';
-  let icons;
-
-  if (brand.mark) {
-    const pngSz = brand.mark.mime === 'image/png' ? getPngSize(brand.mark.buf) : null;
-    const szLabel = pngSz && pngSz.w === pngSz.h ? `${pngSz.w}x${pngSz.h}` : '512x512';
-    const maskSrc = brand.iconMask ? `/app-icon/maskable.png${vq}` : `/app-icon/mark.png${vq}`;
-    const maskMime = brand.iconMask ? brand.iconMask.mime : brand.mark.mime;
-    icons = [
-      { src: `/app-icon/192.png${vq}`, sizes: '192x192', type: brand.mark.mime, purpose: 'any' },
-      { src: `/app-icon/512.png${vq}`, sizes: szLabel === '192x192' ? '192x192' : '512x512', type: brand.mark.mime, purpose: 'any' },
-    ];
-    if (brand.iconMask) {
-      icons.push(
-        { src: maskSrc, sizes: '192x192', type: maskMime, purpose: 'maskable' },
-        { src: maskSrc, sizes: '512x512', type: maskMime, purpose: 'maskable' },
-      );
-    }
-  } else {
-    icons = [
-      { src: '/icon-192.png', sizes: '192x192', type: 'image/png', purpose: 'any' },
-      { src: '/icon-512.png', sizes: '512x512', type: 'image/png', purpose: 'any' },
-      { src: '/maskable-192.png', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
-      { src: '/maskable-512.png', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
-    ];
-  }
+  const vq = brand.iconVer ? `?v=${encodeURIComponent(brand.iconVer)}` : '?v=3';
+  const icons = brand.mark
+    ? [
+        { src: `/app-icon/192.png${vq}`, sizes: '192x192', type: 'image/png', purpose: 'any' },
+        { src: `/app-icon/512.png${vq}`, sizes: '512x512', type: 'image/png', purpose: 'any' },
+        { src: `/app-icon/maskable-192.png${vq}`, sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+        { src: `/app-icon/maskable-512.png${vq}`, sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      ]
+    : [
+        { src: '/icon-192.png?v=3', sizes: '192x192', type: 'image/png', purpose: 'any' },
+        { src: '/icon-512.png?v=3', sizes: '512x512', type: 'image/png', purpose: 'any' },
+        { src: '/maskable-192.png?v=3', sizes: '192x192', type: 'image/png', purpose: 'maskable' },
+        { src: '/maskable-512.png?v=3', sizes: '512x512', type: 'image/png', purpose: 'maskable' },
+      ];
 
   const manifest = {
     id: '/',
@@ -187,43 +264,30 @@ app.get('/manifest.webmanifest', async (_req, res) => {
   res.send(JSON.stringify(manifest));
 });
 
-// Dynamic icon routes synced with config/public.brand.mark (with fallback to static files in public/).
-app.get('/app-icon/maskable.png', async (_req, res) => {
-  const brand = await getBrand(false);
-  if (brand.iconMask) return sendDynamicIcon(res, brand.iconMask, 300);
-  if (brand.mark) return sendDynamicIcon(res, brand.mark, 300);
-  return res.sendFile(path.join(publicDir, 'maskable-512.png'));
-});
-
-app.get(['/app-icon/192.png', '/app-icon/512.png', '/app-icon/mark.png', '/app-icon/apple.png'], async (req, res) => {
-  const brand = await getBrand(false);
-  if (brand.mark) return sendDynamicIcon(res, brand.mark, 300);
-  const fallback = req.path.includes('192')
-    ? 'icon-192.png'
-    : req.path.includes('apple')
-      ? 'apple-touch-icon.png'
-      : req.path.includes('mark')
-        ? 'mark.png'
-        : 'icon-512.png';
-  return res.sendFile(path.join(publicDir, fallback));
-});
-
-// Also mirror synced brand icon onto standard icon filenames so cached/direct links stay in sync.
-const ICON_FILE_MAP = {
-  '/icon-192.png': { file: 'icon-192.png', mask: false },
-  '/icon-512.png': { file: 'icon-512.png', mask: false },
-  '/maskable-192.png': { file: 'maskable-192.png', mask: true },
-  '/maskable-512.png': { file: 'maskable-512.png', mask: true },
-  '/apple-touch-icon.png': { file: 'apple-touch-icon.png', mask: true },
-  '/favicon.png': { file: 'favicon.png', mask: false },
-  '/mark.png': { file: 'mark.png', mask: false },
+// Dynamic icon routes synced with config/public.brand.mark (exact resized dimensions, fallback to static files in public/).
+const ICON_ROUTES = {
+  '/app-icon/192.png': { variant: '192', file: 'icon-192.png', maxAge: 300 },
+  '/app-icon/512.png': { variant: '512', file: 'icon-512.png', maxAge: 300 },
+  '/app-icon/maskable.png': { variant: 'maskable-512', file: 'maskable-512.png', maxAge: 300 },
+  '/app-icon/maskable-192.png': { variant: 'maskable-192', file: 'maskable-192.png', maxAge: 300 },
+  '/app-icon/maskable-512.png': { variant: 'maskable-512', file: 'maskable-512.png', maxAge: 300 },
+  '/app-icon/mark.png': { variant: 'mark', file: 'mark.png', maxAge: 300 },
+  '/app-icon/apple.png': { variant: 'apple', file: 'apple-touch-icon.png', maxAge: 300 },
+  '/icon-192.png': { variant: '192', file: 'icon-192.png', maxAge: 60 },
+  '/icon-512.png': { variant: '512', file: 'icon-512.png', maxAge: 60 },
+  '/maskable-192.png': { variant: 'maskable-192', file: 'maskable-192.png', maxAge: 60 },
+  '/maskable-512.png': { variant: 'maskable-512', file: 'maskable-512.png', maxAge: 60 },
+  '/apple-touch-icon.png': { variant: 'apple', file: 'apple-touch-icon.png', maxAge: 60 },
+  '/favicon.png': { variant: 'favicon', file: 'favicon.png', maxAge: 60 },
+  '/favicon.ico': { variant: 'ico', file: 'favicon.ico', maxAge: 60 },
+  '/mark.png': { variant: 'mark', file: 'mark.png', maxAge: 60 },
 };
 
-app.get(Object.keys(ICON_FILE_MAP), async (req, res) => {
-  const meta = ICON_FILE_MAP[req.path];
+app.get(Object.keys(ICON_ROUTES), async (req, res) => {
+  const meta = ICON_ROUTES[req.path];
   const brand = await getBrand(false);
-  const chosen = meta.mask ? brand.iconMask || brand.mark : brand.mark;
-  if (chosen) return sendDynamicIcon(res, chosen, 60);
+  const rendered = await getRenderedIcon(brand, meta.variant);
+  if (rendered) return sendRenderedIcon(res, rendered, meta.maxAge);
   return res.sendFile(path.join(publicDir, meta.file));
 });
 
